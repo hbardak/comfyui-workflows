@@ -1,8 +1,8 @@
 {
   "id": "ltx25-flf-v2v-iclora-sdr2hdr-subgraphs",
   "revision": 0,
-  "last_node_id": 900,
-  "last_link_id": 394,
+  "last_node_id": 902,
+  "last_link_id": 436,
   "nodes": [
     {
       "id": 24,
@@ -454,7 +454,7 @@
       ],
       "size": [
         420,
-        400
+        440
       ],
       "flags": {},
       "order": 8,
@@ -492,6 +492,21 @@
           "widget": {
             "name": "output_size"
           }
+        },
+        {
+          "label": "custom_size",
+          "name": "custom_size",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "custom_size"
+          }
+        },
+        {
+          "label": "custom_megapixels",
+          "name": "custom_megapixels",
+          "type": "FLOAT",
+          "link": 436
         }
       ],
       "outputs": [
@@ -598,7 +613,8 @@
       "widgets_values": [
         "FullHD",
         "FullHD",
-        "4K"
+        "4K",
+        false
       ]
     },
     {
@@ -1161,7 +1177,7 @@
       "title": "How to use",
       "properties": {},
       "widgets_values": [
-        "## LTX-2.5 · V2V · First/Last frame · IC-LoRA · SDR -> HDR · Native 4K/8K (subgraphs)\n\nSame graph as `LTX-2.5_FLF_V2V_ICLoRA_SDR_to_HDR_Native_4K_8K.json`, packed into subgraphs.\nDouble-click a box (or its top-right icon) to open it; use the breadcrumb to go back.\n\n**Left column - your inputs**: SOURCE video (yRead), FIRST frame, LAST frame.\n\n**Boxes, left to right**\n1. **Load Models** - every model file + LoRA strengths are widgets on the box.\n2. **Prompt (stage 1)** - your prompt + negative. The HDR passes use the scene embeddings instead.\n3. **Source + Sizes** - `output_size` 4K / 8K etc. The summary shows in *Tiling sizes*.\n4. **Stage 1 - Generation** - FullHD, 8 steps, effect IC-LoRA + first/last frame guides.\n   Saves an SDR FullHD preview (bypass that SaveVideo with Ctrl+B if not needed).\n5. **SDR to HDR (FullHD)** - SDR-to-HDR IC-LoRA on the stage-1 result, scene embeddings, 8 steps.\n6. **Upscale** - LTX latent upscaler x2 (x4 when output_size = 8K).\n7. **HDR Refine** - tiled 3-step refine at 4K/8K with the **refine-details IC-LoRA** (as in\n   Lightricks' HDR->HDR graph), guided by the decoded HDR-A result (ACEScct). Its widget is the\n   look/detail prompt: keep it about look and sharpness, anything named stamps into every tile.\n8. **Decode HDR** - decode (ACEScct) chained into ACEScct -> linear ACEScg. Its **ACEScg image**\n   output (scene-linear AP1, no clamp) feeds **yWrite** (EXR) and **yViewer** on the right.\n   No video is written at the end (only the SDR stage-1 preview).\n   **Nuke**: read the EXRs as **ACEScg**, not ACEScct (they are linear, not log).\n\n**Turning parts off** (select the boxes, then Ctrl+M = mute, Ctrl+B = bypass)\n- *SDR FullHD only (no HDR, no 4K)*: mute **Decode HDR** + **yWrite** + **yViewer**. Nothing after\n  stage 1 runs; the result is the Stage-1 preview (SDR FullHD).\n- *HDR at FullHD (no 4K)*: bypass **Upscale** + **HDR Refine**. The FullHD HDR latent goes\n  straight to Decode HDR.\n- *SDR at 4K*: use `LTX-2.5_FLF_V2V_ICLoRA_Native_4K_8K.json` instead (here the 4K pass is HDR).\n- *No yViewer*: bypass it (Ctrl+B); at 4K it stores ~5 GB of float16 frames per run.\n\n**Rules**: euler sampler, overlap >= 0.5, `use_tiled_encode` off. Clip length 8n+1 frames\n(97 / 121 / 161). Stage 1 renders the whole clip in one pass (keeps first/last pinned).\nModels: see README in the repo (scene embeddings go in `models/embeddings/`). New for the 4K pass:\n`ltx-2.5-22b-ic-lora-refine-details-1.0.safetensors` -> `models/loras/`\n(huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-Refine-Details).\n\n**yRead / yWrite / yViewer** (vfx_io + vfx_viewer)\n- yRead: a MOV or an image sequence. With OCIO on, set *target colorspace* to your sRGB / display\n  colorspace: stage 1 and the SDR->ACEScct step expect sRGB. `frame_grid` = LTXV (8n+1), pad.\n- yWrite gets first_frame, fps, pad_frames and time_stretch from yRead. Its image is linear ACEScg:\n  with OCIO on, pick your config's ACEScg for input and output (no conversion). Set root/folders\n  in its panel, or switch destination to `path`.\n- yViewer: colorspace_a = ACEScg (float16 keeps HDR values).\n"
+        "## LTX-2.5 · V2V · First/Last frame · IC-LoRA · SDR -> HDR · Native 4K/8K (subgraphs)\n\nSame graph as `LTX-2.5_FLF_V2V_ICLoRA_SDR_to_HDR_Native_4K_8K.json`, packed into subgraphs.\nDouble-click a box (or its top-right icon) to open it; use the breadcrumb to go back.\n\n**Left column - your inputs**: SOURCE video (yRead), FIRST frame, LAST frame.\n\n**Boxes, left to right**\n1. **Load Models** - every model file + LoRA strengths are widgets on the box.\n2. **Prompt (stage 1)** - your prompt + negative. The HDR passes use the scene embeddings instead.\n3. **Source + Sizes** - `output_size` 4K / 8K etc. The summary shows in *Tiling sizes*.\n   Presets fit the source *long edge* to qHD 960 / HD 1280 / FullHD 1920, keeping its aspect\n   (a portrait clip on FullHD = 1920 px tall). **custom_size** on: the canvas is the source\n   aspect scaled to *Custom size - target megapixels* (default 0.5), snapped to /32, and the\n   output is canvas x2 (x4 when output_size = 8K). Tiles are clamped to the canvas.\n   For long clips, stage 1 is one pass: canvas area x frames is what fills VRAM.\n4. **Stage 1 - Generation** - FullHD, 8 steps, effect IC-LoRA + first/last frame guides.\n   Saves an SDR FullHD preview (bypass that SaveVideo with Ctrl+B if not needed).\n5. **SDR to HDR (FullHD)** - SDR-to-HDR IC-LoRA on the stage-1 result, scene embeddings, 8 steps.\n6. **Upscale** - LTX latent upscaler x2 (x4 when output_size = 8K).\n7. **HDR Refine** - tiled 3-step refine at 4K/8K with the **refine-details IC-LoRA** (as in\n   Lightricks' HDR->HDR graph), guided by the decoded HDR-A result (ACEScct). Its widget is the\n   look/detail prompt: keep it about look and sharpness, anything named stamps into every tile.\n8. **Decode HDR** - decode (ACEScct) chained into ACEScct -> linear ACEScg. Its **ACEScg image**\n   output (scene-linear AP1, no clamp) feeds **yWrite** (EXR) and **yViewer** on the right.\n   No video is written at the end (only the SDR stage-1 preview).\n   **Nuke**: read the EXRs as **ACEScg**, not ACEScct (they are linear, not log).\n\n**Turning parts off** (select the boxes, then Ctrl+M = mute, Ctrl+B = bypass)\n- *SDR FullHD only (no HDR, no 4K)*: mute **Decode HDR** + **yWrite** + **yViewer**. Nothing after\n  stage 1 runs; the result is the Stage-1 preview (SDR FullHD).\n- *HDR at FullHD (no 4K)*: bypass **Upscale** + **HDR Refine**. The FullHD HDR latent goes\n  straight to Decode HDR.\n- *SDR at 4K*: use `LTX-2.5_FLF_V2V_ICLoRA_Native_4K_8K.json` instead (here the 4K pass is HDR).\n- *No yViewer*: bypass it (Ctrl+B); at 4K it stores ~5 GB of float16 frames per run.\n\n**Rules**: euler sampler, overlap >= 0.5, `use_tiled_encode` off. Clip length 8n+1 frames\n(97 / 121 / 161). Stage 1 renders the whole clip in one pass (keeps first/last pinned).\nModels: see README in the repo (scene embeddings go in `models/embeddings/`). New for the 4K pass:\n`ltx-2.5-22b-ic-lora-refine-details-1.0.safetensors` -> `models/loras/`\n(huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-Refine-Details).\n\n**yRead / yWrite / yViewer** (vfx_io + vfx_viewer)\n- yRead: a MOV or an image sequence. With OCIO on, set *target colorspace* to your sRGB / display\n  colorspace: stage 1 and the SDR->ACEScct step expect sRGB. `frame_grid` = LTXV (8n+1), pad.\n- yWrite gets first_frame, fps, pad_frames and time_stretch from yRead. Its image is linear ACEScg:\n  with OCIO on, pick your config's ACEScg for input and output (no conversion). Set root/folders\n  in its panel, or switch destination to `path`.\n- yViewer: colorspace_a = ACEScg (float16 keeps HDR values).\n"
       ],
       "color": "#432",
       "bgcolor": "#653"
@@ -1484,6 +1500,39 @@
         "colorspace_ref": "<same as A>",
         "color_management": true
       }
+    },
+    {
+      "id": 902,
+      "type": "PrimitiveFloat",
+      "pos": [
+        80,
+        1260
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": [
+            436
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveFloat"
+      },
+      "widgets_values": [
+        0.5
+      ],
+      "title": "Custom size - target megapixels",
+      "color": "#223"
     }
   ],
   "links": [
@@ -1958,6 +2007,14 @@
       67,
       2,
       "FLOAT"
+    ],
+    [
+      436,
+      902,
+      0,
+      90,
+      5,
+      "FLOAT"
     ]
   ],
   "groups": [
@@ -1981,8 +2038,8 @@
         "version": 1,
         "state": {
           "lastGroupId": 0,
-          "lastNodeId": 309,
-          "lastLinkId": 371,
+          "lastNodeId": 319,
+          "lastLinkId": 435,
           "lastRerouteId": 0
         },
         "revision": 0,
@@ -2967,8 +3024,8 @@
         "version": 1,
         "state": {
           "lastGroupId": 0,
-          "lastNodeId": 309,
-          "lastLinkId": 309,
+          "lastNodeId": 319,
+          "lastLinkId": 435,
           "lastRerouteId": 0
         },
         "revision": 0,
@@ -3231,8 +3288,8 @@
         "version": 1,
         "state": {
           "lastGroupId": 0,
-          "lastNodeId": 309,
-          "lastLinkId": 385,
+          "lastNodeId": 319,
+          "lastLinkId": 435,
           "lastRerouteId": 0
         },
         "revision": 0,
@@ -3244,13 +3301,13 @@
             40,
             40,
             220,
-            140
+            180
           ]
         },
         "outputNode": {
           "id": -20,
           "bounding": [
-            1000,
+            1760,
             40,
             220,
             280
@@ -3309,6 +3366,38 @@
               260,
               124
             ]
+          },
+          {
+            "id": "0e4d6c1d-in-4",
+            "name": "custom_size",
+            "type": "BOOLEAN",
+            "linkIds": [
+              416,
+              420,
+              424,
+              428,
+              432
+            ],
+            "label": "custom_size",
+            "pos": [
+              260,
+              144
+            ]
+          },
+          {
+            "id": "0e4d6c1d-in-5",
+            "name": "custom_megapixels",
+            "type": "FLOAT",
+            "linkIds": [
+              402,
+              405,
+              414
+            ],
+            "label": "custom_megapixels",
+            "pos": [
+              260,
+              164
+            ]
           }
         ],
         "outputs": [
@@ -3317,11 +3406,11 @@
             "name": "summary",
             "type": "STRING",
             "linkIds": [
-              140
+              435
             ],
             "label": "summary",
             "pos": [
-              1024,
+              1784,
               64
             ]
           },
@@ -3330,11 +3419,11 @@
             "name": "initial_canvas_width",
             "type": "INT",
             "linkIds": [
-              142
+              419
             ],
             "label": "initial_canvas_width",
             "pos": [
-              1024,
+              1784,
               84
             ]
           },
@@ -3343,11 +3432,11 @@
             "name": "initial_canvas_height",
             "type": "INT",
             "linkIds": [
-              144
+              423
             ],
             "label": "initial_canvas_height",
             "pos": [
-              1024,
+              1784,
               104
             ]
           },
@@ -3360,7 +3449,7 @@
             ],
             "label": "frame_count",
             "pos": [
-              1024,
+              1784,
               124
             ]
           },
@@ -3373,7 +3462,7 @@
             ],
             "label": "tile_width",
             "pos": [
-              1024,
+              1784,
               144
             ]
           },
@@ -3386,7 +3475,7 @@
             ],
             "label": "tile_height",
             "pos": [
-              1024,
+              1784,
               164
             ]
           },
@@ -3399,7 +3488,7 @@
             ],
             "label": "overlap_frac",
             "pos": [
-              1024,
+              1784,
               184
             ]
           },
@@ -3412,7 +3501,7 @@
             ],
             "label": "is_8k",
             "pos": [
-              1024,
+              1784,
               204
             ]
           },
@@ -3421,11 +3510,11 @@
             "name": "output_width",
             "type": "INT",
             "linkIds": [
-              216
+              427
             ],
             "label": "output_width",
             "pos": [
-              1024,
+              1784,
               224
             ]
           },
@@ -3434,11 +3523,11 @@
             "name": "output_height",
             "type": "INT",
             "linkIds": [
-              218
+              431
             ],
             "label": "output_height",
             "pos": [
-              1024,
+              1784,
               244
             ]
           },
@@ -3451,7 +3540,7 @@
             ],
             "label": "tile_frames",
             "pos": [
-              1024,
+              1784,
               264
             ]
           }
@@ -3483,12 +3572,18 @@
               {
                 "name": "width",
                 "type": "INT",
-                "links": []
+                "links": [
+                  400,
+                  403
+                ]
               },
               {
                 "name": "height",
                 "type": "INT",
-                "links": []
+                "links": [
+                  401,
+                  404
+                ]
               },
               {
                 "name": "batch_size",
@@ -3562,14 +3657,14 @@
                 "name": "initial_canvas_width",
                 "type": "INT",
                 "links": [
-                  142
+                  417
                 ]
               },
               {
                 "name": "initial_canvas_height",
                 "type": "INT",
                 "links": [
-                  144
+                  421
                 ]
               },
               {
@@ -3590,14 +3685,14 @@
                 "name": "output_width",
                 "type": "INT",
                 "links": [
-                  216
+                  425
                 ]
               },
               {
                 "name": "output_height",
                 "type": "INT",
                 "links": [
-                  218
+                  429
                 ]
               },
               {
@@ -3618,14 +3713,17 @@
                 "name": "is_8k",
                 "type": "BOOLEAN",
                 "links": [
-                  210
+                  210,
+                  408,
+                  409
                 ]
               },
               {
                 "name": "summary",
                 "type": "STRING",
                 "links": [
-                  140
+                  415,
+                  433
                 ]
               }
             ],
@@ -3642,6 +3740,611 @@
             ],
             "title": "Get Tiling Sizes (set sizes here)",
             "color": "#223"
+          },
+          {
+            "id": 310,
+            "type": "ComfyMathExpression",
+            "pos": [
+              360,
+              420
+            ],
+            "size": [
+              300,
+              130
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "label": "a",
+                "name": "values.a",
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": 400
+              },
+              {
+                "label": "b",
+                "name": "values.b",
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": 401
+              },
+              {
+                "label": "c",
+                "name": "values.c",
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": 402
+              },
+              {
+                "label": "d",
+                "name": "values.d",
+                "shape": 7,
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "name": "FLOAT",
+                "type": "FLOAT",
+                "links": []
+              },
+              {
+                "name": "INT",
+                "type": "INT",
+                "links": [
+                  406,
+                  410,
+                  418
+                ]
+              },
+              {
+                "name": "BOOL",
+                "type": "BOOLEAN",
+                "links": []
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "ComfyMathExpression"
+            },
+            "widgets_values": [
+              "max(32, round(a * sqrt(c * 1048576 / (a * b)) / 32) * 32)"
+            ],
+            "title": "Custom canvas width (source aspect, /32)"
+          },
+          {
+            "id": 311,
+            "type": "ComfyMathExpression",
+            "pos": [
+              360,
+              590
+            ],
+            "size": [
+              300,
+              130
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "label": "a",
+                "name": "values.a",
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": 403
+              },
+              {
+                "label": "b",
+                "name": "values.b",
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": 404
+              },
+              {
+                "label": "c",
+                "name": "values.c",
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": 405
+              },
+              {
+                "label": "d",
+                "name": "values.d",
+                "shape": 7,
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "name": "FLOAT",
+                "type": "FLOAT",
+                "links": []
+              },
+              {
+                "name": "INT",
+                "type": "INT",
+                "links": [
+                  407,
+                  411,
+                  422
+                ]
+              },
+              {
+                "name": "BOOL",
+                "type": "BOOLEAN",
+                "links": []
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "ComfyMathExpression"
+            },
+            "widgets_values": [
+              "max(32, round(b * sqrt(c * 1048576 / (a * b)) / 32) * 32)"
+            ],
+            "title": "Custom canvas height (source aspect, /32)"
+          },
+          {
+            "id": 312,
+            "type": "ComfyMathExpression",
+            "pos": [
+              700,
+              420
+            ],
+            "size": [
+              300,
+              130
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "label": "a",
+                "name": "values.a",
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": 406
+              },
+              {
+                "label": "b",
+                "name": "values.b",
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": 408
+              },
+              {
+                "label": "c",
+                "name": "values.c",
+                "shape": 7,
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "name": "FLOAT",
+                "type": "FLOAT",
+                "links": []
+              },
+              {
+                "name": "INT",
+                "type": "INT",
+                "links": [
+                  412,
+                  426
+                ]
+              },
+              {
+                "name": "BOOL",
+                "type": "BOOLEAN",
+                "links": []
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "ComfyMathExpression"
+            },
+            "widgets_values": [
+              "a * (2 + 2 * b)"
+            ],
+            "title": "Custom output width (canvas x2, x4 for 8K)"
+          },
+          {
+            "id": 313,
+            "type": "ComfyMathExpression",
+            "pos": [
+              700,
+              590
+            ],
+            "size": [
+              300,
+              130
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "label": "a",
+                "name": "values.a",
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": 407
+              },
+              {
+                "label": "b",
+                "name": "values.b",
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": 409
+              },
+              {
+                "label": "c",
+                "name": "values.c",
+                "shape": 7,
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "name": "FLOAT",
+                "type": "FLOAT",
+                "links": []
+              },
+              {
+                "name": "INT",
+                "type": "INT",
+                "links": [
+                  413,
+                  430
+                ]
+              },
+              {
+                "name": "BOOL",
+                "type": "BOOLEAN",
+                "links": []
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "ComfyMathExpression"
+            },
+            "widgets_values": [
+              "a * (2 + 2 * b)"
+            ],
+            "title": "Custom output height (canvas x2, x4 for 8K)"
+          },
+          {
+            "id": 318,
+            "type": "StringFormat",
+            "pos": [
+              1040,
+              420
+            ],
+            "size": [
+              340,
+              260
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "label": "a",
+                "name": "values.a",
+                "type": "*",
+                "link": 410
+              },
+              {
+                "label": "b",
+                "name": "values.b",
+                "type": "*",
+                "link": 411
+              },
+              {
+                "label": "c",
+                "name": "values.c",
+                "type": "*",
+                "link": 412
+              },
+              {
+                "label": "d",
+                "name": "values.d",
+                "type": "*",
+                "link": 413
+              },
+              {
+                "label": "e",
+                "name": "values.e",
+                "type": "*",
+                "link": 414
+              },
+              {
+                "label": "f",
+                "name": "values.f",
+                "type": "*",
+                "link": 415
+              },
+              {
+                "label": "g",
+                "name": "values.g",
+                "shape": 7,
+                "type": "*",
+                "link": null
+              },
+              {
+                "name": "f_string",
+                "type": "STRING",
+                "widget": {
+                  "name": "f_string"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "name": "STRING",
+                "type": "STRING",
+                "links": [
+                  434
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "StringFormat"
+            },
+            "widgets_values": [
+              "CUSTOM SIZE  (custom_megapixels = {e})\ncanvas      {a}×{b}\noutput      {c}×{d}\n-- preset plan below: its canvas / output lines are replaced by the two above --\n{f}"
+            ],
+            "title": "Custom-size summary"
+          },
+          {
+            "id": 314,
+            "type": "ComfySwitchNode",
+            "pos": [
+              1420,
+              40
+            ],
+            "size": [
+              260,
+              100
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "switch",
+                "type": "BOOLEAN",
+                "widget": {
+                  "name": "switch"
+                },
+                "link": 416
+              },
+              {
+                "name": "on_false",
+                "type": "*",
+                "link": 417
+              },
+              {
+                "name": "on_true",
+                "type": "*",
+                "link": 418
+              }
+            ],
+            "outputs": [
+              {
+                "name": "output",
+                "type": "*",
+                "links": [
+                  419
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "ComfySwitchNode"
+            },
+            "widgets_values": [
+              false
+            ],
+            "title": "canvas width: preset or custom"
+          },
+          {
+            "id": 315,
+            "type": "ComfySwitchNode",
+            "pos": [
+              1420,
+              170
+            ],
+            "size": [
+              260,
+              100
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "switch",
+                "type": "BOOLEAN",
+                "widget": {
+                  "name": "switch"
+                },
+                "link": 420
+              },
+              {
+                "name": "on_false",
+                "type": "*",
+                "link": 421
+              },
+              {
+                "name": "on_true",
+                "type": "*",
+                "link": 422
+              }
+            ],
+            "outputs": [
+              {
+                "name": "output",
+                "type": "*",
+                "links": [
+                  423
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "ComfySwitchNode"
+            },
+            "widgets_values": [
+              false
+            ],
+            "title": "canvas height: preset or custom"
+          },
+          {
+            "id": 316,
+            "type": "ComfySwitchNode",
+            "pos": [
+              1420,
+              300
+            ],
+            "size": [
+              260,
+              100
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "switch",
+                "type": "BOOLEAN",
+                "widget": {
+                  "name": "switch"
+                },
+                "link": 424
+              },
+              {
+                "name": "on_false",
+                "type": "*",
+                "link": 425
+              },
+              {
+                "name": "on_true",
+                "type": "*",
+                "link": 426
+              }
+            ],
+            "outputs": [
+              {
+                "name": "output",
+                "type": "*",
+                "links": [
+                  427
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "ComfySwitchNode"
+            },
+            "widgets_values": [
+              false
+            ],
+            "title": "output width: preset or custom"
+          },
+          {
+            "id": 317,
+            "type": "ComfySwitchNode",
+            "pos": [
+              1420,
+              430
+            ],
+            "size": [
+              260,
+              100
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "switch",
+                "type": "BOOLEAN",
+                "widget": {
+                  "name": "switch"
+                },
+                "link": 428
+              },
+              {
+                "name": "on_false",
+                "type": "*",
+                "link": 429
+              },
+              {
+                "name": "on_true",
+                "type": "*",
+                "link": 430
+              }
+            ],
+            "outputs": [
+              {
+                "name": "output",
+                "type": "*",
+                "links": [
+                  431
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "ComfySwitchNode"
+            },
+            "widgets_values": [
+              false
+            ],
+            "title": "output height: preset or custom"
+          },
+          {
+            "id": 319,
+            "type": "ComfySwitchNode",
+            "pos": [
+              1420,
+              560
+            ],
+            "size": [
+              260,
+              100
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "switch",
+                "type": "BOOLEAN",
+                "widget": {
+                  "name": "switch"
+                },
+                "link": 432
+              },
+              {
+                "name": "on_false",
+                "type": "*",
+                "link": 433
+              },
+              {
+                "name": "on_true",
+                "type": "*",
+                "link": 434
+              }
+            ],
+            "outputs": [
+              {
+                "name": "output",
+                "type": "*",
+                "links": [
+                  435
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "ComfySwitchNode"
+            },
+            "widgets_values": [
+              false
+            ],
+            "title": "summary: preset or custom"
           }
         ],
         "groups": [
@@ -3651,8 +4354,8 @@
             "bounding": [
               340,
               0,
-              600,
-              380
+              1380,
+              700
             ],
             "color": "#8e7a3f",
             "flags": {}
@@ -3665,30 +4368,6 @@
             "origin_slot": 2,
             "target_id": 23,
             "target_slot": 0,
-            "type": "INT"
-          },
-          {
-            "id": 140,
-            "origin_id": 23,
-            "origin_slot": 9,
-            "target_id": -20,
-            "target_slot": 0,
-            "type": "STRING"
-          },
-          {
-            "id": 142,
-            "origin_id": 23,
-            "origin_slot": 0,
-            "target_id": -20,
-            "target_slot": 1,
-            "type": "INT"
-          },
-          {
-            "id": 144,
-            "origin_id": 23,
-            "origin_slot": 1,
-            "target_id": -20,
-            "target_slot": 2,
             "type": "INT"
           },
           {
@@ -3730,22 +4409,6 @@
             "target_id": -20,
             "target_slot": 7,
             "type": "BOOLEAN"
-          },
-          {
-            "id": 216,
-            "origin_id": 23,
-            "origin_slot": 4,
-            "target_id": -20,
-            "target_slot": 8,
-            "type": "INT"
-          },
-          {
-            "id": 218,
-            "origin_id": 23,
-            "origin_slot": 5,
-            "target_id": -20,
-            "target_slot": 9,
-            "type": "INT"
           },
           {
             "id": 228,
@@ -3794,6 +4457,294 @@
             "target_id": 23,
             "target_slot": 1,
             "type": "IMAGE"
+          },
+          {
+            "id": 400,
+            "origin_id": 22,
+            "origin_slot": 0,
+            "target_id": 310,
+            "target_slot": 0,
+            "type": "INT"
+          },
+          {
+            "id": 401,
+            "origin_id": 22,
+            "origin_slot": 1,
+            "target_id": 310,
+            "target_slot": 1,
+            "type": "INT"
+          },
+          {
+            "id": 402,
+            "origin_id": -10,
+            "origin_slot": 5,
+            "target_id": 310,
+            "target_slot": 2,
+            "type": "FLOAT"
+          },
+          {
+            "id": 403,
+            "origin_id": 22,
+            "origin_slot": 0,
+            "target_id": 311,
+            "target_slot": 0,
+            "type": "INT"
+          },
+          {
+            "id": 404,
+            "origin_id": 22,
+            "origin_slot": 1,
+            "target_id": 311,
+            "target_slot": 1,
+            "type": "INT"
+          },
+          {
+            "id": 405,
+            "origin_id": -10,
+            "origin_slot": 5,
+            "target_id": 311,
+            "target_slot": 2,
+            "type": "FLOAT"
+          },
+          {
+            "id": 406,
+            "origin_id": 310,
+            "origin_slot": 1,
+            "target_id": 312,
+            "target_slot": 0,
+            "type": "INT"
+          },
+          {
+            "id": 407,
+            "origin_id": 311,
+            "origin_slot": 1,
+            "target_id": 313,
+            "target_slot": 0,
+            "type": "INT"
+          },
+          {
+            "id": 408,
+            "origin_id": 23,
+            "origin_slot": 8,
+            "target_id": 312,
+            "target_slot": 1,
+            "type": "BOOLEAN"
+          },
+          {
+            "id": 409,
+            "origin_id": 23,
+            "origin_slot": 8,
+            "target_id": 313,
+            "target_slot": 1,
+            "type": "BOOLEAN"
+          },
+          {
+            "id": 410,
+            "origin_id": 310,
+            "origin_slot": 1,
+            "target_id": 318,
+            "target_slot": 0,
+            "type": "INT"
+          },
+          {
+            "id": 411,
+            "origin_id": 311,
+            "origin_slot": 1,
+            "target_id": 318,
+            "target_slot": 1,
+            "type": "INT"
+          },
+          {
+            "id": 412,
+            "origin_id": 312,
+            "origin_slot": 1,
+            "target_id": 318,
+            "target_slot": 2,
+            "type": "INT"
+          },
+          {
+            "id": 413,
+            "origin_id": 313,
+            "origin_slot": 1,
+            "target_id": 318,
+            "target_slot": 3,
+            "type": "INT"
+          },
+          {
+            "id": 414,
+            "origin_id": -10,
+            "origin_slot": 5,
+            "target_id": 318,
+            "target_slot": 4,
+            "type": "FLOAT"
+          },
+          {
+            "id": 415,
+            "origin_id": 23,
+            "origin_slot": 9,
+            "target_id": 318,
+            "target_slot": 5,
+            "type": "STRING"
+          },
+          {
+            "id": 416,
+            "origin_id": -10,
+            "origin_slot": 4,
+            "target_id": 314,
+            "target_slot": 0,
+            "type": "BOOLEAN"
+          },
+          {
+            "id": 417,
+            "origin_id": 23,
+            "origin_slot": 0,
+            "target_id": 314,
+            "target_slot": 1,
+            "type": "INT"
+          },
+          {
+            "id": 418,
+            "origin_id": 310,
+            "origin_slot": 1,
+            "target_id": 314,
+            "target_slot": 2,
+            "type": "INT"
+          },
+          {
+            "id": 419,
+            "origin_id": 314,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 1,
+            "type": "INT"
+          },
+          {
+            "id": 420,
+            "origin_id": -10,
+            "origin_slot": 4,
+            "target_id": 315,
+            "target_slot": 0,
+            "type": "BOOLEAN"
+          },
+          {
+            "id": 421,
+            "origin_id": 23,
+            "origin_slot": 1,
+            "target_id": 315,
+            "target_slot": 1,
+            "type": "INT"
+          },
+          {
+            "id": 422,
+            "origin_id": 311,
+            "origin_slot": 1,
+            "target_id": 315,
+            "target_slot": 2,
+            "type": "INT"
+          },
+          {
+            "id": 423,
+            "origin_id": 315,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 2,
+            "type": "INT"
+          },
+          {
+            "id": 424,
+            "origin_id": -10,
+            "origin_slot": 4,
+            "target_id": 316,
+            "target_slot": 0,
+            "type": "BOOLEAN"
+          },
+          {
+            "id": 425,
+            "origin_id": 23,
+            "origin_slot": 4,
+            "target_id": 316,
+            "target_slot": 1,
+            "type": "INT"
+          },
+          {
+            "id": 426,
+            "origin_id": 312,
+            "origin_slot": 1,
+            "target_id": 316,
+            "target_slot": 2,
+            "type": "INT"
+          },
+          {
+            "id": 427,
+            "origin_id": 316,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 8,
+            "type": "INT"
+          },
+          {
+            "id": 428,
+            "origin_id": -10,
+            "origin_slot": 4,
+            "target_id": 317,
+            "target_slot": 0,
+            "type": "BOOLEAN"
+          },
+          {
+            "id": 429,
+            "origin_id": 23,
+            "origin_slot": 5,
+            "target_id": 317,
+            "target_slot": 1,
+            "type": "INT"
+          },
+          {
+            "id": 430,
+            "origin_id": 313,
+            "origin_slot": 1,
+            "target_id": 317,
+            "target_slot": 2,
+            "type": "INT"
+          },
+          {
+            "id": 431,
+            "origin_id": 317,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 9,
+            "type": "INT"
+          },
+          {
+            "id": 432,
+            "origin_id": -10,
+            "origin_slot": 4,
+            "target_id": 319,
+            "target_slot": 0,
+            "type": "BOOLEAN"
+          },
+          {
+            "id": 433,
+            "origin_id": 23,
+            "origin_slot": 9,
+            "target_id": 319,
+            "target_slot": 1,
+            "type": "STRING"
+          },
+          {
+            "id": 434,
+            "origin_id": 318,
+            "origin_slot": 0,
+            "target_id": 319,
+            "target_slot": 2,
+            "type": "STRING"
+          },
+          {
+            "id": 435,
+            "origin_id": 319,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 0,
+            "type": "STRING"
           }
         ],
         "reroutes": [],
@@ -3804,8 +4755,8 @@
         "version": 1,
         "state": {
           "lastGroupId": 0,
-          "lastNodeId": 309,
-          "lastLinkId": 309,
+          "lastNodeId": 319,
+          "lastLinkId": 435,
           "lastRerouteId": 0
         },
         "revision": 0,
@@ -5527,8 +6478,8 @@
         "version": 1,
         "state": {
           "lastGroupId": 0,
-          "lastNodeId": 309,
-          "lastLinkId": 374,
+          "lastNodeId": 319,
+          "lastLinkId": 435,
           "lastRerouteId": 0
         },
         "revision": 0,
@@ -6599,8 +7550,8 @@
         "version": 1,
         "state": {
           "lastGroupId": 0,
-          "lastNodeId": 309,
-          "lastLinkId": 309,
+          "lastNodeId": 319,
+          "lastLinkId": 435,
           "lastRerouteId": 0
         },
         "revision": 0,
@@ -6946,8 +7897,8 @@
         "version": 1,
         "state": {
           "lastGroupId": 0,
-          "lastNodeId": 309,
-          "lastLinkId": 377,
+          "lastNodeId": 319,
+          "lastLinkId": 435,
           "lastRerouteId": 0
         },
         "revision": 0,
@@ -7887,8 +8838,8 @@
         "version": 1,
         "state": {
           "lastGroupId": 0,
-          "lastNodeId": 309,
-          "lastLinkId": 366,
+          "lastNodeId": 319,
+          "lastLinkId": 435,
           "lastRerouteId": 0
         },
         "revision": 0,
