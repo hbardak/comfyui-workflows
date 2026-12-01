@@ -1,8 +1,8 @@
 {
   "id": "ltx25-flf-v2v-iclora-sdr2hdr-windowed-exr-gguf",
   "revision": 0,
-  "last_node_id": 915,
-  "last_link_id": 478,
+  "last_node_id": 932,
+  "last_link_id": 472,
   "nodes": [
     {
       "id": 24,
@@ -326,12 +326,7 @@
             332,
             337,
             358,
-            438,
-            445,
-            452,
-            459,
-            466,
-            473
+            462
           ]
         },
         {
@@ -548,12 +543,12 @@
           "links": [
             320,
             357,
-            439,
+            440,
+            443,
             446,
-            453,
-            460,
-            467,
-            474
+            449,
+            452,
+            455
           ]
         },
         {
@@ -1115,12 +1110,7 @@
           "name": "refined latent",
           "type": "LATENT",
           "links": [
-            437,
-            444,
-            451,
-            458,
-            465,
-            472
+            458
           ]
         }
       ],
@@ -1150,7 +1140,7 @@
       "title": "How to use",
       "properties": {},
       "widgets_values": [
-        "## LTX-2.5 · V2V · FLF · IC-LoRA · SDR -> HDR · custom size · windowed decode + EXR (GGUF)\n\nSame pipeline as `LTX-2.5_FLF_V2V_ICLoRA_SDR_to_HDR_Native_4K_8K_Subgraphs_GGUF_Q6K.json`, built to\nfit long clips on a 32 GB card: the final decode and the EXR write run one time window at a time,\nso no full-length 4K image is ever held in memory.\n\n**Left column - your inputs**: SOURCE video (yRead), FIRST frame, LAST frame.\n\n**Boxes, left to right**\n1. **Load Models** - model files + LoRA strengths (diffusion model as GGUF Q6_K).\n2. **Prompt (stage 1)** - your prompt + negative.\n3. **Source + Sizes** - **custom_size is ON**: canvas = source aspect at\n   *Custom size - target megapixels* (0.66 here), snapped to /32; output = canvas x2\n   (x4 when output_size = 8K). Turn custom_size off to use the qHD / HD / FullHD presets.\n   The plan shows in *Tiling sizes*.\n4. **Stage 1 - Generation** - effect IC-LoRA + first/last frame guides, whole clip in one pass.\n5. **SDR to HDR** - SDR-to-HDR IC-LoRA on the stage-1 result, at canvas size.\n6. **Upscale** - latent x2 (x4 for 8K).\n7. **HDR Refine** - 3 refine steps at output size with the refine-details IC-LoRA. Its resize of\n   HDR-A to output size is **bypassed**: the guide node resizes each time window itself (same\n   bilinear filter), so the full-length output-size copy (~16 GB at 4K x 217 f) is never built.\n8. **Decode + Write window 1..6** - each box decodes one time window of the refined latent (with\n   2 latent frames of context before it, then dropped), converts ACEScct -> linear ACEScg and\n   writes its frames with **yWrite** at the right frame numbers.\n\n**Windows**\n- The clip is split into 6 equal windows (in latent frames). More boxes = smaller windows: duplicate\n  a box, set its *window_index*, and set *window count* inside any box to the number of boxes\n  (it is shared by all of them). Short clips with fewer latent frames than boxes just rewrite the\n  last frames.\n- The yWrite settings live inside the box definition: open any window box and edit yWrite there,\n  it applies to every window.\n- **auto_increment_version is OFF** (each window would otherwise bump the version). Set *version*\n  yourself; a re-run with the same version overwrites it.\n- Hard cut between windows with 2 latent frames (16 frames) of decode context; raise the\n  context if you ever see a step at a window boundary.\n- No yViewer (it needs the whole clip in memory): read the EXRs back in yViewer / Nuke\n  (read them as **ACEScg**, they are linear).\n\n**Memory tips (32 GB)**: GGUF Q6_K, not Q8. Launch ComfyUI with `--disable-smart-memory`.\nIf the decode still runs out of VRAM, lower *tile_size* on *Decode window* (inside the box) to 256.\n\n**Turning parts off**\n- *SDR canvas only*: mute the 6 window boxes; the result is the Stage-1 preview.\n- *HDR at canvas size (no x2)*: bypass **Upscale** + **HDR Refine**.\n\n**Rules**: euler sampler, overlap >= 0.5, `use_tiled_encode` off. Clip length 8n+1 frames.\n\n**yRead / yWrite** (vfx_io)\n- yRead: MOV or image sequence; with OCIO on, *target colorspace* = your sRGB / display\n  colorspace. `frame_grid` = LTXV (8n+1), pad.\n- yWrite gets per window: first_frame (yRead first frame + window offset), fps, pad_frames (only\n  the padded frames inside that window) and time_stretch. Image is linear ACEScg."
+        "## LTX-2.5 · V2V · FLF · IC-LoRA · SDR -> HDR · custom size · windowed decode + EXR (GGUF)\n\nSame pipeline as `LTX-2.5_FLF_V2V_ICLoRA_SDR_to_HDR_Native_4K_8K_Subgraphs_GGUF_Q6K.json`, built to\nfit long clips on a 32 GB card: the final decode and the EXR write run in a loop, one time window\nper pass, so no full-length output-size image is held in memory.\nNeeds a ComfyUI recent enough to have **Start Loop / End Loop** (utilities/looping).\n\n**Left column - your inputs**: SOURCE video (yRead), FIRST frame, LAST frame.\n\n**Boxes, left to right**\n1. **Load Models** - model files + LoRA strengths (diffusion model as GGUF Q6_K).\n2. **Prompt (stage 1)** - your prompt + negative.\n3. **Source + Sizes** - **custom_size is ON**: canvas = source aspect at\n   *Custom size - target megapixels* (0.66 here), snapped to /32; result = canvas x2\n   (x4 when output_size = 8K). custom_size OFF = presets (qHD / HD / FullHD canvas).\n   In this workflow the result is always canvas x2 (x4 for 8K): output_size only picks x2 or x4.\n4. **Stage 1 - Generation** - effect IC-LoRA + first/last frame guides, whole clip in one pass.\n5. **SDR to HDR** - SDR-to-HDR IC-LoRA on the stage-1 result, at canvas size.\n6. **Upscale** - latent x2 (x4 for 8K).\n7. **HDR Refine** - 3 refine steps with the refine-details IC-LoRA. Its resize of HDR-A to output\n   size is **bypassed**: the guide node resizes each time window itself (same bilinear filter).\n\n**Windowed decode + EXR write (blue group, top level)**\n- **WINDOWS** sets the number of passes (6). **1 = no windowing** (whole clip in one decode and one\n  yWrite call, the old behaviour and the old memory cost).\n- Each pass: *Window latents* picks its part of the refined latent plus 2 latent frames of\n  context before it -> *Decode window* -> *Drop context frames* -> ACEScct -> linear ACEScg ->\n  **yWrite**, with the window's first frame number and its share of the padded frames.\n  The grey *Window:* math nodes do the bookkeeping; no need to touch them.\n- **yWrite** is the normal node: set root, description, version... there, once.\n  **auto_increment_version is OFF** (every pass would otherwise bump the version): set *version*\n  yourself; a re-run with the same version overwrites it.\n- Hard cut between windows with 16 frames of decode context; no blending.\n- No yViewer (it needs the whole clip in memory): read the EXRs back in yViewer / Nuke as\n  **ACEScg** (linear).\n\n**Memory tips (32 GB)**: GGUF Q6_K, not Q8. Launch ComfyUI with `--disable-smart-memory`.\nIf the decode still runs out of VRAM, lower *tile_size* on *Decode window* to 256, or raise WINDOWS.\n\n**Turning parts off**\n- *SDR canvas only*: mute the blue group (Ctrl+M); the result is the Stage-1 preview.\n- *HDR at canvas size (no x2)*: bypass **Upscale** + **HDR Refine**.\n\n**Rules**: euler sampler, overlap >= 0.5, `use_tiled_encode` off. Clip length 8n+1 frames.\n\n**yRead / yWrite** (vfx_io): yRead MOV or sequence; with OCIO on, *target colorspace* = your\nsRGB / display colorspace; `frame_grid` = LTXV (8n+1), pad. yWrite image is linear ACEScg."
       ],
       "color": "#432",
       "bgcolor": "#653"
@@ -1239,12 +1229,7 @@
           "name": "first_frame",
           "type": "INT",
           "links": [
-            440,
-            447,
-            454,
-            461,
-            468,
-            475
+            456
           ]
         },
         {
@@ -1255,12 +1240,7 @@
             319,
             329,
             354,
-            441,
-            448,
-            455,
-            462,
-            469,
-            476
+            469
           ]
         },
         {
@@ -1268,12 +1248,7 @@
           "name": "pad_frames",
           "type": "INT",
           "links": [
-            442,
-            449,
-            456,
-            463,
-            470,
-            477
+            457
           ]
         },
         {
@@ -1281,12 +1256,7 @@
           "name": "time_stretch",
           "type": "INT",
           "links": [
-            443,
-            450,
-            457,
-            464,
-            471,
-            478
+            471
           ]
         }
       ],
@@ -1324,6 +1294,139 @@
       }
     },
     {
+      "id": 66,
+      "type": "yWrite",
+      "pos": [
+        3760,
+        0
+      ],
+      "size": [
+        400,
+        720
+      ],
+      "flags": {},
+      "order": 90,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 467
+        },
+        {
+          "localized_name": "mask",
+          "name": "mask",
+          "type": "MASK",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "localized_name": "colorspace",
+          "name": "colorspace",
+          "type": "STRING",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "localized_name": "first_frame",
+          "name": "first_frame",
+          "type": "INT",
+          "link": 468,
+          "shape": 7
+        },
+        {
+          "localized_name": "source_fps",
+          "name": "source_fps",
+          "type": "FLOAT",
+          "link": 469,
+          "shape": 7
+        },
+        {
+          "localized_name": "pad_frames",
+          "name": "pad_frames",
+          "type": "INT",
+          "link": 470,
+          "shape": 7
+        },
+        {
+          "localized_name": "time_stretch",
+          "name": "time_stretch",
+          "type": "INT",
+          "link": 471,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            472
+          ]
+        },
+        {
+          "localized_name": "version",
+          "name": "version",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "localized_name": "path",
+          "name": "path",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "yWrite"
+      },
+      "title": "yWrite - ACEScg EXR (runs once per window)",
+      "widgets_values": [
+        "sequence",
+        "",
+        "{}",
+        "cmp",
+        "ltx_hdr",
+        "exr",
+        "half",
+        "zip",
+        false,
+        1,
+        1001,
+        4,
+        24.0,
+        "",
+        true,
+        "ACEScg",
+        "ACEScg",
+        "publish",
+        ""
+      ],
+      "widgets_values_named": {
+        "context": "sequence",
+        "root": "",
+        "folders": "{}",
+        "dept": "cmp",
+        "description": "ltx_hdr",
+        "format": "exr",
+        "exr_bit_depth": "half",
+        "exr_compression": "zip",
+        "auto_increment_version": false,
+        "version": 1,
+        "start_frame": 1001,
+        "padding": 4,
+        "fps": 24.0,
+        "ocio_config_path": "",
+        "color_management": true,
+        "input_colorspace": "ACEScg",
+        "output_colorspace": "ACEScg",
+        "destination": "publish",
+        "path": ""
+      }
+    },
+    {
       "id": 902,
       "type": "PrimitiveFloat",
       "pos": [
@@ -1357,448 +1460,827 @@
       "color": "#223"
     },
     {
-      "id": 910,
-      "type": "7b1e6a52-3c0d-4f7e-9a51-2d8e4c6f0a11",
-      "title": "Decode + Write window 1/6",
+      "id": 920,
+      "type": "PrimitiveInt",
       "pos": [
         2660,
         0
       ],
       "size": [
-        360,
-        180
+        340,
+        82
       ],
       "flags": {},
-      "order": 13,
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            437,
+            439,
+            442,
+            445,
+            448,
+            451,
+            454
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveInt"
+      },
+      "widgets_values": [
+        6,
+        "fixed"
+      ],
+      "title": "WINDOWS (1 = decode the whole clip at once)",
+      "color": "#223"
+    },
+    {
+      "id": 921,
+      "type": "StartLoop",
+      "pos": [
+        2660,
+        130
+      ],
+      "size": [
+        340,
+        300
+      ],
+      "flags": {},
+      "order": 0,
       "mode": 0,
       "inputs": [
         {
-          "label": "refined latent",
-          "name": "refined latent",
-          "type": "LATENT",
-          "link": 437
+          "name": "parent_iteration",
+          "shape": 7,
+          "type": "INT",
+          "link": null
         },
         {
-          "label": "VAE fp32 (HDR)",
-          "name": "VAE fp32 (HDR)",
-          "type": "VAE",
+          "name": "initial_iteration_value",
+          "shape": 7,
+          "type": "*",
+          "link": null
+        },
+        {
+          "name": "mode.max_iteration",
+          "type": "INT",
+          "widget": {
+            "name": "mode.max_iteration"
+          },
+          "link": 437
+        }
+      ],
+      "outputs": [
+        {
+          "name": "iteration_index",
+          "type": "INT",
+          "links": [
+            438,
+            441,
+            444,
+            447,
+            450,
+            453
+          ]
+        },
+        {
+          "name": "is_first",
+          "type": "BOOLEAN",
+          "links": []
+        },
+        {
+          "name": "is_last",
+          "type": "BOOLEAN",
+          "links": []
+        },
+        {
+          "name": "list_item",
+          "type": "*",
+          "links": []
+        },
+        {
+          "name": "current_iteration_value",
+          "type": "*",
+          "links": []
+        }
+      ],
+      "title": "Loop Start: one pass per window",
+      "properties": {
+        "Node name for S&R": "StartLoop"
+      },
+      "widgets_values": [
+        "For",
+        0,
+        6,
+        1,
+        false
+      ],
+      "widgets_values_named": {
+        "mode": "For",
+        "mode.start_iteration_index": 0,
+        "mode.max_iteration": 6,
+        "mode.step": 1,
+        "cache_iterations": false
+      }
+    },
+    {
+      "id": 922,
+      "type": "ComfyMathExpression",
+      "pos": [
+        3040,
+        0
+      ],
+      "size": [
+        320,
+        130
+      ],
+      "flags": {
+        "collapsed": false
+      },
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "label": "a",
+          "name": "values.a",
+          "type": "FLOAT,INT,BOOLEAN",
           "link": 438
         },
         {
-          "label": "frame_count",
-          "name": "frame_count",
-          "type": "INT",
+          "label": "b",
+          "name": "values.b",
+          "type": "FLOAT,INT,BOOLEAN",
           "link": 439
         },
         {
-          "label": "first_frame",
-          "name": "first_frame",
-          "type": "INT",
+          "label": "c",
+          "name": "values.c",
+          "type": "FLOAT,INT,BOOLEAN",
           "link": 440
         },
         {
-          "label": "source_fps",
-          "name": "source_fps",
+          "label": "d",
+          "name": "values.d",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "FLOAT",
           "type": "FLOAT",
+          "links": []
+        },
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            459
+          ]
+        },
+        {
+          "name": "BOOL",
+          "type": "BOOLEAN",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfyMathExpression"
+      },
+      "widgets_values": [
+        "min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) - min(2, min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1))"
+      ],
+      "title": "Window: decode from latent (start - context)",
+      "color": "#333"
+    },
+    {
+      "id": 923,
+      "type": "ComfyMathExpression",
+      "pos": [
+        3040,
+        160
+      ],
+      "size": [
+        320,
+        130
+      ],
+      "flags": {
+        "collapsed": false
+      },
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "label": "a",
+          "name": "values.a",
+          "type": "FLOAT,INT,BOOLEAN",
           "link": 441
         },
         {
-          "label": "pad_frames",
-          "name": "pad_frames",
-          "type": "INT",
+          "label": "b",
+          "name": "values.b",
+          "type": "FLOAT,INT,BOOLEAN",
           "link": 442
         },
         {
-          "label": "time_stretch",
-          "name": "time_stretch",
-          "type": "INT",
+          "label": "c",
+          "name": "values.c",
+          "type": "FLOAT,INT,BOOLEAN",
           "link": 443
         },
         {
-          "label": "window_index",
-          "name": "window_index",
-          "type": "INT",
-          "link": null,
-          "widget": {
-            "name": "window_index"
-          }
+          "label": "d",
+          "name": "values.d",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": null
         }
       ],
-      "outputs": [],
-      "properties": {},
+      "outputs": [
+        {
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": []
+        },
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            460
+          ]
+        },
+        {
+          "name": "BOOL",
+          "type": "BOOLEAN",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfyMathExpression"
+      },
       "widgets_values": [
-        0
-      ]
+        "max(min((a + 1) * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1)), min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) + 1) - 1"
+      ],
+      "title": "Window: decode to latent (inclusive)",
+      "color": "#333"
     },
     {
-      "id": 911,
-      "type": "7b1e6a52-3c0d-4f7e-9a51-2d8e4c6f0a11",
-      "title": "Decode + Write window 2/6",
+      "id": 924,
+      "type": "ComfyMathExpression",
       "pos": [
-        2660,
-        200
+        3040,
+        320
       ],
       "size": [
-        360,
-        180
+        320,
+        130
       ],
-      "flags": {},
-      "order": 14,
+      "flags": {
+        "collapsed": false
+      },
+      "order": 0,
       "mode": 0,
       "inputs": [
         {
-          "label": "refined latent",
-          "name": "refined latent",
-          "type": "LATENT",
+          "label": "a",
+          "name": "values.a",
+          "type": "FLOAT,INT,BOOLEAN",
           "link": 444
         },
         {
-          "label": "VAE fp32 (HDR)",
-          "name": "VAE fp32 (HDR)",
-          "type": "VAE",
+          "label": "b",
+          "name": "values.b",
+          "type": "FLOAT,INT,BOOLEAN",
           "link": 445
         },
         {
-          "label": "frame_count",
-          "name": "frame_count",
-          "type": "INT",
+          "label": "c",
+          "name": "values.c",
+          "type": "FLOAT,INT,BOOLEAN",
           "link": 446
         },
         {
-          "label": "first_frame",
-          "name": "first_frame",
+          "label": "d",
+          "name": "values.d",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": []
+        },
+        {
+          "name": "INT",
           "type": "INT",
+          "links": [
+            464
+          ]
+        },
+        {
+          "name": "BOOL",
+          "type": "BOOLEAN",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfyMathExpression"
+      },
+      "widgets_values": [
+        "0 if min(2, min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1)) == 0 else 1 + 8 * (min(2, min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1)) - 1)"
+      ],
+      "title": "Window: context frames to drop",
+      "color": "#333"
+    },
+    {
+      "id": 925,
+      "type": "ComfyMathExpression",
+      "pos": [
+        3040,
+        480
+      ],
+      "size": [
+        320,
+        130
+      ],
+      "flags": {
+        "collapsed": false
+      },
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "label": "a",
+          "name": "values.a",
+          "type": "FLOAT,INT,BOOLEAN",
           "link": 447
         },
         {
-          "label": "source_fps",
-          "name": "source_fps",
-          "type": "FLOAT",
+          "label": "b",
+          "name": "values.b",
+          "type": "FLOAT,INT,BOOLEAN",
           "link": 448
         },
         {
-          "label": "pad_frames",
-          "name": "pad_frames",
-          "type": "INT",
+          "label": "c",
+          "name": "values.c",
+          "type": "FLOAT,INT,BOOLEAN",
           "link": 449
         },
         {
-          "label": "time_stretch",
-          "name": "time_stretch",
+          "label": "d",
+          "name": "values.d",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": []
+        },
+        {
+          "name": "INT",
           "type": "INT",
+          "links": [
+            465
+          ]
+        },
+        {
+          "name": "BOOL",
+          "type": "BOOLEAN",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfyMathExpression"
+      },
+      "widgets_values": [
+        "(1 + 8 * (max(min((a + 1) * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1)), min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) + 1) - 1) if min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) == 0 else 8 * (max(min((a + 1) * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1)), min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) + 1) - min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1)))"
+      ],
+      "title": "Window: frames to keep",
+      "color": "#333"
+    },
+    {
+      "id": 926,
+      "type": "ComfyMathExpression",
+      "pos": [
+        3040,
+        640
+      ],
+      "size": [
+        320,
+        130
+      ],
+      "flags": {
+        "collapsed": false
+      },
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "label": "a",
+          "name": "values.a",
+          "type": "FLOAT,INT,BOOLEAN",
           "link": 450
         },
         {
-          "label": "window_index",
-          "name": "window_index",
-          "type": "INT",
-          "link": null,
-          "widget": {
-            "name": "window_index"
-          }
-        }
-      ],
-      "outputs": [],
-      "properties": {},
-      "widgets_values": [
-        1
-      ]
-    },
-    {
-      "id": 912,
-      "type": "7b1e6a52-3c0d-4f7e-9a51-2d8e4c6f0a11",
-      "title": "Decode + Write window 3/6",
-      "pos": [
-        2660,
-        400
-      ],
-      "size": [
-        360,
-        180
-      ],
-      "flags": {},
-      "order": 15,
-      "mode": 0,
-      "inputs": [
-        {
-          "label": "refined latent",
-          "name": "refined latent",
-          "type": "LATENT",
+          "label": "b",
+          "name": "values.b",
+          "type": "FLOAT,INT,BOOLEAN",
           "link": 451
         },
         {
-          "label": "VAE fp32 (HDR)",
-          "name": "VAE fp32 (HDR)",
-          "type": "VAE",
+          "label": "c",
+          "name": "values.c",
+          "type": "FLOAT,INT,BOOLEAN",
           "link": 452
         },
         {
-          "label": "frame_count",
-          "name": "frame_count",
-          "type": "INT",
-          "link": 453
-        },
-        {
-          "label": "first_frame",
-          "name": "first_frame",
-          "type": "INT",
-          "link": 454
-        },
-        {
-          "label": "source_fps",
-          "name": "source_fps",
-          "type": "FLOAT",
-          "link": 455
-        },
-        {
-          "label": "pad_frames",
-          "name": "pad_frames",
-          "type": "INT",
+          "label": "d",
+          "name": "values.d",
+          "type": "FLOAT,INT,BOOLEAN",
           "link": 456
         },
         {
-          "label": "time_stretch",
-          "name": "time_stretch",
-          "type": "INT",
-          "link": 457
-        },
-        {
-          "label": "window_index",
-          "name": "window_index",
-          "type": "INT",
-          "link": null,
-          "widget": {
-            "name": "window_index"
-          }
+          "label": "e",
+          "name": "values.e",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": null
         }
       ],
-      "outputs": [],
-      "properties": {},
+      "outputs": [
+        {
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": []
+        },
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            468
+          ]
+        },
+        {
+          "name": "BOOL",
+          "type": "BOOLEAN",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfyMathExpression"
+      },
       "widgets_values": [
-        2
-      ]
+        "d + (0 if min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) == 0 else 1 + 8 * (min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) - 1))"
+      ],
+      "title": "Window: first frame number",
+      "color": "#333"
     },
     {
-      "id": 913,
-      "type": "7b1e6a52-3c0d-4f7e-9a51-2d8e4c6f0a11",
-      "title": "Decode + Write window 4/6",
+      "id": 927,
+      "type": "ComfyMathExpression",
       "pos": [
-        2660,
-        600
+        3040,
+        800
       ],
       "size": [
-        360,
-        180
+        320,
+        130
       ],
-      "flags": {},
-      "order": 16,
+      "flags": {
+        "collapsed": false
+      },
+      "order": 0,
       "mode": 0,
       "inputs": [
         {
-          "label": "refined latent",
-          "name": "refined latent",
+          "label": "a",
+          "name": "values.a",
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": 453
+        },
+        {
+          "label": "b",
+          "name": "values.b",
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": 454
+        },
+        {
+          "label": "c",
+          "name": "values.c",
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": 455
+        },
+        {
+          "label": "d",
+          "name": "values.d",
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": 457
+        },
+        {
+          "label": "e",
+          "name": "values.e",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": []
+        },
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            470
+          ]
+        },
+        {
+          "name": "BOOL",
+          "type": "BOOLEAN",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfyMathExpression"
+      },
+      "widgets_values": [
+        "max(0, min((1 + 8 * (max(min((a + 1) * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1)), min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) + 1) - 1) if min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) == 0 else 8 * (max(min((a + 1) * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1)), min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) + 1) - min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1))), d - (c - ((0 if min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) == 0 else 1 + 8 * (min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) - 1)) + (1 + 8 * (max(min((a + 1) * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1)), min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) + 1) - 1) if min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) == 0 else 8 * (max(min((a + 1) * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1)), min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) + 1) - min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1)))))))"
+      ],
+      "title": "Window: padded frames in this window",
+      "color": "#333"
+    },
+    {
+      "id": 928,
+      "type": "LTXVSelectLatents",
+      "pos": [
+        3400,
+        0
+      ],
+      "size": [
+        320,
+        106
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
           "type": "LATENT",
           "link": 458
         },
         {
-          "label": "VAE fp32 (HDR)",
-          "name": "VAE fp32 (HDR)",
-          "type": "VAE",
+          "name": "start_index",
+          "type": "INT",
+          "widget": {
+            "name": "start_index"
+          },
           "link": 459
         },
         {
-          "label": "frame_count",
-          "name": "frame_count",
+          "name": "end_index",
           "type": "INT",
+          "widget": {
+            "name": "end_index"
+          },
           "link": 460
-        },
+        }
+      ],
+      "outputs": [
         {
-          "label": "first_frame",
-          "name": "first_frame",
-          "type": "INT",
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            461
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXVSelectLatents"
+      },
+      "widgets_values": [
+        0,
+        -1
+      ],
+      "title": "Window latents (+ context)"
+    },
+    {
+      "id": 929,
+      "type": "VAEDecodeTiled",
+      "pos": [
+        3400,
+        150
+      ],
+      "size": [
+        320,
+        150
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
           "link": 461
         },
         {
-          "label": "source_fps",
-          "name": "source_fps",
-          "type": "FLOAT",
+          "name": "vae",
+          "type": "VAE",
           "link": 462
-        },
+        }
+      ],
+      "outputs": [
         {
-          "label": "pad_frames",
-          "name": "pad_frames",
-          "type": "INT",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            463
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecodeTiled"
+      },
+      "widgets_values": [
+        512,
+        64,
+        64,
+        8
+      ],
+      "title": "Decode window (ACEScct)"
+    },
+    {
+      "id": 930,
+      "type": "ImageFromBatch",
+      "pos": [
+        3400,
+        340
+      ],
+      "size": [
+        320,
+        106
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
           "link": 463
         },
         {
-          "label": "time_stretch",
-          "name": "time_stretch",
+          "name": "batch_index",
           "type": "INT",
+          "widget": {
+            "name": "batch_index"
+          },
           "link": 464
         },
         {
-          "label": "window_index",
-          "name": "window_index",
+          "name": "length",
           "type": "INT",
-          "link": null,
           "widget": {
-            "name": "window_index"
-          }
-        }
-      ],
-      "outputs": [],
-      "properties": {},
-      "widgets_values": [
-        3
-      ]
-    },
-    {
-      "id": 914,
-      "type": "7b1e6a52-3c0d-4f7e-9a51-2d8e4c6f0a11",
-      "title": "Decode + Write window 5/6",
-      "pos": [
-        2660,
-        800
-      ],
-      "size": [
-        360,
-        180
-      ],
-      "flags": {},
-      "order": 17,
-      "mode": 0,
-      "inputs": [
-        {
-          "label": "refined latent",
-          "name": "refined latent",
-          "type": "LATENT",
+            "name": "length"
+          },
           "link": 465
-        },
-        {
-          "label": "VAE fp32 (HDR)",
-          "name": "VAE fp32 (HDR)",
-          "type": "VAE",
-          "link": 466
-        },
-        {
-          "label": "frame_count",
-          "name": "frame_count",
-          "type": "INT",
-          "link": 467
-        },
-        {
-          "label": "first_frame",
-          "name": "first_frame",
-          "type": "INT",
-          "link": 468
-        },
-        {
-          "label": "source_fps",
-          "name": "source_fps",
-          "type": "FLOAT",
-          "link": 469
-        },
-        {
-          "label": "pad_frames",
-          "name": "pad_frames",
-          "type": "INT",
-          "link": 470
-        },
-        {
-          "label": "time_stretch",
-          "name": "time_stretch",
-          "type": "INT",
-          "link": 471
-        },
-        {
-          "label": "window_index",
-          "name": "window_index",
-          "type": "INT",
-          "link": null,
-          "widget": {
-            "name": "window_index"
-          }
         }
       ],
-      "outputs": [],
-      "properties": {},
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            466
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageFromBatch"
+      },
       "widgets_values": [
-        4
-      ]
+        0,
+        1
+      ],
+      "title": "Drop context frames"
     },
     {
-      "id": 915,
-      "type": "7b1e6a52-3c0d-4f7e-9a51-2d8e4c6f0a11",
-      "title": "Decode + Write window 6/6",
+      "id": 931,
+      "type": "ImageColorSpace",
       "pos": [
-        2660,
-        1000
+        3400,
+        490
       ],
       "size": [
-        360,
-        180
+        320,
+        82
       ],
       "flags": {},
-      "order": 18,
+      "order": 0,
       "mode": 0,
       "inputs": [
         {
-          "label": "refined latent",
-          "name": "refined latent",
-          "type": "LATENT",
+          "name": "image",
+          "type": "IMAGE",
+          "link": 466
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            467
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageColorSpace"
+      },
+      "widgets_values": [
+        "HDR ACEScct",
+        "linear ACEScg"
+      ],
+      "title": "ACEScct -> linear ACEScg"
+    },
+    {
+      "id": 932,
+      "type": "EndLoop",
+      "pos": [
+        4200,
+        0
+      ],
+      "size": [
+        320,
+        160
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "output_value",
+          "shape": 7,
+          "type": "*",
+          "link": null
+        },
+        {
+          "name": "next_iteration_value",
+          "shape": 7,
+          "type": "*",
+          "link": null
+        },
+        {
+          "label": "termination0",
+          "name": "terminations.termination0",
+          "shape": 7,
+          "type": "*",
           "link": 472
         },
         {
-          "label": "VAE fp32 (HDR)",
-          "name": "VAE fp32 (HDR)",
-          "type": "VAE",
-          "link": 473
-        },
-        {
-          "label": "frame_count",
-          "name": "frame_count",
-          "type": "INT",
-          "link": 474
-        },
-        {
-          "label": "first_frame",
-          "name": "first_frame",
-          "type": "INT",
-          "link": 475
-        },
-        {
-          "label": "source_fps",
-          "name": "source_fps",
-          "type": "FLOAT",
-          "link": 476
-        },
-        {
-          "label": "pad_frames",
-          "name": "pad_frames",
-          "type": "INT",
-          "link": 477
-        },
-        {
-          "label": "time_stretch",
-          "name": "time_stretch",
-          "type": "INT",
-          "link": 478
-        },
-        {
-          "label": "window_index",
-          "name": "window_index",
-          "type": "INT",
-          "link": null,
-          "widget": {
-            "name": "window_index"
-          }
+          "label": "termination1",
+          "name": "terminations.termination1",
+          "shape": 7,
+          "type": "*",
+          "link": null
         }
       ],
-      "outputs": [],
-      "properties": {},
+      "outputs": [
+        {
+          "name": "outputs",
+          "shape": 6,
+          "type": "*",
+          "links": []
+        }
+      ],
+      "title": "Loop End (yWrite runs every window)",
+      "properties": {
+        "Node name for S&R": "EndLoop"
+      },
       "widgets_values": [
-        5
-      ]
+        false
+      ],
+      "widgets_values_named": {
+        "accumulate": false
+      }
     }
   ],
   "links": [
@@ -2212,257 +2694,257 @@
     ],
     [
       437,
-      94,
+      920,
       0,
-      910,
-      0,
-      "LATENT"
-    ],
-    [
-      438,
-      88,
-      6,
-      910,
-      1,
-      "VAE"
-    ],
-    [
-      439,
-      90,
-      3,
-      910,
+      921,
       2,
       "INT"
     ],
     [
+      438,
+      921,
+      0,
+      922,
+      0,
+      "INT"
+    ],
+    [
+      439,
+      920,
+      0,
+      922,
+      1,
+      "INT"
+    ],
+    [
       440,
-      20,
-      6,
-      910,
+      90,
       3,
+      922,
+      2,
       "INT"
     ],
     [
       441,
-      20,
-      7,
-      910,
-      4,
-      "FLOAT"
+      921,
+      0,
+      923,
+      0,
+      "INT"
     ],
     [
       442,
-      20,
-      8,
-      910,
-      5,
+      920,
+      0,
+      923,
+      1,
       "INT"
     ],
     [
       443,
-      20,
-      9,
-      910,
-      6,
+      90,
+      3,
+      923,
+      2,
       "INT"
     ],
     [
       444,
-      94,
+      921,
       0,
-      911,
+      924,
       0,
-      "LATENT"
+      "INT"
     ],
     [
       445,
-      88,
-      6,
-      911,
+      920,
+      0,
+      924,
       1,
-      "VAE"
+      "INT"
     ],
     [
       446,
       90,
       3,
-      911,
+      924,
       2,
       "INT"
     ],
     [
       447,
-      20,
-      6,
-      911,
-      3,
+      921,
+      0,
+      925,
+      0,
       "INT"
     ],
     [
       448,
-      20,
-      7,
-      911,
-      4,
-      "FLOAT"
+      920,
+      0,
+      925,
+      1,
+      "INT"
     ],
     [
       449,
-      20,
-      8,
-      911,
-      5,
-      "INT"
-    ],
-    [
-      450,
-      20,
-      9,
-      911,
-      6,
-      "INT"
-    ],
-    [
-      451,
-      94,
-      0,
-      912,
-      0,
-      "LATENT"
-    ],
-    [
-      452,
-      88,
-      6,
-      912,
-      1,
-      "VAE"
-    ],
-    [
-      453,
       90,
       3,
-      912,
+      925,
       2,
       "INT"
     ],
     [
-      454,
-      20,
-      6,
-      912,
+      450,
+      921,
+      0,
+      926,
+      0,
+      "INT"
+    ],
+    [
+      451,
+      920,
+      0,
+      926,
+      1,
+      "INT"
+    ],
+    [
+      452,
+      90,
       3,
+      926,
+      2,
+      "INT"
+    ],
+    [
+      453,
+      921,
+      0,
+      927,
+      0,
+      "INT"
+    ],
+    [
+      454,
+      920,
+      0,
+      927,
+      1,
       "INT"
     ],
     [
       455,
-      20,
-      7,
-      912,
-      4,
-      "FLOAT"
+      90,
+      3,
+      927,
+      2,
+      "INT"
     ],
     [
       456,
       20,
-      8,
-      912,
-      5,
+      6,
+      926,
+      3,
       "INT"
     ],
     [
       457,
       20,
-      9,
-      912,
-      6,
+      8,
+      927,
+      3,
       "INT"
     ],
     [
       458,
       94,
       0,
-      913,
+      928,
       0,
       "LATENT"
     ],
     [
       459,
-      88,
-      6,
-      913,
+      922,
       1,
-      "VAE"
+      928,
+      1,
+      "INT"
     ],
     [
       460,
-      90,
-      3,
-      913,
+      923,
+      1,
+      928,
       2,
       "INT"
     ],
     [
       461,
-      20,
-      6,
-      913,
-      3,
-      "INT"
-    ],
-    [
-      462,
-      20,
-      7,
-      913,
-      4,
-      "FLOAT"
-    ],
-    [
-      463,
-      20,
-      8,
-      913,
-      5,
-      "INT"
-    ],
-    [
-      464,
-      20,
-      9,
-      913,
-      6,
-      "INT"
-    ],
-    [
-      465,
-      94,
+      928,
       0,
-      914,
+      929,
       0,
       "LATENT"
     ],
     [
-      466,
+      462,
       88,
       6,
-      914,
+      929,
       1,
       "VAE"
     ],
     [
-      467,
-      90,
-      3,
-      914,
+      463,
+      929,
+      0,
+      930,
+      0,
+      "IMAGE"
+    ],
+    [
+      464,
+      924,
+      1,
+      930,
+      1,
+      "INT"
+    ],
+    [
+      465,
+      925,
+      1,
+      930,
       2,
       "INT"
     ],
     [
+      466,
+      930,
+      0,
+      931,
+      0,
+      "IMAGE"
+    ],
+    [
+      467,
+      931,
+      0,
+      66,
+      0,
+      "IMAGE"
+    ],
+    [
       468,
-      20,
-      6,
-      914,
+      926,
+      1,
+      66,
       3,
       "INT"
     ],
@@ -2470,15 +2952,15 @@
       469,
       20,
       7,
-      914,
+      66,
       4,
       "FLOAT"
     ],
     [
       470,
-      20,
-      8,
-      914,
+      927,
+      1,
+      66,
       5,
       "INT"
     ],
@@ -2486,65 +2968,17 @@
       471,
       20,
       9,
-      914,
+      66,
       6,
       "INT"
     ],
     [
       472,
-      94,
+      66,
       0,
-      915,
-      0,
-      "LATENT"
-    ],
-    [
-      473,
-      88,
-      6,
-      915,
-      1,
-      "VAE"
-    ],
-    [
-      474,
-      90,
-      3,
-      915,
+      932,
       2,
-      "INT"
-    ],
-    [
-      475,
-      20,
-      6,
-      915,
-      3,
-      "INT"
-    ],
-    [
-      476,
-      20,
-      7,
-      915,
-      4,
-      "FLOAT"
-    ],
-    [
-      477,
-      20,
-      8,
-      915,
-      5,
-      "INT"
-    ],
-    [
-      478,
-      20,
-      9,
-      915,
-      6,
-      "INT"
+      "IMAGE"
     ]
   ],
   "groups": [
@@ -2558,6 +2992,18 @@
         1220
       ],
       "color": "#8e7a3f",
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Windowed decode + EXR write (loop)",
+      "bounding": [
+        2640,
+        -60,
+        2220,
+        1060
+      ],
+      "color": "#3f789e",
       "flags": {}
     }
   ],
@@ -9357,1282 +9803,6 @@
             "target_id": 50,
             "target_slot": 0,
             "type": "CONDITIONING"
-          }
-        ],
-        "reroutes": [],
-        "extra": {}
-      },
-      {
-        "id": "7b1e6a52-3c0d-4f7e-9a51-2d8e4c6f0a11",
-        "version": 1,
-        "state": {
-          "lastGroupId": 0,
-          "lastNodeId": 24,
-          "lastLinkId": 1035,
-          "lastRerouteId": 0
-        },
-        "revision": 0,
-        "config": {},
-        "name": "Decode + Write window",
-        "inputNode": {
-          "id": -10,
-          "bounding": [
-            40,
-            40,
-            220,
-            220
-          ]
-        },
-        "outputNode": {
-          "id": -20,
-          "bounding": [
-            2000,
-            40,
-            220,
-            60
-          ]
-        },
-        "inputs": [
-          {
-            "id": "7b1e6a52-in-0",
-            "name": "refined latent",
-            "type": "LATENT",
-            "linkIds": [
-              1022
-            ],
-            "label": "refined latent",
-            "pos": [
-              260,
-              64
-            ]
-          },
-          {
-            "id": "7b1e6a52-in-1",
-            "name": "VAE fp32 (HDR)",
-            "type": "VAE",
-            "linkIds": [
-              1026
-            ],
-            "label": "VAE fp32 (HDR)",
-            "pos": [
-              260,
-              84
-            ]
-          },
-          {
-            "id": "7b1e6a52-in-2",
-            "name": "frame_count",
-            "type": "INT",
-            "linkIds": [
-              1004,
-              1007,
-              1010,
-              1013,
-              1016,
-              1019
-            ],
-            "label": "frame_count",
-            "pos": [
-              260,
-              104
-            ]
-          },
-          {
-            "id": "7b1e6a52-in-3",
-            "name": "first_frame",
-            "type": "INT",
-            "linkIds": [
-              1020
-            ],
-            "label": "first_frame",
-            "pos": [
-              260,
-              124
-            ]
-          },
-          {
-            "id": "7b1e6a52-in-4",
-            "name": "source_fps",
-            "type": "FLOAT",
-            "linkIds": [
-              1033
-            ],
-            "label": "source_fps",
-            "pos": [
-              260,
-              144
-            ]
-          },
-          {
-            "id": "7b1e6a52-in-5",
-            "name": "pad_frames",
-            "type": "INT",
-            "linkIds": [
-              1021
-            ],
-            "label": "pad_frames",
-            "pos": [
-              260,
-              164
-            ]
-          },
-          {
-            "id": "7b1e6a52-in-6",
-            "name": "time_stretch",
-            "type": "INT",
-            "linkIds": [
-              1035
-            ],
-            "label": "time_stretch",
-            "pos": [
-              260,
-              184
-            ]
-          },
-          {
-            "id": "7b1e6a52-in-7",
-            "name": "window_index",
-            "type": "INT",
-            "linkIds": [
-              1001
-            ],
-            "label": "window_index",
-            "pos": [
-              260,
-              204
-            ]
-          }
-        ],
-        "outputs": [],
-        "widgets": [],
-        "groups": [
-          {
-            "id": 1,
-            "title": "Decode + Write window",
-            "bounding": [
-              300,
-              0,
-              1660,
-              620
-            ],
-            "color": "#3f789e",
-            "flags": {}
-          }
-        ],
-        "nodes": [
-          {
-            "id": 1,
-            "type": "PrimitiveInt",
-            "pos": [
-              320,
-              40
-            ],
-            "size": [
-              260,
-              82
-            ],
-            "flags": {},
-            "order": 0,
-            "mode": 0,
-            "inputs": [
-              {
-                "name": "value",
-                "type": "INT",
-                "widget": {
-                  "name": "value"
-                },
-                "link": 1001
-              }
-            ],
-            "outputs": [
-              {
-                "name": "INT",
-                "type": "INT",
-                "links": [
-                  1002,
-                  1005,
-                  1008,
-                  1011,
-                  1014,
-                  1017
-                ]
-              }
-            ],
-            "properties": {
-              "Node name for S&R": "PrimitiveInt"
-            },
-            "widgets_values": [
-              0,
-              "fixed"
-            ],
-            "title": "window index (0 = first)"
-          },
-          {
-            "id": 2,
-            "type": "PrimitiveInt",
-            "pos": [
-              320,
-              160
-            ],
-            "size": [
-              260,
-              82
-            ],
-            "flags": {},
-            "order": 0,
-            "mode": 0,
-            "inputs": [],
-            "outputs": [
-              {
-                "name": "INT",
-                "type": "INT",
-                "links": [
-                  1003,
-                  1006,
-                  1009,
-                  1012,
-                  1015,
-                  1018
-                ]
-              }
-            ],
-            "properties": {
-              "Node name for S&R": "PrimitiveInt"
-            },
-            "widgets_values": [
-              6,
-              "fixed"
-            ],
-            "title": "window count (= number of Decode + Write boxes)",
-            "color": "#223"
-          },
-          {
-            "id": 10,
-            "type": "ComfyMathExpression",
-            "pos": [
-              620,
-              40
-            ],
-            "size": [
-              300,
-              130
-            ],
-            "flags": {},
-            "order": 0,
-            "mode": 0,
-            "inputs": [
-              {
-                "label": "a",
-                "name": "values.a",
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": 1002
-              },
-              {
-                "label": "b",
-                "name": "values.b",
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": 1003
-              },
-              {
-                "label": "c",
-                "name": "values.c",
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": 1004
-              },
-              {
-                "label": "d",
-                "name": "values.d",
-                "shape": 7,
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": null
-              }
-            ],
-            "outputs": [
-              {
-                "name": "FLOAT",
-                "type": "FLOAT",
-                "links": []
-              },
-              {
-                "name": "INT",
-                "type": "INT",
-                "links": [
-                  1023
-                ]
-              },
-              {
-                "name": "BOOL",
-                "type": "BOOLEAN",
-                "links": []
-              }
-            ],
-            "properties": {
-              "Node name for S&R": "ComfyMathExpression"
-            },
-            "widgets_values": [
-              "min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) - min(2, min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1))"
-            ],
-            "title": "decode from latent (window start - context)"
-          },
-          {
-            "id": 11,
-            "type": "ComfyMathExpression",
-            "pos": [
-              620,
-              190
-            ],
-            "size": [
-              300,
-              130
-            ],
-            "flags": {},
-            "order": 0,
-            "mode": 0,
-            "inputs": [
-              {
-                "label": "a",
-                "name": "values.a",
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": 1005
-              },
-              {
-                "label": "b",
-                "name": "values.b",
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": 1006
-              },
-              {
-                "label": "c",
-                "name": "values.c",
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": 1007
-              },
-              {
-                "label": "d",
-                "name": "values.d",
-                "shape": 7,
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": null
-              }
-            ],
-            "outputs": [
-              {
-                "name": "FLOAT",
-                "type": "FLOAT",
-                "links": []
-              },
-              {
-                "name": "INT",
-                "type": "INT",
-                "links": [
-                  1024
-                ]
-              },
-              {
-                "name": "BOOL",
-                "type": "BOOLEAN",
-                "links": []
-              }
-            ],
-            "properties": {
-              "Node name for S&R": "ComfyMathExpression"
-            },
-            "widgets_values": [
-              "max(min((a + 1) * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1)), min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) + 1) - 1"
-            ],
-            "title": "decode to latent (inclusive)"
-          },
-          {
-            "id": 12,
-            "type": "ComfyMathExpression",
-            "pos": [
-              620,
-              340
-            ],
-            "size": [
-              300,
-              130
-            ],
-            "flags": {},
-            "order": 0,
-            "mode": 0,
-            "inputs": [
-              {
-                "label": "a",
-                "name": "values.a",
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": 1008
-              },
-              {
-                "label": "b",
-                "name": "values.b",
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": 1009
-              },
-              {
-                "label": "c",
-                "name": "values.c",
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": 1010
-              },
-              {
-                "label": "d",
-                "name": "values.d",
-                "shape": 7,
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": null
-              }
-            ],
-            "outputs": [
-              {
-                "name": "FLOAT",
-                "type": "FLOAT",
-                "links": []
-              },
-              {
-                "name": "INT",
-                "type": "INT",
-                "links": [
-                  1028
-                ]
-              },
-              {
-                "name": "BOOL",
-                "type": "BOOLEAN",
-                "links": []
-              }
-            ],
-            "properties": {
-              "Node name for S&R": "ComfyMathExpression"
-            },
-            "widgets_values": [
-              "0 if min(2, min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1)) == 0 else 1 + 8 * (min(2, min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1)) - 1)"
-            ],
-            "title": "pixel frames to drop (context)"
-          },
-          {
-            "id": 13,
-            "type": "ComfyMathExpression",
-            "pos": [
-              620,
-              490
-            ],
-            "size": [
-              300,
-              130
-            ],
-            "flags": {},
-            "order": 0,
-            "mode": 0,
-            "inputs": [
-              {
-                "label": "a",
-                "name": "values.a",
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": 1011
-              },
-              {
-                "label": "b",
-                "name": "values.b",
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": 1012
-              },
-              {
-                "label": "c",
-                "name": "values.c",
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": 1013
-              },
-              {
-                "label": "d",
-                "name": "values.d",
-                "shape": 7,
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": null
-              }
-            ],
-            "outputs": [
-              {
-                "name": "FLOAT",
-                "type": "FLOAT",
-                "links": []
-              },
-              {
-                "name": "INT",
-                "type": "INT",
-                "links": [
-                  1029
-                ]
-              },
-              {
-                "name": "BOOL",
-                "type": "BOOLEAN",
-                "links": []
-              }
-            ],
-            "properties": {
-              "Node name for S&R": "ComfyMathExpression"
-            },
-            "widgets_values": [
-              "1 + 8 * (max(min((a + 1) * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1)), min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) + 1) - 1) if min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) == 0 else 8 * (max(min((a + 1) * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1)), min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) + 1) - min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1))"
-            ],
-            "title": "pixel frames to keep"
-          },
-          {
-            "id": 14,
-            "type": "ComfyMathExpression",
-            "pos": [
-              960,
-              340
-            ],
-            "size": [
-              300,
-              130
-            ],
-            "flags": {},
-            "order": 0,
-            "mode": 0,
-            "inputs": [
-              {
-                "label": "a",
-                "name": "values.a",
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": 1014
-              },
-              {
-                "label": "b",
-                "name": "values.b",
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": 1015
-              },
-              {
-                "label": "c",
-                "name": "values.c",
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": 1016
-              },
-              {
-                "label": "d",
-                "name": "values.d",
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": 1020
-              },
-              {
-                "label": "e",
-                "name": "values.e",
-                "shape": 7,
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": null
-              }
-            ],
-            "outputs": [
-              {
-                "name": "FLOAT",
-                "type": "FLOAT",
-                "links": []
-              },
-              {
-                "name": "INT",
-                "type": "INT",
-                "links": [
-                  1032
-                ]
-              },
-              {
-                "name": "BOOL",
-                "type": "BOOLEAN",
-                "links": []
-              }
-            ],
-            "properties": {
-              "Node name for S&R": "ComfyMathExpression"
-            },
-            "widgets_values": [
-              "d + (0 if min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) == 0 else 1 + 8 * (min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) - 1))"
-            ],
-            "title": "first frame number of the window"
-          },
-          {
-            "id": 15,
-            "type": "ComfyMathExpression",
-            "pos": [
-              960,
-              490
-            ],
-            "size": [
-              300,
-              130
-            ],
-            "flags": {},
-            "order": 0,
-            "mode": 0,
-            "inputs": [
-              {
-                "label": "a",
-                "name": "values.a",
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": 1017
-              },
-              {
-                "label": "b",
-                "name": "values.b",
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": 1018
-              },
-              {
-                "label": "c",
-                "name": "values.c",
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": 1019
-              },
-              {
-                "label": "d",
-                "name": "values.d",
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": 1021
-              },
-              {
-                "label": "e",
-                "name": "values.e",
-                "shape": 7,
-                "type": "FLOAT,INT,BOOLEAN",
-                "link": null
-              }
-            ],
-            "outputs": [
-              {
-                "name": "FLOAT",
-                "type": "FLOAT",
-                "links": []
-              },
-              {
-                "name": "INT",
-                "type": "INT",
-                "links": [
-                  1034
-                ]
-              },
-              {
-                "name": "BOOL",
-                "type": "BOOLEAN",
-                "links": []
-              }
-            ],
-            "properties": {
-              "Node name for S&R": "ComfyMathExpression"
-            },
-            "widgets_values": [
-              "max(0, min(1 + 8 * (max(min((a + 1) * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1)), min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) + 1) - 1) if min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) == 0 else 8 * (max(min((a + 1) * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1)), min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) + 1) - min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1)), d - (c - ((0 if min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) == 0 else 1 + 8 * (min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) - 1)) + (1 + 8 * (max(min((a + 1) * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1)), min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) + 1) - 1) if min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) == 0 else 8 * (max(min((a + 1) * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1)), min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1) + 1) - min(a * ceil(((c - 1) // 8 + 1) / b), ((c - 1) // 8 + 1) - 1)))))))"
-            ],
-            "title": "padded frames inside this window"
-          },
-          {
-            "id": 20,
-            "type": "LTXVSelectLatents",
-            "pos": [
-              960,
-              40
-            ],
-            "size": [
-              300,
-              106
-            ],
-            "flags": {},
-            "order": 0,
-            "mode": 0,
-            "inputs": [
-              {
-                "name": "samples",
-                "type": "LATENT",
-                "link": 1022
-              },
-              {
-                "name": "start_index",
-                "type": "INT",
-                "widget": {
-                  "name": "start_index"
-                },
-                "link": 1023
-              },
-              {
-                "name": "end_index",
-                "type": "INT",
-                "widget": {
-                  "name": "end_index"
-                },
-                "link": 1024
-              }
-            ],
-            "outputs": [
-              {
-                "name": "LATENT",
-                "type": "LATENT",
-                "links": [
-                  1025
-                ]
-              }
-            ],
-            "properties": {
-              "Node name for S&R": "LTXVSelectLatents"
-            },
-            "widgets_values": [
-              0,
-              -1
-            ],
-            "title": "Window latents (+ context)"
-          },
-          {
-            "id": 21,
-            "type": "VAEDecodeTiled",
-            "pos": [
-              960,
-              180
-            ],
-            "size": [
-              300,
-              150
-            ],
-            "flags": {},
-            "order": 0,
-            "mode": 0,
-            "inputs": [
-              {
-                "name": "samples",
-                "type": "LATENT",
-                "link": 1025
-              },
-              {
-                "name": "vae",
-                "type": "VAE",
-                "link": 1026
-              }
-            ],
-            "outputs": [
-              {
-                "name": "IMAGE",
-                "type": "IMAGE",
-                "links": [
-                  1027
-                ]
-              }
-            ],
-            "properties": {
-              "Node name for S&R": "VAEDecodeTiled"
-            },
-            "widgets_values": [
-              512,
-              64,
-              64,
-              8
-            ],
-            "title": "Decode window (ACEScct)"
-          },
-          {
-            "id": 22,
-            "type": "ImageFromBatch",
-            "pos": [
-              1300,
-              40
-            ],
-            "size": [
-              300,
-              106
-            ],
-            "flags": {},
-            "order": 0,
-            "mode": 0,
-            "inputs": [
-              {
-                "name": "image",
-                "type": "IMAGE",
-                "link": 1027
-              },
-              {
-                "name": "batch_index",
-                "type": "INT",
-                "widget": {
-                  "name": "batch_index"
-                },
-                "link": 1028
-              },
-              {
-                "name": "length",
-                "type": "INT",
-                "widget": {
-                  "name": "length"
-                },
-                "link": 1029
-              }
-            ],
-            "outputs": [
-              {
-                "name": "IMAGE",
-                "type": "IMAGE",
-                "links": [
-                  1030
-                ]
-              }
-            ],
-            "properties": {
-              "Node name for S&R": "ImageFromBatch"
-            },
-            "widgets_values": [
-              0,
-              1
-            ],
-            "title": "Drop context frames"
-          },
-          {
-            "id": 23,
-            "type": "ImageColorSpace",
-            "pos": [
-              1300,
-              180
-            ],
-            "size": [
-              300,
-              82
-            ],
-            "flags": {},
-            "order": 0,
-            "mode": 0,
-            "inputs": [
-              {
-                "name": "image",
-                "type": "IMAGE",
-                "link": 1030
-              }
-            ],
-            "outputs": [
-              {
-                "name": "IMAGE",
-                "type": "IMAGE",
-                "links": [
-                  1031
-                ]
-              }
-            ],
-            "properties": {
-              "Node name for S&R": "ImageColorSpace"
-            },
-            "widgets_values": [
-              "HDR ACEScct",
-              "linear ACEScg"
-            ],
-            "title": "ACEScct -> linear ACEScg"
-          },
-          {
-            "id": 24,
-            "type": "yWrite",
-            "pos": [
-              1640,
-              40
-            ],
-            "size": [
-              400,
-              720
-            ],
-            "flags": {},
-            "order": 90,
-            "mode": 0,
-            "inputs": [
-              {
-                "localized_name": "images",
-                "name": "images",
-                "type": "IMAGE",
-                "link": 1031
-              },
-              {
-                "localized_name": "mask",
-                "name": "mask",
-                "type": "MASK",
-                "link": null,
-                "shape": 7
-              },
-              {
-                "localized_name": "colorspace",
-                "name": "colorspace",
-                "type": "STRING",
-                "link": null,
-                "shape": 7
-              },
-              {
-                "localized_name": "first_frame",
-                "name": "first_frame",
-                "type": "INT",
-                "link": 1032,
-                "shape": 7
-              },
-              {
-                "localized_name": "source_fps",
-                "name": "source_fps",
-                "type": "FLOAT",
-                "link": 1033,
-                "shape": 7
-              },
-              {
-                "localized_name": "pad_frames",
-                "name": "pad_frames",
-                "type": "INT",
-                "link": 1034,
-                "shape": 7
-              },
-              {
-                "localized_name": "time_stretch",
-                "name": "time_stretch",
-                "type": "INT",
-                "link": 1035,
-                "shape": 7
-              }
-            ],
-            "outputs": [
-              {
-                "localized_name": "IMAGE",
-                "name": "IMAGE",
-                "type": "IMAGE",
-                "links": []
-              },
-              {
-                "localized_name": "version",
-                "name": "version",
-                "type": "STRING",
-                "links": []
-              },
-              {
-                "localized_name": "path",
-                "name": "path",
-                "type": "STRING",
-                "links": []
-              }
-            ],
-            "properties": {
-              "Node name for S&R": "yWrite"
-            },
-            "title": "yWrite - ACEScg EXR (shared by every window box)",
-            "widgets_values": [
-              "sequence",
-              "",
-              "{}",
-              "cmp",
-              "ltx_hdr",
-              "exr",
-              "half",
-              "zip",
-              false,
-              1,
-              1001,
-              4,
-              24.0,
-              "",
-              true,
-              "ACEScg",
-              "ACEScg",
-              "publish",
-              ""
-            ],
-            "widgets_values_named": {
-              "context": "sequence",
-              "root": "",
-              "folders": "{}",
-              "dept": "cmp",
-              "description": "ltx_hdr",
-              "format": "exr",
-              "exr_bit_depth": "half",
-              "exr_compression": "zip",
-              "auto_increment_version": false,
-              "version": 1,
-              "start_frame": 1001,
-              "padding": 4,
-              "fps": 24.0,
-              "ocio_config_path": "",
-              "color_management": true,
-              "input_colorspace": "ACEScg",
-              "output_colorspace": "ACEScg",
-              "destination": "publish",
-              "path": ""
-            }
-          }
-        ],
-        "links": [
-          {
-            "id": 1001,
-            "origin_id": -10,
-            "origin_slot": 7,
-            "target_id": 1,
-            "target_slot": 0,
-            "type": "INT"
-          },
-          {
-            "id": 1002,
-            "origin_id": 1,
-            "origin_slot": 0,
-            "target_id": 10,
-            "target_slot": 0,
-            "type": "INT"
-          },
-          {
-            "id": 1003,
-            "origin_id": 2,
-            "origin_slot": 0,
-            "target_id": 10,
-            "target_slot": 1,
-            "type": "INT"
-          },
-          {
-            "id": 1004,
-            "origin_id": -10,
-            "origin_slot": 2,
-            "target_id": 10,
-            "target_slot": 2,
-            "type": "INT"
-          },
-          {
-            "id": 1005,
-            "origin_id": 1,
-            "origin_slot": 0,
-            "target_id": 11,
-            "target_slot": 0,
-            "type": "INT"
-          },
-          {
-            "id": 1006,
-            "origin_id": 2,
-            "origin_slot": 0,
-            "target_id": 11,
-            "target_slot": 1,
-            "type": "INT"
-          },
-          {
-            "id": 1007,
-            "origin_id": -10,
-            "origin_slot": 2,
-            "target_id": 11,
-            "target_slot": 2,
-            "type": "INT"
-          },
-          {
-            "id": 1008,
-            "origin_id": 1,
-            "origin_slot": 0,
-            "target_id": 12,
-            "target_slot": 0,
-            "type": "INT"
-          },
-          {
-            "id": 1009,
-            "origin_id": 2,
-            "origin_slot": 0,
-            "target_id": 12,
-            "target_slot": 1,
-            "type": "INT"
-          },
-          {
-            "id": 1010,
-            "origin_id": -10,
-            "origin_slot": 2,
-            "target_id": 12,
-            "target_slot": 2,
-            "type": "INT"
-          },
-          {
-            "id": 1011,
-            "origin_id": 1,
-            "origin_slot": 0,
-            "target_id": 13,
-            "target_slot": 0,
-            "type": "INT"
-          },
-          {
-            "id": 1012,
-            "origin_id": 2,
-            "origin_slot": 0,
-            "target_id": 13,
-            "target_slot": 1,
-            "type": "INT"
-          },
-          {
-            "id": 1013,
-            "origin_id": -10,
-            "origin_slot": 2,
-            "target_id": 13,
-            "target_slot": 2,
-            "type": "INT"
-          },
-          {
-            "id": 1014,
-            "origin_id": 1,
-            "origin_slot": 0,
-            "target_id": 14,
-            "target_slot": 0,
-            "type": "INT"
-          },
-          {
-            "id": 1015,
-            "origin_id": 2,
-            "origin_slot": 0,
-            "target_id": 14,
-            "target_slot": 1,
-            "type": "INT"
-          },
-          {
-            "id": 1016,
-            "origin_id": -10,
-            "origin_slot": 2,
-            "target_id": 14,
-            "target_slot": 2,
-            "type": "INT"
-          },
-          {
-            "id": 1017,
-            "origin_id": 1,
-            "origin_slot": 0,
-            "target_id": 15,
-            "target_slot": 0,
-            "type": "INT"
-          },
-          {
-            "id": 1018,
-            "origin_id": 2,
-            "origin_slot": 0,
-            "target_id": 15,
-            "target_slot": 1,
-            "type": "INT"
-          },
-          {
-            "id": 1019,
-            "origin_id": -10,
-            "origin_slot": 2,
-            "target_id": 15,
-            "target_slot": 2,
-            "type": "INT"
-          },
-          {
-            "id": 1020,
-            "origin_id": -10,
-            "origin_slot": 3,
-            "target_id": 14,
-            "target_slot": 3,
-            "type": "INT"
-          },
-          {
-            "id": 1021,
-            "origin_id": -10,
-            "origin_slot": 5,
-            "target_id": 15,
-            "target_slot": 3,
-            "type": "INT"
-          },
-          {
-            "id": 1022,
-            "origin_id": -10,
-            "origin_slot": 0,
-            "target_id": 20,
-            "target_slot": 0,
-            "type": "LATENT"
-          },
-          {
-            "id": 1023,
-            "origin_id": 10,
-            "origin_slot": 1,
-            "target_id": 20,
-            "target_slot": 1,
-            "type": "INT"
-          },
-          {
-            "id": 1024,
-            "origin_id": 11,
-            "origin_slot": 1,
-            "target_id": 20,
-            "target_slot": 2,
-            "type": "INT"
-          },
-          {
-            "id": 1025,
-            "origin_id": 20,
-            "origin_slot": 0,
-            "target_id": 21,
-            "target_slot": 0,
-            "type": "LATENT"
-          },
-          {
-            "id": 1026,
-            "origin_id": -10,
-            "origin_slot": 1,
-            "target_id": 21,
-            "target_slot": 1,
-            "type": "VAE"
-          },
-          {
-            "id": 1027,
-            "origin_id": 21,
-            "origin_slot": 0,
-            "target_id": 22,
-            "target_slot": 0,
-            "type": "IMAGE"
-          },
-          {
-            "id": 1028,
-            "origin_id": 12,
-            "origin_slot": 1,
-            "target_id": 22,
-            "target_slot": 1,
-            "type": "INT"
-          },
-          {
-            "id": 1029,
-            "origin_id": 13,
-            "origin_slot": 1,
-            "target_id": 22,
-            "target_slot": 2,
-            "type": "INT"
-          },
-          {
-            "id": 1030,
-            "origin_id": 22,
-            "origin_slot": 0,
-            "target_id": 23,
-            "target_slot": 0,
-            "type": "IMAGE"
-          },
-          {
-            "id": 1031,
-            "origin_id": 23,
-            "origin_slot": 0,
-            "target_id": 24,
-            "target_slot": 0,
-            "type": "IMAGE"
-          },
-          {
-            "id": 1032,
-            "origin_id": 14,
-            "origin_slot": 1,
-            "target_id": 24,
-            "target_slot": 3,
-            "type": "INT"
-          },
-          {
-            "id": 1033,
-            "origin_id": -10,
-            "origin_slot": 4,
-            "target_id": 24,
-            "target_slot": 4,
-            "type": "FLOAT"
-          },
-          {
-            "id": 1034,
-            "origin_id": 15,
-            "origin_slot": 1,
-            "target_id": 24,
-            "target_slot": 5,
-            "type": "INT"
-          },
-          {
-            "id": 1035,
-            "origin_id": -10,
-            "origin_slot": 6,
-            "target_id": 24,
-            "target_slot": 6,
-            "type": "INT"
           }
         ],
         "reroutes": [],
