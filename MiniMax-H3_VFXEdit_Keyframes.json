@@ -1,0 +1,2742 @@
+{
+  "id": "3c9d7b2a-0e41-4f6b-8d15-6a2e9f4b7c03",
+  "revision": 0,
+  "last_node_id": 90,
+  "last_link_id": 58,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "UNETLoader",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        640,
+        120
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "unet_name",
+          "name": "unet_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "unet_name"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "weight_dtype",
+          "name": "weight_dtype",
+          "type": "COMBO",
+          "widget": {
+            "name": "weight_dtype"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "MODEL",
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "models": [
+          {
+            "name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+            "directory": "diffusion_models"
+          }
+        ]
+      },
+      "widgets_values": [
+        "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "default"
+      ],
+      "title": "MiniMax H3 model"
+    },
+    {
+      "id": 2,
+      "type": "LoraLoaderModelOnly",
+      "pos": [
+        0,
+        140
+      ],
+      "size": [
+        640,
+        130
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "MODEL",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "MODEL",
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoraLoaderModelOnly",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "models": [
+          {
+            "name": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+            "url": "https://huggingface.co/lightx2v/Minimax-h3-Turbo/resolve/main/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+            "directory": "loras"
+          }
+        ]
+      },
+      "widgets_values": [
+        "vfx_edit_ffp.safetensors",
+        1.0
+      ],
+      "title": "VFX-Edit LoRA (_ffp version), strength 1.0 - pick your file"
+    },
+    {
+      "id": 3,
+      "type": "CLIPLoader",
+      "pos": [
+        0,
+        300
+      ],
+      "size": [
+        640,
+        150
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "type",
+          "name": "type",
+          "type": "COMBO",
+          "widget": {
+            "name": "type"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "device",
+          "name": "device",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "device"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "CLIP",
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            15
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "models": [
+          {
+            "name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+            "directory": "text_encoders"
+          }
+        ]
+      },
+      "widgets_values": [
+        "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "minimax",
+        "default"
+      ]
+    },
+    {
+      "id": 4,
+      "type": "VAELoader",
+      "pos": [
+        0,
+        420
+      ],
+      "size": [
+        640,
+        100
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "VAE",
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            16,
+            23,
+            27,
+            31,
+            45
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "models": [
+          {
+            "name": "minimax_h3_video_vae_fp16.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_fp16.safetensors",
+            "directory": "vae"
+          }
+        ]
+      },
+      "widgets_values": [
+        "minimax_h3_video_vae_fp16.safetensors"
+      ],
+      "title": "H3 video VAE"
+    },
+    {
+      "id": 6,
+      "type": "LatentUpscaleModelLoader",
+      "pos": [
+        0,
+        620
+      ],
+      "size": [
+        400,
+        58
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "LATENT_UPSCALE_MODEL",
+          "type": "LATENT_UPSCALE_MODEL",
+          "links": [
+            42
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LatentUpscaleModelLoader"
+      },
+      "widgets_values": [
+        "minimax_h3_latent_upscaler.safetensors"
+      ],
+      "title": "H3 latent upscale model - pick your file"
+    },
+    {
+      "id": 7,
+      "type": "ModelPreviewOverrideKJ",
+      "size": [
+        360,
+        260
+      ],
+      "inputs": [
+        {
+          "name": "model",
+          "localized_name": "model",
+          "type": "MODEL",
+          "link": 2
+        },
+        {
+          "name": "vae",
+          "localized_name": "vae",
+          "type": "VAE",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "audio_vae",
+          "localized_name": "audio_vae",
+          "type": "VAE",
+          "link": null,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "localized_name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            34,
+            35
+          ]
+        }
+      ],
+      "widgets_values": [
+        1024,
+        80,
+        true,
+        8,
+        12,
+        "none"
+      ],
+      "pos": [
+        0,
+        740
+      ],
+      "mode": 0,
+      "flags": {},
+      "properties": {
+        "Node name for S&R": "ModelPreviewOverrideKJ",
+        "cnr_id": "comfyui-kjnodes"
+      },
+      "title": "Model Preview Override (KJ)"
+    },
+    {
+      "id": 8,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+        460,
+        0
+      ],
+      "size": [
+        440,
+        170
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            17
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "widgets_values": [
+        "vfx_edit: restyle the whole shot to match the edited first frame: <describe the new look: materials, lighting, colour, mood>. Keep the camera move, the motion, the framing and the timing of the original video."
+      ],
+      "title": "PROMPT - starts with the trigger 'vfx_edit:'",
+      "color": "#232"
+    },
+    {
+      "id": 20,
+      "type": "yRead",
+      "pos": [
+        0,
+        1100
+      ],
+      "size": [
+        400,
+        700
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            3,
+            46,
+            57
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        },
+        {
+          "localized_name": "colorspace",
+          "name": "colorspace",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "localized_name": "video_type",
+          "name": "video_type",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "localized_name": "frame_count",
+          "name": "frame_count",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "localized_name": "duration",
+          "name": "duration",
+          "type": "FLOAT",
+          "links": []
+        },
+        {
+          "localized_name": "first_frame",
+          "name": "first_frame",
+          "type": "INT",
+          "links": [
+            52
+          ]
+        },
+        {
+          "localized_name": "fps",
+          "name": "fps",
+          "type": "FLOAT",
+          "links": [
+            53,
+            58
+          ]
+        },
+        {
+          "localized_name": "pad_frames",
+          "name": "pad_frames",
+          "type": "INT",
+          "links": [
+            54
+          ]
+        },
+        {
+          "localized_name": "time_stretch",
+          "name": "time_stretch",
+          "type": "INT",
+          "links": [
+            55
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "yRead"
+      },
+      "title": "SOURCE plate (yRead) - 3840x1600, H3 grid: 123 -> 124 frames",
+      "widgets_values": [
+        "",
+        "1001-1123",
+        "",
+        "raw",
+        "raw",
+        24.0,
+        true,
+        "x1",
+        "MiniMax H3 (17n+5)",
+        "pad",
+        false,
+        1.0,
+        1.0,
+        "data"
+      ]
+    },
+    {
+      "id": 21,
+      "type": "yRead",
+      "pos": [
+        420,
+        1100
+      ],
+      "size": [
+        400,
+        700
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            6
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        },
+        {
+          "localized_name": "colorspace",
+          "name": "colorspace",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "localized_name": "video_type",
+          "name": "video_type",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "localized_name": "frame_count",
+          "name": "frame_count",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "localized_name": "duration",
+          "name": "duration",
+          "type": "FLOAT",
+          "links": []
+        },
+        {
+          "localized_name": "first_frame",
+          "name": "first_frame",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "localized_name": "fps",
+          "name": "fps",
+          "type": "FLOAT",
+          "links": []
+        },
+        {
+          "localized_name": "pad_frames",
+          "name": "pad_frames",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "localized_name": "time_stretch",
+          "name": "time_stretch",
+          "type": "INT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "yRead"
+      },
+      "title": "KEY 1 - frame 1001 (yRead)",
+      "widgets_values": [
+        "",
+        "1001",
+        "",
+        "raw",
+        "raw",
+        24.0,
+        true,
+        "x1",
+        "none",
+        "pad",
+        false,
+        1.0,
+        1.0,
+        "data"
+      ]
+    },
+    {
+      "id": 22,
+      "type": "yRead",
+      "pos": [
+        840,
+        1100
+      ],
+      "size": [
+        400,
+        700
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            9
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        },
+        {
+          "localized_name": "colorspace",
+          "name": "colorspace",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "localized_name": "video_type",
+          "name": "video_type",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "localized_name": "frame_count",
+          "name": "frame_count",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "localized_name": "duration",
+          "name": "duration",
+          "type": "FLOAT",
+          "links": []
+        },
+        {
+          "localized_name": "first_frame",
+          "name": "first_frame",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "localized_name": "fps",
+          "name": "fps",
+          "type": "FLOAT",
+          "links": []
+        },
+        {
+          "localized_name": "pad_frames",
+          "name": "pad_frames",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "localized_name": "time_stretch",
+          "name": "time_stretch",
+          "type": "INT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "yRead"
+      },
+      "title": "KEY 2 - frame 1041 (yRead)",
+      "widgets_values": [
+        "",
+        "1041",
+        "",
+        "raw",
+        "raw",
+        24.0,
+        true,
+        "x1",
+        "none",
+        "pad",
+        false,
+        1.0,
+        1.0,
+        "data"
+      ]
+    },
+    {
+      "id": 23,
+      "type": "yRead",
+      "pos": [
+        1260,
+        1100
+      ],
+      "size": [
+        400,
+        700
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            12
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        },
+        {
+          "localized_name": "colorspace",
+          "name": "colorspace",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "localized_name": "video_type",
+          "name": "video_type",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "localized_name": "frame_count",
+          "name": "frame_count",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "localized_name": "duration",
+          "name": "duration",
+          "type": "FLOAT",
+          "links": []
+        },
+        {
+          "localized_name": "first_frame",
+          "name": "first_frame",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "localized_name": "fps",
+          "name": "fps",
+          "type": "FLOAT",
+          "links": []
+        },
+        {
+          "localized_name": "pad_frames",
+          "name": "pad_frames",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "localized_name": "time_stretch",
+          "name": "time_stretch",
+          "type": "INT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "yRead"
+      },
+      "title": "KEY 3 - frame 1123 (yRead)",
+      "widgets_values": [
+        "",
+        "1123",
+        "",
+        "raw",
+        "raw",
+        24.0,
+        true,
+        "x1",
+        "none",
+        "pad",
+        false,
+        1.0,
+        1.0,
+        "data"
+      ]
+    },
+    {
+      "id": 24,
+      "type": "yRead",
+      "pos": [
+        1680,
+        1100
+      ],
+      "size": [
+        400,
+        700
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": []
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            48
+          ]
+        },
+        {
+          "localized_name": "colorspace",
+          "name": "colorspace",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "localized_name": "video_type",
+          "name": "video_type",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "localized_name": "frame_count",
+          "name": "frame_count",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "localized_name": "duration",
+          "name": "duration",
+          "type": "FLOAT",
+          "links": []
+        },
+        {
+          "localized_name": "first_frame",
+          "name": "first_frame",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "localized_name": "fps",
+          "name": "fps",
+          "type": "FLOAT",
+          "links": []
+        },
+        {
+          "localized_name": "pad_frames",
+          "name": "pad_frames",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "localized_name": "time_stretch",
+          "name": "time_stretch",
+          "type": "INT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "yRead"
+      },
+      "title": "MATTE for local edit (yRead, alpha on) - only read when LOCAL EDIT is true",
+      "widgets_values": [
+        "",
+        "1001-1123",
+        "",
+        "raw",
+        "raw",
+        24.0,
+        true,
+        "x1",
+        "MiniMax H3 (17n+5)",
+        "pad",
+        true,
+        1.0,
+        1.0,
+        "data"
+      ]
+    },
+    {
+      "id": 30,
+      "type": "ResizeImageMaskNode",
+      "pos": [
+        2100,
+        0
+      ],
+      "size": [
+        240.9921875,
+        106
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "input",
+          "name": "input",
+          "type": "IMAGE,MASK",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "resized",
+          "name": "resized",
+          "type": "IMAGE",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ResizeImageMaskNode",
+        "cnr_id": "comfy-core",
+        "ver": "0.16.0"
+      },
+      "widgets_values": [
+        "scale shorter dimension",
+        640,
+        "lanczos"
+      ],
+      "title": "Edit size: shorter side 640 (H3 trains at ~1 MP)"
+    },
+    {
+      "id": 31,
+      "type": "ResizeImageMaskNode",
+      "pos": [
+        2100,
+        140
+      ],
+      "size": [
+        218.5357427948852,
+        106
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "input",
+          "name": "input",
+          "type": "IMAGE,MASK",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "resized",
+          "name": "resized",
+          "type": "IMAGE",
+          "links": [
+            5,
+            25
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ResizeImageMaskNode",
+        "cnr_id": "comfy-core",
+        "ver": "0.16.0"
+      },
+      "widgets_values": [
+        "scale to multiple",
+        32,
+        "lanczos"
+      ],
+      "title": "Snap to multiple of 32"
+    },
+    {
+      "id": 32,
+      "type": "GetImageSize",
+      "pos": [
+        2100,
+        280
+      ],
+      "size": [
+        210,
+        136
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "links": [
+            7,
+            10,
+            13,
+            18
+          ]
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "links": [
+            8,
+            11,
+            14,
+            19
+          ]
+        },
+        {
+          "localized_name": "batch_size",
+          "name": "batch_size",
+          "type": "INT",
+          "links": [
+            20
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetImageSize",
+        "cnr_id": "comfy-core",
+        "ver": "0.16.0"
+      },
+      "widgets_values": [],
+      "title": "Edit width / height / frames"
+    },
+    {
+      "id": 33,
+      "type": "ImageScale",
+      "pos": [
+        420,
+        1850
+      ],
+      "size": [
+        240,
+        130
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 6
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": 7
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            21
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale"
+      },
+      "widgets_values": [
+        "lanczos",
+        1536,
+        640,
+        "center"
+      ],
+      "title": "KEY 1 to edit size"
+    },
+    {
+      "id": 34,
+      "type": "ImageScale",
+      "pos": [
+        840,
+        1850
+      ],
+      "size": [
+        240,
+        130
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 9
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": 10
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": 11
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            29
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale"
+      },
+      "widgets_values": [
+        "lanczos",
+        1536,
+        640,
+        "center"
+      ],
+      "title": "KEY 2 to edit size"
+    },
+    {
+      "id": 35,
+      "type": "ImageScale",
+      "pos": [
+        1260,
+        1850
+      ],
+      "size": [
+        240,
+        130
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 12
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": 13
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            33
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale"
+      },
+      "widgets_values": [
+        "lanczos",
+        1536,
+        640,
+        "center"
+      ],
+      "title": "KEY 3 to edit size"
+    },
+    {
+      "id": 40,
+      "type": "MiniMaxH3ImageToVideo",
+      "pos": [
+        2500,
+        0
+      ],
+      "size": [
+        430,
+        550
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "clip",
+          "name": "clip",
+          "type": "CLIP",
+          "link": 15
+        },
+        {
+          "localized_name": "vae",
+          "name": "vae",
+          "type": "VAE",
+          "link": 16
+        },
+        {
+          "localized_name": "first_frame",
+          "name": "first_frame",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 21
+        },
+        {
+          "localized_name": "last_frame",
+          "name": "last_frame",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "prompt",
+          "localized_name": "prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "prompt"
+          },
+          "link": 17
+        },
+        {
+          "name": "width",
+          "localized_name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": 18
+        },
+        {
+          "name": "height",
+          "localized_name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": 19
+        },
+        {
+          "name": "length",
+          "localized_name": "length",
+          "type": "INT",
+          "widget": {
+            "name": "length"
+          },
+          "link": 20
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "positive",
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            22
+          ]
+        },
+        {
+          "localized_name": "LATENT",
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            24,
+            28,
+            32,
+            41
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MiniMaxH3ImageToVideo",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
+      "widgets_values": [
+        "",
+        1536,
+        640,
+        124
+      ],
+      "title": "H3 Image to Video: prompt + KEY 1 as first frame"
+    },
+    {
+      "id": 41,
+      "type": "MiniMaxH3AddGuide",
+      "size": [
+        320,
+        120
+      ],
+      "inputs": [
+        {
+          "name": "positive",
+          "localized_name": "positive",
+          "type": "CONDITIONING",
+          "link": 22
+        },
+        {
+          "name": "vae",
+          "localized_name": "vae",
+          "type": "VAE",
+          "link": 23,
+          "shape": 7
+        },
+        {
+          "name": "audio_vae",
+          "localized_name": "audio_vae",
+          "type": "VAE",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "latent",
+          "localized_name": "latent",
+          "type": "LATENT",
+          "link": 24
+        },
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "IMAGE",
+          "link": 25,
+          "shape": 7
+        },
+        {
+          "name": "audio",
+          "localized_name": "audio",
+          "type": "AUDIO",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "frame_idx",
+          "localized_name": "frame_idx",
+          "type": "INT",
+          "widget": {
+            "name": "frame_idx"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "localized_name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            26
+          ]
+        }
+      ],
+      "widgets_values": [
+        0
+      ],
+      "pos": [
+        2500,
+        330
+      ],
+      "mode": 0,
+      "flags": {},
+      "properties": {
+        "Node name for S&R": "MiniMaxH3AddGuide"
+      },
+      "title": "SOURCE clip guide at frame 0 (VFX-Edit reads the original here)"
+    },
+    {
+      "id": 42,
+      "type": "MiniMaxH3AddGuide",
+      "size": [
+        320,
+        120
+      ],
+      "inputs": [
+        {
+          "name": "positive",
+          "localized_name": "positive",
+          "type": "CONDITIONING",
+          "link": 26
+        },
+        {
+          "name": "vae",
+          "localized_name": "vae",
+          "type": "VAE",
+          "link": 27,
+          "shape": 7
+        },
+        {
+          "name": "audio_vae",
+          "localized_name": "audio_vae",
+          "type": "VAE",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "latent",
+          "localized_name": "latent",
+          "type": "LATENT",
+          "link": 28
+        },
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "IMAGE",
+          "link": 29,
+          "shape": 7
+        },
+        {
+          "name": "audio",
+          "localized_name": "audio",
+          "type": "AUDIO",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "frame_idx",
+          "localized_name": "frame_idx",
+          "type": "INT",
+          "widget": {
+            "name": "frame_idx"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "localized_name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            30
+          ]
+        }
+      ],
+      "widgets_values": [
+        40
+      ],
+      "pos": [
+        2500,
+        520
+      ],
+      "mode": 4,
+      "flags": {},
+      "properties": {
+        "Node name for S&R": "MiniMaxH3AddGuide"
+      },
+      "title": "KEY 2 guide - frame 1041 = index 40 (bypassed: Ctrl+B to try)"
+    },
+    {
+      "id": 43,
+      "type": "MiniMaxH3AddGuide",
+      "size": [
+        320,
+        120
+      ],
+      "inputs": [
+        {
+          "name": "positive",
+          "localized_name": "positive",
+          "type": "CONDITIONING",
+          "link": 30
+        },
+        {
+          "name": "vae",
+          "localized_name": "vae",
+          "type": "VAE",
+          "link": 31,
+          "shape": 7
+        },
+        {
+          "name": "audio_vae",
+          "localized_name": "audio_vae",
+          "type": "VAE",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "latent",
+          "localized_name": "latent",
+          "type": "LATENT",
+          "link": 32
+        },
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "IMAGE",
+          "link": 33,
+          "shape": 7
+        },
+        {
+          "name": "audio",
+          "localized_name": "audio",
+          "type": "AUDIO",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "frame_idx",
+          "localized_name": "frame_idx",
+          "type": "INT",
+          "widget": {
+            "name": "frame_idx"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "localized_name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            36
+          ]
+        }
+      ],
+      "widgets_values": [
+        122
+      ],
+      "pos": [
+        2500,
+        710
+      ],
+      "mode": 4,
+      "flags": {},
+      "properties": {
+        "Node name for S&R": "MiniMaxH3AddGuide"
+      },
+      "title": "KEY 3 guide - frame 1123 = index 122 (bypassed: Ctrl+B to try)"
+    },
+    {
+      "id": 50,
+      "type": "RandomNoise",
+      "pos": [
+        2950,
+        0
+      ],
+      "size": [
+        360,
+        90
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "NOISE",
+          "name": "NOISE",
+          "type": "NOISE",
+          "links": [
+            37
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RandomNoise",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
+      "widgets_values": [
+        42,
+        "fixed"
+      ],
+      "title": "Seed"
+    },
+    {
+      "id": 51,
+      "type": "KSamplerSelect",
+      "pos": [
+        2950,
+        120
+      ],
+      "size": [
+        370,
+        90
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "sampler_name",
+          "name": "sampler_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "sampler_name"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "SAMPLER",
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            39
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSamplerSelect",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
+      "widgets_values": [
+        "res_multistep"
+      ]
+    },
+    {
+      "id": 52,
+      "type": "BasicScheduler",
+      "pos": [
+        2950,
+        220
+      ],
+      "size": [
+        370,
+        150
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "MODEL",
+          "link": 34
+        },
+        {
+          "localized_name": "scheduler",
+          "name": "scheduler",
+          "type": "COMBO",
+          "widget": {
+            "name": "scheduler"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "denoise",
+          "name": "denoise",
+          "type": "FLOAT",
+          "widget": {
+            "name": "denoise"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "SIGMAS",
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            40
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BasicScheduler",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
+      "widgets_values": [
+        "simple",
+        20,
+        1.0
+      ],
+      "title": "Scheduler (20 steps, as the official template)"
+    },
+    {
+      "id": 53,
+      "type": "BasicGuider",
+      "pos": [
+        2950,
+        380
+      ],
+      "size": [
+        360,
+        80
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "MODEL",
+          "link": 35
+        },
+        {
+          "localized_name": "conditioning",
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 36
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "GUIDER",
+          "name": "GUIDER",
+          "type": "GUIDER",
+          "links": [
+            38
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BasicGuider",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      }
+    },
+    {
+      "id": 54,
+      "type": "SamplerCustomAdvanced",
+      "pos": [
+        2950,
+        480
+      ],
+      "size": [
+        230,
+        390
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "noise",
+          "name": "noise",
+          "type": "NOISE",
+          "link": 37
+        },
+        {
+          "localized_name": "guider",
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 38
+        },
+        {
+          "localized_name": "sampler",
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 39
+        },
+        {
+          "localized_name": "sigmas",
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 40
+        },
+        {
+          "localized_name": "latent_image",
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 41
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "output",
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            43
+          ]
+        },
+        {
+          "localized_name": "denoised_output",
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
+      "title": "Sampler (1536x640, whole clip)"
+    },
+    {
+      "id": 60,
+      "type": "MiniMaxH3LatentUpscaleWithModel",
+      "size": [
+        320,
+        120
+      ],
+      "inputs": [
+        {
+          "name": "model",
+          "localized_name": "model",
+          "type": "LATENT_UPSCALE_MODEL",
+          "link": 42
+        },
+        {
+          "name": "samples",
+          "localized_name": "samples",
+          "type": "LATENT",
+          "link": 43
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "localized_name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            44
+          ]
+        }
+      ],
+      "widgets_values": [
+        3840,
+        1600
+      ],
+      "pos": [
+        3400,
+        0
+      ],
+      "mode": 0,
+      "flags": {},
+      "properties": {
+        "Node name for S&R": "MiniMaxH3LatentUpscaleWithModel"
+      },
+      "title": "H3 latent upscale to the plate size (3840x1600)"
+    },
+    {
+      "id": 61,
+      "type": "VAEDecode",
+      "pos": [
+        3400,
+        160
+      ],
+      "size": [
+        230,
+        80
+      ],
+      "flags": {
+        "collapsed": false
+      },
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "samples",
+          "name": "samples",
+          "type": "LATENT",
+          "link": 44
+        },
+        {
+          "localized_name": "vae",
+          "name": "vae",
+          "type": "VAE",
+          "link": 45
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            47,
+            49
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
+      "title": "Decode (3840x1600)"
+    },
+    {
+      "id": 70,
+      "type": "ImageCompositeMasked",
+      "size": [
+        320,
+        120
+      ],
+      "inputs": [
+        {
+          "name": "destination",
+          "localized_name": "destination",
+          "type": "IMAGE",
+          "link": 46
+        },
+        {
+          "name": "source",
+          "localized_name": "source",
+          "type": "IMAGE",
+          "link": 47
+        },
+        {
+          "name": "mask",
+          "localized_name": "mask",
+          "type": "MASK",
+          "link": 48,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            50
+          ]
+        }
+      ],
+      "widgets_values": [
+        0,
+        0,
+        true
+      ],
+      "pos": [
+        3850,
+        0
+      ],
+      "mode": 0,
+      "flags": {},
+      "properties": {
+        "Node name for S&R": "ImageCompositeMasked"
+      },
+      "title": "Comp: result inside the matte, original plate outside"
+    },
+    {
+      "id": 71,
+      "type": "ComfySwitchNode",
+      "pos": [
+        3850,
+        200
+      ],
+      "size": [
+        260,
+        100
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "switch",
+          "localized_name": "switch",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "switch"
+          },
+          "link": null
+        },
+        {
+          "name": "on_false",
+          "type": "*",
+          "link": 49
+        },
+        {
+          "name": "on_true",
+          "type": "*",
+          "link": 50
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "IMAGE",
+          "links": [
+            51,
+            56
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode"
+      },
+      "widgets_values": [
+        false
+      ],
+      "title": "LOCAL EDIT? false = global look (default), true = comp plate back through the matte"
+    },
+    {
+      "id": 80,
+      "type": "yWrite",
+      "pos": [
+        3850,
+        400
+      ],
+      "size": [
+        400,
+        720
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 51
+        },
+        {
+          "localized_name": "mask",
+          "name": "mask",
+          "type": "MASK",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "localized_name": "colorspace",
+          "name": "colorspace",
+          "type": "STRING",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "localized_name": "first_frame",
+          "name": "first_frame",
+          "type": "INT",
+          "link": 52,
+          "shape": 7
+        },
+        {
+          "localized_name": "source_fps",
+          "name": "source_fps",
+          "type": "FLOAT",
+          "link": 53,
+          "shape": 7
+        },
+        {
+          "localized_name": "pad_frames",
+          "name": "pad_frames",
+          "type": "INT",
+          "link": 54,
+          "shape": 7
+        },
+        {
+          "localized_name": "time_stretch",
+          "name": "time_stretch",
+          "type": "INT",
+          "link": 55,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": []
+        },
+        {
+          "localized_name": "version",
+          "name": "version",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "localized_name": "path",
+          "name": "path",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "yWrite"
+      },
+      "title": "yWrite (same colorspace as the yRead target)",
+      "widgets_values": [
+        "sequence",
+        "",
+        "{}",
+        "cmp",
+        "h3_vfxedit",
+        "exr",
+        "half",
+        "zip",
+        true,
+        1,
+        1001,
+        4,
+        24.0,
+        "",
+        false,
+        "raw",
+        "raw",
+        "publish",
+        ""
+      ]
+    },
+    {
+      "id": 81,
+      "type": "yViewer",
+      "pos": [
+        4300,
+        0
+      ],
+      "size": [
+        900,
+        760
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image_a",
+          "name": "image_a",
+          "type": "IMAGE",
+          "link": 56
+        },
+        {
+          "localized_name": "image_ref",
+          "name": "image_ref",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 57
+        },
+        {
+          "localized_name": "fps",
+          "name": "fps",
+          "type": "FLOAT",
+          "widget": {
+            "name": "fps"
+          },
+          "link": 58
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "yViewer"
+      },
+      "title": "yViewer - A: result, ref: source plate",
+      "widgets_values": [
+        "",
+        "",
+        "raw",
+        24.0,
+        "float16",
+        "<same as A>",
+        false,
+        ""
+      ]
+    },
+    {
+      "id": 90,
+      "type": "MarkdownNote",
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "flags": {},
+      "size": [
+        760,
+        760
+      ],
+      "widgets_values": [
+        "## MiniMax H3 \u00b7 VFX-Edit (first-frame propagate) \u00b7 edited keyframes -> 3840x1600 plate\n\nSame job as the LTX Ripple workflow, with MiniMax H3 (ComfyUI core nodes) and the community\n**VFX-Edit `_ffp`** LoRA (Alissonerdx/Minimax-H3-ComfyUI).\n\n**Pipeline**\n- **Edit pass at 1536x640** (2.4:1, inside H3's ~1 MP training area), 124 frames (H3 grid 17n+5).\n  - KEY 1 (1001) = **first frame** of H3 Image to Video: the Qwen-VL encoder sees it, and it is anchored at frame 0.\n  - The **source clip** goes into Add Guide at frame 0: that is where VFX-Edit reads the original.\n  - KEY 2 / KEY 3 guides (index 40 / 122) are **bypassed**. H3 itself anchors frames anywhere, but the LoRA is\n    trained on the first frame: run without them first, Ctrl+B them if 1041 / 1123 drift.\n- Sampling as the official template: res_multistep, simple, 20 steps, no CFG (BasicGuider).\n- **H3 latent upscaler** straight to 3840x1600, then decode. **No audio** is written (H3 always samples an\n  audio stream, it is just not decoded).\n\n**Prompt**: start with `vfx_edit:`, say the edit first, then what must stay (camera, motion, framing).\nDon't ask it to keep the thing you're changing.\n\n**LOCAL EDIT switch**: false = whole frame from H3. true = H3 only inside the MATTE (yRead, alpha on),\noriginal plate pixels outside. The matte is only read when the switch is on.\n\n**Pick your files**: H3 model, VFX-Edit `_ffp` LoRA, H3 latent upscale model (names here are placeholders).\n\n**If it breaks**\n- Out of memory at the upscale / decode: set the upscaler to 3072x1280 and resize afterwards, or\n  check the upscale workflows in Alissonerdx's repo.\n- The edit doesn't carry: LoRA strength 1.0 -> 1.2. Unchanged areas drift: 0.8.\n- The 8-step turbo LoRA (minimax_h3_fl2v_turbo_8step) can go after the VFX-Edit LoRA: steps 20 -> 8.\n"
+      ],
+      "pos": [
+        4300,
+        820
+      ],
+      "mode": 0,
+      "title": "How to use"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "MODEL"
+    ],
+    [
+      2,
+      2,
+      0,
+      7,
+      0,
+      "MODEL"
+    ],
+    [
+      3,
+      20,
+      0,
+      30,
+      0,
+      "IMAGE"
+    ],
+    [
+      4,
+      30,
+      0,
+      31,
+      0,
+      "IMAGE"
+    ],
+    [
+      5,
+      31,
+      0,
+      32,
+      0,
+      "IMAGE"
+    ],
+    [
+      6,
+      21,
+      0,
+      33,
+      0,
+      "IMAGE"
+    ],
+    [
+      7,
+      32,
+      0,
+      33,
+      1,
+      "INT"
+    ],
+    [
+      8,
+      32,
+      1,
+      33,
+      2,
+      "INT"
+    ],
+    [
+      9,
+      22,
+      0,
+      34,
+      0,
+      "IMAGE"
+    ],
+    [
+      10,
+      32,
+      0,
+      34,
+      1,
+      "INT"
+    ],
+    [
+      11,
+      32,
+      1,
+      34,
+      2,
+      "INT"
+    ],
+    [
+      12,
+      23,
+      0,
+      35,
+      0,
+      "IMAGE"
+    ],
+    [
+      13,
+      32,
+      0,
+      35,
+      1,
+      "INT"
+    ],
+    [
+      14,
+      32,
+      1,
+      35,
+      2,
+      "INT"
+    ],
+    [
+      15,
+      3,
+      0,
+      40,
+      0,
+      "CLIP"
+    ],
+    [
+      16,
+      4,
+      0,
+      40,
+      1,
+      "VAE"
+    ],
+    [
+      17,
+      8,
+      0,
+      40,
+      4,
+      "STRING"
+    ],
+    [
+      18,
+      32,
+      0,
+      40,
+      5,
+      "INT"
+    ],
+    [
+      19,
+      32,
+      1,
+      40,
+      6,
+      "INT"
+    ],
+    [
+      20,
+      32,
+      2,
+      40,
+      7,
+      "INT"
+    ],
+    [
+      21,
+      33,
+      0,
+      40,
+      2,
+      "IMAGE"
+    ],
+    [
+      22,
+      40,
+      0,
+      41,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      23,
+      4,
+      0,
+      41,
+      1,
+      "VAE"
+    ],
+    [
+      24,
+      40,
+      1,
+      41,
+      3,
+      "LATENT"
+    ],
+    [
+      25,
+      31,
+      0,
+      41,
+      4,
+      "IMAGE"
+    ],
+    [
+      26,
+      41,
+      0,
+      42,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      27,
+      4,
+      0,
+      42,
+      1,
+      "VAE"
+    ],
+    [
+      28,
+      40,
+      1,
+      42,
+      3,
+      "LATENT"
+    ],
+    [
+      29,
+      34,
+      0,
+      42,
+      4,
+      "IMAGE"
+    ],
+    [
+      30,
+      42,
+      0,
+      43,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      31,
+      4,
+      0,
+      43,
+      1,
+      "VAE"
+    ],
+    [
+      32,
+      40,
+      1,
+      43,
+      3,
+      "LATENT"
+    ],
+    [
+      33,
+      35,
+      0,
+      43,
+      4,
+      "IMAGE"
+    ],
+    [
+      34,
+      7,
+      0,
+      52,
+      0,
+      "MODEL"
+    ],
+    [
+      35,
+      7,
+      0,
+      53,
+      0,
+      "MODEL"
+    ],
+    [
+      36,
+      43,
+      0,
+      53,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      37,
+      50,
+      0,
+      54,
+      0,
+      "NOISE"
+    ],
+    [
+      38,
+      53,
+      0,
+      54,
+      1,
+      "GUIDER"
+    ],
+    [
+      39,
+      51,
+      0,
+      54,
+      2,
+      "SAMPLER"
+    ],
+    [
+      40,
+      52,
+      0,
+      54,
+      3,
+      "SIGMAS"
+    ],
+    [
+      41,
+      40,
+      1,
+      54,
+      4,
+      "LATENT"
+    ],
+    [
+      42,
+      6,
+      0,
+      60,
+      0,
+      "LATENT_UPSCALE_MODEL"
+    ],
+    [
+      43,
+      54,
+      0,
+      60,
+      1,
+      "LATENT"
+    ],
+    [
+      44,
+      60,
+      0,
+      61,
+      0,
+      "LATENT"
+    ],
+    [
+      45,
+      4,
+      0,
+      61,
+      1,
+      "VAE"
+    ],
+    [
+      46,
+      20,
+      0,
+      70,
+      0,
+      "IMAGE"
+    ],
+    [
+      47,
+      61,
+      0,
+      70,
+      1,
+      "IMAGE"
+    ],
+    [
+      48,
+      24,
+      1,
+      70,
+      2,
+      "MASK"
+    ],
+    [
+      49,
+      61,
+      0,
+      71,
+      1,
+      "IMAGE"
+    ],
+    [
+      50,
+      70,
+      0,
+      71,
+      2,
+      "IMAGE"
+    ],
+    [
+      51,
+      71,
+      0,
+      80,
+      0,
+      "IMAGE"
+    ],
+    [
+      52,
+      20,
+      6,
+      80,
+      3,
+      "INT"
+    ],
+    [
+      53,
+      20,
+      7,
+      80,
+      4,
+      "FLOAT"
+    ],
+    [
+      54,
+      20,
+      8,
+      80,
+      5,
+      "INT"
+    ],
+    [
+      55,
+      20,
+      9,
+      80,
+      6,
+      "INT"
+    ],
+    [
+      56,
+      71,
+      0,
+      81,
+      0,
+      "IMAGE"
+    ],
+    [
+      57,
+      20,
+      0,
+      81,
+      1,
+      "IMAGE"
+    ],
+    [
+      58,
+      20,
+      7,
+      81,
+      2,
+      "FLOAT"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "Models + KJ preview",
+      "bounding": [
+        -20,
+        -40,
+        440,
+        1060
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Prompt",
+      "bounding": [
+        440,
+        -40,
+        480,
+        400
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Inputs: source plate, 3 keys, matte (local edit)",
+      "bounding": [
+        -20,
+        1060,
+        2100,
+        1000
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "Edit size (1536x640)",
+      "bounding": [
+        2080,
+        -40,
+        400,
+        560
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "Conditioning: key 1 first frame + source clip guide + keys 40 / 122 (bypassed)",
+      "bounding": [
+        2480,
+        -40,
+        440,
+        1000
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 6,
+      "title": "Sample (20 steps)",
+      "bounding": [
+        2930,
+        -40,
+        440,
+        760
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 7,
+      "title": "H3 latent upscale -> 3840x1600 + decode",
+      "bounding": [
+        3380,
+        -40,
+        440,
+        480
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 8,
+      "title": "Local edit switch + write + view",
+      "bounding": [
+        3830,
+        -40,
+        1250,
+        1640
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.4,
+      "offset": [
+        100,
+        100
+      ]
+    }
+  },
+  "version": 0.4
+}
