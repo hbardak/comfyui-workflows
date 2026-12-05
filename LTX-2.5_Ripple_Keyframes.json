@@ -2,7 +2,7 @@
   "id": "8a4e1f02-5c7b-4d9e-b1a3-2f6d9c0e7b41",
   "revision": 0,
   "last_node_id": 90,
-  "last_link_id": 95,
+  "last_link_id": 97,
   "nodes": [
     {
       "id": 1,
@@ -62,14 +62,14 @@
           "name": "model",
           "type": "MODEL",
           "links": [
-            50
+            3
           ]
         },
         {
           "name": "latent_downscale_factor",
           "type": "FLOAT",
           "links": [
-            34
+            36
           ]
         }
       ],
@@ -108,14 +108,14 @@
           "name": "model",
           "type": "MODEL",
           "links": [
-            74
+            4
           ]
         },
         {
           "name": "latent_downscale_factor",
           "type": "FLOAT",
           "links": [
-            73
+            75
           ]
         }
       ],
@@ -147,16 +147,16 @@
           "name": "VAE",
           "type": "VAE",
           "links": [
-            31,
-            38,
-            43,
-            48,
-            58,
+            33,
+            40,
+            45,
+            50,
             60,
-            66,
-            70,
-            80,
-            82
+            62,
+            68,
+            72,
+            82,
+            84
           ]
         }
       ],
@@ -187,9 +187,9 @@
           "name": "CLIP",
           "type": "CLIP",
           "links": [
-            3,
-            4,
-            5
+            5,
+            6,
+            7
           ]
         }
       ],
@@ -222,7 +222,7 @@
           "name": "LATENT_UPSCALE_MODEL",
           "type": "LATENT_UPSCALE_MODEL",
           "links": [
-            65
+            67
           ]
         }
       ],
@@ -233,6 +233,124 @@
         "ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors"
       ],
       "title": "Latent upscaler x2"
+    },
+    {
+      "id": 12,
+      "type": "ModelPreviewOverrideKJ",
+      "size": [
+        360,
+        260
+      ],
+      "inputs": [
+        {
+          "name": "model",
+          "localized_name": "model",
+          "type": "MODEL",
+          "link": 3
+        },
+        {
+          "name": "vae",
+          "localized_name": "vae",
+          "type": "VAE",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "audio_vae",
+          "localized_name": "audio_vae",
+          "type": "VAE",
+          "link": null,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "localized_name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            52
+          ]
+        }
+      ],
+      "widgets_values": [
+        1024,
+        80,
+        true,
+        8,
+        12,
+        "none"
+      ],
+      "pos": [
+        0,
+        780
+      ],
+      "mode": 0,
+      "flags": {},
+      "properties": {
+        "Node name for S&R": "ModelPreviewOverrideKJ",
+        "cnr_id": "comfyui-kjnodes"
+      },
+      "title": "Model Preview Override (KJ) - stage 1"
+    },
+    {
+      "id": 13,
+      "type": "ModelPreviewOverrideKJ",
+      "size": [
+        360,
+        260
+      ],
+      "inputs": [
+        {
+          "name": "model",
+          "localized_name": "model",
+          "type": "MODEL",
+          "link": 4
+        },
+        {
+          "name": "vae",
+          "localized_name": "vae",
+          "type": "VAE",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "audio_vae",
+          "localized_name": "audio_vae",
+          "type": "VAE",
+          "link": null,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "localized_name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            76
+          ]
+        }
+      ],
+      "widgets_values": [
+        1024,
+        80,
+        true,
+        8,
+        12,
+        "none"
+      ],
+      "pos": [
+        0,
+        1060
+      ],
+      "mode": 0,
+      "flags": {},
+      "properties": {
+        "Node name for S&R": "ModelPreviewOverrideKJ",
+        "cnr_id": "comfyui-kjnodes"
+      },
+      "title": "Model Preview Override (KJ) - stage 2"
     },
     {
       "id": 7,
@@ -253,7 +371,7 @@
           "name": "STRING",
           "type": "STRING",
           "links": [
-            6
+            8
           ]
         }
       ],
@@ -285,7 +403,7 @@
           "name": "STRING",
           "type": "STRING",
           "links": [
-            7
+            9
           ]
         }
       ],
@@ -318,12 +436,12 @@
           "widget": {
             "name": "text"
           },
-          "link": 6
+          "link": 8
         },
         {
           "name": "clip",
           "type": "CLIP",
-          "link": 3
+          "link": 5
         }
       ],
       "outputs": [
@@ -331,7 +449,7 @@
           "name": "CONDITIONING",
           "type": "CONDITIONING",
           "links": [
-            23
+            25
           ]
         }
       ],
@@ -360,7 +478,7 @@
         {
           "name": "clip",
           "type": "CLIP",
-          "link": 4
+          "link": 6
         }
       ],
       "outputs": [
@@ -368,8 +486,8 @@
           "name": "CONDITIONING",
           "type": "CONDITIONING",
           "links": [
-            24,
-            62
+            26,
+            64
           ]
         }
       ],
@@ -402,12 +520,12 @@
           "widget": {
             "name": "text"
           },
-          "link": 7
+          "link": 9
         },
         {
           "name": "clip",
           "type": "CLIP",
-          "link": 5
+          "link": 7
         }
       ],
       "outputs": [
@@ -415,7 +533,7 @@
           "name": "CONDITIONING",
           "type": "CONDITIONING",
           "links": [
-            61
+            63
           ]
         }
       ],
@@ -432,7 +550,7 @@
       "type": "yRead",
       "pos": [
         0,
-        900
+        1400
       ],
       "size": [
         400,
@@ -447,9 +565,9 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            8,
-            83,
-            94
+            10,
+            85,
+            96
           ]
         },
         {
@@ -487,7 +605,7 @@
           "name": "first_frame",
           "type": "INT",
           "links": [
-            89
+            91
           ]
         },
         {
@@ -495,10 +613,10 @@
           "name": "fps",
           "type": "FLOAT",
           "links": [
-            25,
-            63,
-            90,
-            95
+            27,
+            65,
+            92,
+            97
           ]
         },
         {
@@ -506,7 +624,7 @@
           "name": "pad_frames",
           "type": "INT",
           "links": [
-            91
+            93
           ]
         },
         {
@@ -514,7 +632,7 @@
           "name": "time_stretch",
           "type": "INT",
           "links": [
-            92
+            94
           ]
         }
       ],
@@ -544,7 +662,7 @@
       "type": "yRead",
       "pos": [
         420,
-        900
+        1400
       ],
       "size": [
         400,
@@ -559,7 +677,7 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            11
+            13
           ]
         },
         {
@@ -643,7 +761,7 @@
       "type": "yRead",
       "pos": [
         840,
-        900
+        1400
       ],
       "size": [
         400,
@@ -658,7 +776,7 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            15
+            17
           ]
         },
         {
@@ -742,7 +860,7 @@
       "type": "yRead",
       "pos": [
         1260,
-        900
+        1400
       ],
       "size": [
         400,
@@ -757,7 +875,7 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            19
+            21
           ]
         },
         {
@@ -841,7 +959,7 @@
       "type": "yRead",
       "pos": [
         1680,
-        900
+        1400
       ],
       "size": [
         400,
@@ -862,7 +980,7 @@
           "name": "MASK",
           "type": "MASK",
           "links": [
-            85
+            87
           ]
         },
         {
@@ -953,7 +1071,7 @@
           "localized_name": "input",
           "name": "input",
           "type": "IMAGE,MASK",
-          "link": 8
+          "link": 10
         }
       ],
       "outputs": [
@@ -962,7 +1080,7 @@
           "name": "resized",
           "type": "IMAGE",
           "links": [
-            9
+            11
           ]
         }
       ],
@@ -996,7 +1114,7 @@
           "localized_name": "input",
           "name": "input",
           "type": "IMAGE,MASK",
-          "link": 9
+          "link": 11
         }
       ],
       "outputs": [
@@ -1005,8 +1123,8 @@
           "name": "resized",
           "type": "IMAGE",
           "links": [
-            10,
-            33
+            12,
+            35
           ]
         }
       ],
@@ -1040,7 +1158,7 @@
           "localized_name": "image",
           "name": "image",
           "type": "IMAGE",
-          "link": 10
+          "link": 12
         }
       ],
       "outputs": [
@@ -1049,11 +1167,11 @@
           "name": "width",
           "type": "INT",
           "links": [
-            12,
-            16,
-            20,
-            26,
-            56
+            14,
+            18,
+            22,
+            28,
+            58
           ]
         },
         {
@@ -1061,11 +1179,11 @@
           "name": "height",
           "type": "INT",
           "links": [
-            13,
-            17,
-            21,
-            27,
-            57
+            15,
+            19,
+            23,
+            29,
+            59
           ]
         },
         {
@@ -1073,7 +1191,7 @@
           "name": "batch_size",
           "type": "INT",
           "links": [
-            28
+            30
           ]
         }
       ],
@@ -1090,7 +1208,7 @@
       "type": "ImageScale",
       "pos": [
         420,
-        1650
+        2150
       ],
       "size": [
         240,
@@ -1102,7 +1220,7 @@
         {
           "name": "image",
           "type": "IMAGE",
-          "link": 11
+          "link": 13
         },
         {
           "name": "width",
@@ -1110,7 +1228,7 @@
           "widget": {
             "name": "width"
           },
-          "link": 12
+          "link": 14
         },
         {
           "name": "height",
@@ -1118,7 +1236,7 @@
           "widget": {
             "name": "height"
           },
-          "link": 13
+          "link": 15
         }
       ],
       "outputs": [
@@ -1126,7 +1244,7 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            14
+            16
           ]
         }
       ],
@@ -1146,7 +1264,7 @@
       "type": "LTXVPreprocess",
       "pos": [
         420,
-        1790
+        2290
       ],
       "size": [
         240,
@@ -1158,7 +1276,7 @@
         {
           "name": "image",
           "type": "IMAGE",
-          "link": 14
+          "link": 16
         }
       ],
       "outputs": [
@@ -1166,7 +1284,7 @@
           "name": "output_image",
           "type": "IMAGE",
           "links": [
-            39
+            41
           ]
         }
       ],
@@ -1183,7 +1301,7 @@
       "type": "ImageScale",
       "pos": [
         840,
-        1650
+        2150
       ],
       "size": [
         240,
@@ -1195,7 +1313,7 @@
         {
           "name": "image",
           "type": "IMAGE",
-          "link": 15
+          "link": 17
         },
         {
           "name": "width",
@@ -1203,7 +1321,7 @@
           "widget": {
             "name": "width"
           },
-          "link": 16
+          "link": 18
         },
         {
           "name": "height",
@@ -1211,7 +1329,7 @@
           "widget": {
             "name": "height"
           },
-          "link": 17
+          "link": 19
         }
       ],
       "outputs": [
@@ -1219,7 +1337,7 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            18
+            20
           ]
         }
       ],
@@ -1239,7 +1357,7 @@
       "type": "LTXVPreprocess",
       "pos": [
         840,
-        1790
+        2290
       ],
       "size": [
         240,
@@ -1251,7 +1369,7 @@
         {
           "name": "image",
           "type": "IMAGE",
-          "link": 18
+          "link": 20
         }
       ],
       "outputs": [
@@ -1259,7 +1377,7 @@
           "name": "output_image",
           "type": "IMAGE",
           "links": [
-            44
+            46
           ]
         }
       ],
@@ -1276,7 +1394,7 @@
       "type": "ImageScale",
       "pos": [
         1260,
-        1650
+        2150
       ],
       "size": [
         240,
@@ -1288,7 +1406,7 @@
         {
           "name": "image",
           "type": "IMAGE",
-          "link": 19
+          "link": 21
         },
         {
           "name": "width",
@@ -1296,7 +1414,7 @@
           "widget": {
             "name": "width"
           },
-          "link": 20
+          "link": 22
         },
         {
           "name": "height",
@@ -1304,7 +1422,7 @@
           "widget": {
             "name": "height"
           },
-          "link": 21
+          "link": 23
         }
       ],
       "outputs": [
@@ -1312,7 +1430,7 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            22
+            24
           ]
         }
       ],
@@ -1332,7 +1450,7 @@
       "type": "LTXVPreprocess",
       "pos": [
         1260,
-        1790
+        2290
       ],
       "size": [
         240,
@@ -1344,7 +1462,7 @@
         {
           "name": "image",
           "type": "IMAGE",
-          "link": 22
+          "link": 24
         }
       ],
       "outputs": [
@@ -1352,7 +1470,7 @@
           "name": "output_image",
           "type": "IMAGE",
           "links": [
-            49
+            51
           ]
         }
       ],
@@ -1381,12 +1499,12 @@
         {
           "name": "positive",
           "type": "CONDITIONING",
-          "link": 23
+          "link": 25
         },
         {
           "name": "negative",
           "type": "CONDITIONING",
-          "link": 24
+          "link": 26
         },
         {
           "name": "frame_rate",
@@ -1394,7 +1512,7 @@
           "widget": {
             "name": "frame_rate"
           },
-          "link": 25
+          "link": 27
         }
       ],
       "outputs": [
@@ -1402,14 +1520,14 @@
           "name": "positive",
           "type": "CONDITIONING",
           "links": [
-            29
+            31
           ]
         },
         {
           "name": "negative",
           "type": "CONDITIONING",
           "links": [
-            30
+            32
           ]
         }
       ],
@@ -1440,7 +1558,7 @@
           "widget": {
             "name": "width"
           },
-          "link": 26
+          "link": 28
         },
         {
           "name": "height",
@@ -1448,7 +1566,7 @@
           "widget": {
             "name": "height"
           },
-          "link": 27
+          "link": 29
         },
         {
           "name": "length",
@@ -1456,7 +1574,7 @@
           "widget": {
             "name": "length"
           },
-          "link": 28
+          "link": 30
         }
       ],
       "outputs": [
@@ -1464,7 +1582,7 @@
           "name": "LATENT",
           "type": "LATENT",
           "links": [
-            32
+            34
           ]
         }
       ],
@@ -1495,27 +1613,27 @@
         {
           "name": "positive",
           "type": "CONDITIONING",
-          "link": 29
+          "link": 31
         },
         {
           "name": "negative",
           "type": "CONDITIONING",
-          "link": 30
+          "link": 32
         },
         {
           "name": "vae",
           "type": "VAE",
-          "link": 31
+          "link": 33
         },
         {
           "name": "latent",
           "type": "LATENT",
-          "link": 32
+          "link": 34
         },
         {
           "name": "image",
           "type": "IMAGE",
-          "link": 33
+          "link": 35
         },
         {
           "name": "latent_downscale_factor",
@@ -1523,7 +1641,7 @@
           "widget": {
             "name": "latent_downscale_factor"
           },
-          "link": 34
+          "link": 36
         }
       ],
       "outputs": [
@@ -1531,21 +1649,21 @@
           "name": "positive",
           "type": "CONDITIONING",
           "links": [
-            35
+            37
           ]
         },
         {
           "name": "negative",
           "type": "CONDITIONING",
           "links": [
-            36
+            38
           ]
         },
         {
           "name": "latent",
           "type": "LATENT",
           "links": [
-            37
+            39
           ]
         }
       ],
@@ -1582,27 +1700,27 @@
         {
           "name": "positive",
           "type": "CONDITIONING",
-          "link": 35
+          "link": 37
         },
         {
           "name": "negative",
           "type": "CONDITIONING",
-          "link": 36
+          "link": 38
         },
         {
           "name": "vae",
           "type": "VAE",
-          "link": 38
+          "link": 40
         },
         {
           "name": "latent",
           "type": "LATENT",
-          "link": 37
+          "link": 39
         },
         {
           "name": "image",
           "type": "IMAGE",
-          "link": 39
+          "link": 41
         },
         {
           "name": "attention_mask",
@@ -1620,21 +1738,21 @@
           "name": "positive",
           "type": "CONDITIONING",
           "links": [
-            40
+            42
           ]
         },
         {
           "name": "negative",
           "type": "CONDITIONING",
           "links": [
-            41
+            43
           ]
         },
         {
           "name": "latent",
           "type": "LATENT",
           "links": [
-            42
+            44
           ]
         }
       ],
@@ -1664,27 +1782,27 @@
         {
           "name": "positive",
           "type": "CONDITIONING",
-          "link": 40
+          "link": 42
         },
         {
           "name": "negative",
           "type": "CONDITIONING",
-          "link": 41
+          "link": 43
         },
         {
           "name": "vae",
           "type": "VAE",
-          "link": 43
+          "link": 45
         },
         {
           "name": "latent",
           "type": "LATENT",
-          "link": 42
+          "link": 44
         },
         {
           "name": "image",
           "type": "IMAGE",
-          "link": 44
+          "link": 46
         },
         {
           "name": "attention_mask",
@@ -1702,21 +1820,21 @@
           "name": "positive",
           "type": "CONDITIONING",
           "links": [
-            45
+            47
           ]
         },
         {
           "name": "negative",
           "type": "CONDITIONING",
           "links": [
-            46
+            48
           ]
         },
         {
           "name": "latent",
           "type": "LATENT",
           "links": [
-            47
+            49
           ]
         }
       ],
@@ -1746,27 +1864,27 @@
         {
           "name": "positive",
           "type": "CONDITIONING",
-          "link": 45
+          "link": 47
         },
         {
           "name": "negative",
           "type": "CONDITIONING",
-          "link": 46
+          "link": 48
         },
         {
           "name": "vae",
           "type": "VAE",
-          "link": 48
+          "link": 50
         },
         {
           "name": "latent",
           "type": "LATENT",
-          "link": 47
+          "link": 49
         },
         {
           "name": "image",
           "type": "IMAGE",
-          "link": 49
+          "link": 51
         },
         {
           "name": "attention_mask",
@@ -1784,21 +1902,21 @@
           "name": "positive",
           "type": "CONDITIONING",
           "links": [
-            51
+            53
           ]
         },
         {
           "name": "negative",
           "type": "CONDITIONING",
           "links": [
-            52
+            54
           ]
         },
         {
           "name": "latent",
           "type": "LATENT",
           "links": [
-            53
+            55
           ]
         }
       ],
@@ -1830,7 +1948,7 @@
           "name": "SAMPLER",
           "type": "SAMPLER",
           "links": [
-            55
+            57
           ]
         }
       ],
@@ -1860,7 +1978,7 @@
           "name": "SIGMAS",
           "type": "SIGMAS",
           "links": [
-            54
+            56
           ]
         }
       ],
@@ -1889,32 +2007,32 @@
         {
           "name": "model",
           "type": "MODEL",
-          "link": 50
+          "link": 52
         },
         {
           "name": "positive",
           "type": "CONDITIONING",
-          "link": 51
+          "link": 53
         },
         {
           "name": "negative",
           "type": "CONDITIONING",
-          "link": 52
+          "link": 54
         },
         {
           "name": "latents",
           "type": "LATENT",
-          "link": 53
+          "link": 55
         },
         {
           "name": "sigmas",
           "type": "SIGMAS",
-          "link": 54
+          "link": 56
         },
         {
           "name": "sampler",
           "type": "SAMPLER",
-          "link": 55
+          "link": 57
         },
         {
           "name": "tile_width",
@@ -1922,7 +2040,7 @@
           "widget": {
             "name": "tile_width"
           },
-          "link": 56
+          "link": 58
         },
         {
           "name": "tile_height",
@@ -1930,12 +2048,12 @@
           "widget": {
             "name": "tile_height"
           },
-          "link": 57
+          "link": 59
         },
         {
           "name": "vae",
           "type": "VAE",
-          "link": 58
+          "link": 60
         }
       ],
       "outputs": [
@@ -1943,8 +2061,8 @@
           "name": "output",
           "type": "LATENT",
           "links": [
-            59,
-            64
+            61,
+            66
           ]
         }
       ],
@@ -1983,12 +2101,12 @@
         {
           "name": "samples",
           "type": "LATENT",
-          "link": 59
+          "link": 61
         },
         {
           "name": "vae",
           "type": "VAE",
-          "link": 60
+          "link": 62
         }
       ],
       "outputs": [
@@ -1996,7 +2114,7 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            67
+            69
           ]
         }
       ],
@@ -2028,12 +2146,12 @@
         {
           "name": "positive",
           "type": "CONDITIONING",
-          "link": 61
+          "link": 63
         },
         {
           "name": "negative",
           "type": "CONDITIONING",
-          "link": 62
+          "link": 64
         },
         {
           "name": "frame_rate",
@@ -2041,7 +2159,7 @@
           "widget": {
             "name": "frame_rate"
           },
-          "link": 63
+          "link": 65
         }
       ],
       "outputs": [
@@ -2049,14 +2167,14 @@
           "name": "positive",
           "type": "CONDITIONING",
           "links": [
-            68
+            70
           ]
         },
         {
           "name": "negative",
           "type": "CONDITIONING",
           "links": [
-            69
+            71
           ]
         }
       ],
@@ -2084,17 +2202,17 @@
         {
           "name": "samples",
           "type": "LATENT",
-          "link": 64
+          "link": 66
         },
         {
           "name": "upscale_model",
           "type": "LATENT_UPSCALE_MODEL",
-          "link": 65
+          "link": 67
         },
         {
           "name": "vae",
           "type": "VAE",
-          "link": 66
+          "link": 68
         }
       ],
       "outputs": [
@@ -2102,7 +2220,7 @@
           "name": "LATENT",
           "type": "LATENT",
           "links": [
-            71
+            73
           ]
         }
       ],
@@ -2124,7 +2242,7 @@
           "name": "image",
           "localized_name": "image",
           "type": "IMAGE",
-          "link": 67
+          "link": 69
         }
       ],
       "outputs": [
@@ -2133,7 +2251,7 @@
           "localized_name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            72
+            74
           ]
         }
       ],
@@ -2169,27 +2287,27 @@
         {
           "name": "positive",
           "type": "CONDITIONING",
-          "link": 68
+          "link": 70
         },
         {
           "name": "negative",
           "type": "CONDITIONING",
-          "link": 69
+          "link": 71
         },
         {
           "name": "vae",
           "type": "VAE",
-          "link": 70
+          "link": 72
         },
         {
           "name": "latent",
           "type": "LATENT",
-          "link": 71
+          "link": 73
         },
         {
           "name": "image",
           "type": "IMAGE",
-          "link": 72
+          "link": 74
         },
         {
           "name": "latent_downscale_factor",
@@ -2197,7 +2315,7 @@
           "widget": {
             "name": "latent_downscale_factor"
           },
-          "link": 73
+          "link": 75
         }
       ],
       "outputs": [
@@ -2205,21 +2323,21 @@
           "name": "positive",
           "type": "CONDITIONING",
           "links": [
-            75
+            77
           ]
         },
         {
           "name": "negative",
           "type": "CONDITIONING",
           "links": [
-            76
+            78
           ]
         },
         {
           "name": "latent",
           "type": "LATENT",
           "links": [
-            77
+            79
           ]
         }
       ],
@@ -2258,7 +2376,7 @@
           "name": "SAMPLER",
           "type": "SAMPLER",
           "links": [
-            79
+            81
           ]
         }
       ],
@@ -2288,7 +2406,7 @@
           "name": "SIGMAS",
           "type": "SIGMAS",
           "links": [
-            78
+            80
           ]
         }
       ],
@@ -2317,37 +2435,37 @@
         {
           "name": "model",
           "type": "MODEL",
-          "link": 74
+          "link": 76
         },
         {
           "name": "positive",
           "type": "CONDITIONING",
-          "link": 75
+          "link": 77
         },
         {
           "name": "negative",
           "type": "CONDITIONING",
-          "link": 76
+          "link": 78
         },
         {
           "name": "latents",
           "type": "LATENT",
-          "link": 77
+          "link": 79
         },
         {
           "name": "sigmas",
           "type": "SIGMAS",
-          "link": 78
+          "link": 80
         },
         {
           "name": "sampler",
           "type": "SAMPLER",
-          "link": 79
+          "link": 81
         },
         {
           "name": "vae",
           "type": "VAE",
-          "link": 80
+          "link": 82
         }
       ],
       "outputs": [
@@ -2355,7 +2473,7 @@
           "name": "output",
           "type": "LATENT",
           "links": [
-            81
+            83
           ]
         }
       ],
@@ -2394,12 +2512,12 @@
         {
           "name": "samples",
           "type": "LATENT",
-          "link": 81
+          "link": 83
         },
         {
           "name": "vae",
           "type": "VAE",
-          "link": 82
+          "link": 84
         }
       ],
       "outputs": [
@@ -2407,8 +2525,8 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            84,
-            86
+            86,
+            88
           ]
         }
       ],
@@ -2435,19 +2553,19 @@
           "name": "destination",
           "localized_name": "destination",
           "type": "IMAGE",
-          "link": 83
+          "link": 85
         },
         {
           "name": "source",
           "localized_name": "source",
           "type": "IMAGE",
-          "link": 84
+          "link": 86
         },
         {
           "name": "mask",
           "localized_name": "mask",
           "type": "MASK",
-          "link": 85,
+          "link": 87,
           "shape": 7
         }
       ],
@@ -2457,7 +2575,7 @@
           "localized_name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            87
+            89
           ]
         }
       ],
@@ -2503,12 +2621,12 @@
         {
           "name": "on_false",
           "type": "*",
-          "link": 86
+          "link": 88
         },
         {
           "name": "on_true",
           "type": "*",
-          "link": 87
+          "link": 89
         }
       ],
       "outputs": [
@@ -2516,8 +2634,8 @@
           "name": "output",
           "type": "IMAGE",
           "links": [
-            88,
-            93
+            90,
+            95
           ]
         }
       ],
@@ -2547,7 +2665,7 @@
           "localized_name": "images",
           "name": "images",
           "type": "IMAGE",
-          "link": 88
+          "link": 90
         },
         {
           "localized_name": "mask",
@@ -2567,28 +2685,28 @@
           "localized_name": "first_frame",
           "name": "first_frame",
           "type": "INT",
-          "link": 89,
+          "link": 91,
           "shape": 7
         },
         {
           "localized_name": "source_fps",
           "name": "source_fps",
           "type": "FLOAT",
-          "link": 90,
+          "link": 92,
           "shape": 7
         },
         {
           "localized_name": "pad_frames",
           "name": "pad_frames",
           "type": "INT",
-          "link": 91,
+          "link": 93,
           "shape": 7
         },
         {
           "localized_name": "time_stretch",
           "name": "time_stretch",
           "type": "INT",
-          "link": 92,
+          "link": 94,
           "shape": 7
         }
       ],
@@ -2656,14 +2774,14 @@
           "localized_name": "image_a",
           "name": "image_a",
           "type": "IMAGE",
-          "link": 93
+          "link": 95
         },
         {
           "localized_name": "image_ref",
           "name": "image_ref",
           "shape": 7,
           "type": "IMAGE",
-          "link": 94
+          "link": 96
         },
         {
           "localized_name": "fps",
@@ -2672,7 +2790,7 @@
           "widget": {
             "name": "fps"
           },
-          "link": 95
+          "link": 97
         }
       ],
       "outputs": [],
@@ -2703,7 +2821,7 @@
         700
       ],
       "widgets_values": [
-        "## LTX-2.5 \u00b7 LTX Ripple \u00b7 edited keyframes -> 3840x1600 plate\n\n**Stage 1** (1920x800 = exactly half the plate): **LTX Ripple** IC-LoRA, strength 1.35. The source plate is the\nguide (look + motion kept), KEY 1 (1001) is pinned at index 0. 8 distilled steps, one tile, whole clip.\n**Stage 2**: latent x2 -> 3840x1600, **refine-details** IC-LoRA guided by the stage-1 result, tiled 1920x1088,\nstreaming 97 frames, 3 steps. **No audio** anywhere.\n\n**Inputs**\n1. **SOURCE plate** (yRead): `1001-1123` = 123 frames, padded to 129 (8n+1). yWrite drops the pad.\n2. **KEY 1/2/3** (yRead): your edited frames, same colorspace settings as the plate.\n   KEY 2 / KEY 3 guides (index 40 / 122) are **bypassed**: Ripple is trained on the first frame only. Run without\n   them first, un-bypass (Ctrl+B) if 1041 / 1123 drift. Index = frame - 1001 (never -1: the clip is padded).\n3. **LOCAL EDIT switch**: false (default) = whole frame from LTX (global look; regrain in Nuke).\n   true = the result only inside the **MATTE** (yRead with alpha on, white = edit), original plate pixels\n   outside. The matte is only read when the switch is true.\n\n**Pixel quality**\n- Keys go in uncompressed (Preprocess 0). Raise to ~18 only if motion freezes around a key.\n- Stage 1 is exactly half the plate, so x2 lands on 3840x1600 with no crop or aspect change.\n- LTX redraws every pixel through its VAE: plate grain can't survive. Use LOCAL EDIT to keep plate pixels.\n\n**Settings**: Ripple strength 1.35 (raise if the edit doesn't carry, lower if unchanged areas drift).\nThe stage-1 sampler only accepts a full-resolution guide: if it errors with \"Downscaled (factor > 1)\nIC-LoRA guides are not supported\", tell me and I'll switch stage 1 to the standard sampler.\nOut of memory in stage 2: lower its tile size (1536x1024) or tile_frames (65).\n"
+        "## LTX-2.5 \u00b7 LTX Ripple \u00b7 edited keyframes -> 3840x1600 plate\n\n**Stage 1** (1920x800 = exactly half the plate): **LTX Ripple** IC-LoRA, strength 1.35. The source plate is the\nguide (look + motion kept), KEY 1 (1001) is pinned at index 0. 8 distilled steps, one tile, whole clip.\n**Stage 2**: latent x2 -> 3840x1600, **refine-details** IC-LoRA guided by the stage-1 result, tiled 1920x1088,\nstreaming 97 frames, 3 steps. **No audio** anywhere.\n\n**Inputs**\n1. **SOURCE plate** (yRead): `1001-1123` = 123 frames, padded to 129 (8n+1). yWrite drops the pad.\n2. **KEY 1/2/3** (yRead): your edited frames, same colorspace settings as the plate.\n   KEY 2 / KEY 3 guides (index 40 / 122) are **bypassed**: Ripple is trained on the first frame only. Run without\n   them first, un-bypass (Ctrl+B) if 1041 / 1123 drift. Index = frame - 1001 (never -1: the clip is padded).\n3. **LOCAL EDIT switch**: false (default) = whole frame from LTX (global look; regrain in Nuke).\n   true = the result only inside the **MATTE** (yRead with alpha on, white = edit), original plate pixels\n   outside. The matte is only read when the switch is true.\n\n**Pixel quality**\n- Keys go in uncompressed (Preprocess 0). Raise to ~18 only if motion freezes around a key.\n- Stage 1 is exactly half the plate, so x2 lands on 3840x1600 with no crop or aspect change.\n- LTX redraws every pixel through its VAE: plate grain can't survive. Use LOCAL EDIT to keep plate pixels.\n\n**Settings**: Ripple strength 1.35 (raise if the edit doesn't carry, lower if unchanged areas drift).\nThe stage-1 sampler only accepts a full-resolution guide: if it errors with \"Downscaled (factor > 1)\nIC-LoRA guides are not supported\", tell me and I'll switch stage 1 to the standard sampler.\n**Preview**: Model Preview Override (KJNodes) on each stage's model, 8-frame animated preview from\nLatent2RGB. For true colours, plug the VAE into its `vae` input (much slower per step) or pick a TAEHV-LTX\nin `tiny_vae`. If the preview stays empty on the Tiled Fusion samplers, it's the sampler, not the render.\nOut of memory in stage 2: lower its tile size (1536x1024) or tile_frames (65).\n"
       ],
       "pos": [
         4750,
@@ -2732,30 +2850,46 @@
     ],
     [
       3,
-      5,
+      2,
       0,
-      9,
-      1,
-      "CLIP"
+      12,
+      0,
+      "MODEL"
     ],
     [
       4,
-      5,
+      3,
       0,
-      10,
+      13,
       0,
-      "CLIP"
+      "MODEL"
     ],
     [
       5,
       5,
       0,
-      11,
+      9,
       1,
       "CLIP"
     ],
     [
       6,
+      5,
+      0,
+      10,
+      0,
+      "CLIP"
+    ],
+    [
+      7,
+      5,
+      0,
+      11,
+      1,
+      "CLIP"
+    ],
+    [
+      8,
       7,
       0,
       9,
@@ -2763,7 +2897,7 @@
       "STRING"
     ],
     [
-      7,
+      9,
       8,
       0,
       11,
@@ -2771,7 +2905,7 @@
       "STRING"
     ],
     [
-      8,
+      10,
       20,
       0,
       30,
@@ -2779,7 +2913,7 @@
       "IMAGE"
     ],
     [
-      9,
+      11,
       30,
       0,
       31,
@@ -2787,7 +2921,7 @@
       "IMAGE"
     ],
     [
-      10,
+      12,
       31,
       0,
       32,
@@ -2795,7 +2929,7 @@
       "IMAGE"
     ],
     [
-      11,
+      13,
       21,
       0,
       33,
@@ -2803,7 +2937,7 @@
       "IMAGE"
     ],
     [
-      12,
+      14,
       32,
       0,
       33,
@@ -2811,7 +2945,7 @@
       "INT"
     ],
     [
-      13,
+      15,
       32,
       1,
       33,
@@ -2819,7 +2953,7 @@
       "INT"
     ],
     [
-      14,
+      16,
       33,
       0,
       34,
@@ -2827,7 +2961,7 @@
       "IMAGE"
     ],
     [
-      15,
+      17,
       22,
       0,
       35,
@@ -2835,7 +2969,7 @@
       "IMAGE"
     ],
     [
-      16,
+      18,
       32,
       0,
       35,
@@ -2843,7 +2977,7 @@
       "INT"
     ],
     [
-      17,
+      19,
       32,
       1,
       35,
@@ -2851,7 +2985,7 @@
       "INT"
     ],
     [
-      18,
+      20,
       35,
       0,
       36,
@@ -2859,7 +2993,7 @@
       "IMAGE"
     ],
     [
-      19,
+      21,
       23,
       0,
       37,
@@ -2867,7 +3001,7 @@
       "IMAGE"
     ],
     [
-      20,
+      22,
       32,
       0,
       37,
@@ -2875,7 +3009,7 @@
       "INT"
     ],
     [
-      21,
+      23,
       32,
       1,
       37,
@@ -2883,7 +3017,7 @@
       "INT"
     ],
     [
-      22,
+      24,
       37,
       0,
       38,
@@ -2891,7 +3025,7 @@
       "IMAGE"
     ],
     [
-      23,
+      25,
       9,
       0,
       40,
@@ -2899,7 +3033,7 @@
       "CONDITIONING"
     ],
     [
-      24,
+      26,
       10,
       0,
       40,
@@ -2907,7 +3041,7 @@
       "CONDITIONING"
     ],
     [
-      25,
+      27,
       20,
       7,
       40,
@@ -2915,39 +3049,39 @@
       "FLOAT"
     ],
     [
-      26,
-      32,
-      0,
-      41,
-      0,
-      "INT"
-    ],
-    [
-      27,
-      32,
-      1,
-      41,
-      1,
-      "INT"
-    ],
-    [
       28,
       32,
-      2,
+      0,
       41,
-      2,
+      0,
       "INT"
     ],
     [
       29,
-      40,
-      0,
-      43,
-      0,
-      "CONDITIONING"
+      32,
+      1,
+      41,
+      1,
+      "INT"
     ],
     [
       30,
+      32,
+      2,
+      41,
+      2,
+      "INT"
+    ],
+    [
+      31,
+      40,
+      0,
+      43,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      32,
       40,
       1,
       43,
@@ -2955,7 +3089,7 @@
       "CONDITIONING"
     ],
     [
-      31,
+      33,
       4,
       0,
       43,
@@ -2963,7 +3097,7 @@
       "VAE"
     ],
     [
-      32,
+      34,
       41,
       0,
       43,
@@ -2971,7 +3105,7 @@
       "LATENT"
     ],
     [
-      33,
+      35,
       31,
       0,
       43,
@@ -2979,7 +3113,7 @@
       "IMAGE"
     ],
     [
-      34,
+      36,
       2,
       1,
       43,
@@ -2987,23 +3121,23 @@
       "FLOAT"
     ],
     [
-      35,
-      43,
-      0,
-      44,
-      0,
-      "CONDITIONING"
-    ],
-    [
-      36,
-      43,
-      1,
-      44,
-      1,
-      "CONDITIONING"
-    ],
-    [
       37,
+      43,
+      0,
+      44,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      38,
+      43,
+      1,
+      44,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      39,
       43,
       2,
       44,
@@ -3011,7 +3145,7 @@
       "LATENT"
     ],
     [
-      38,
+      40,
       4,
       0,
       44,
@@ -3019,7 +3153,7 @@
       "VAE"
     ],
     [
-      39,
+      41,
       34,
       0,
       44,
@@ -3027,23 +3161,23 @@
       "IMAGE"
     ],
     [
-      40,
-      44,
-      0,
-      45,
-      0,
-      "CONDITIONING"
-    ],
-    [
-      41,
-      44,
-      1,
-      45,
-      1,
-      "CONDITIONING"
-    ],
-    [
       42,
+      44,
+      0,
+      45,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      43,
+      44,
+      1,
+      45,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      44,
       44,
       2,
       45,
@@ -3051,7 +3185,7 @@
       "LATENT"
     ],
     [
-      43,
+      45,
       4,
       0,
       45,
@@ -3059,7 +3193,7 @@
       "VAE"
     ],
     [
-      44,
+      46,
       36,
       0,
       45,
@@ -3067,23 +3201,23 @@
       "IMAGE"
     ],
     [
-      45,
-      45,
-      0,
-      46,
-      0,
-      "CONDITIONING"
-    ],
-    [
-      46,
-      45,
-      1,
-      46,
-      1,
-      "CONDITIONING"
-    ],
-    [
       47,
+      45,
+      0,
+      46,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      48,
+      45,
+      1,
+      46,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      49,
       45,
       2,
       46,
@@ -3091,7 +3225,7 @@
       "LATENT"
     ],
     [
-      48,
+      50,
       4,
       0,
       46,
@@ -3099,7 +3233,7 @@
       "VAE"
     ],
     [
-      49,
+      51,
       38,
       0,
       46,
@@ -3107,15 +3241,15 @@
       "IMAGE"
     ],
     [
-      50,
-      2,
+      52,
+      12,
       0,
       49,
       0,
       "MODEL"
     ],
     [
-      51,
+      53,
       46,
       0,
       49,
@@ -3123,7 +3257,7 @@
       "CONDITIONING"
     ],
     [
-      52,
+      54,
       46,
       1,
       49,
@@ -3131,7 +3265,7 @@
       "CONDITIONING"
     ],
     [
-      53,
+      55,
       46,
       2,
       49,
@@ -3139,7 +3273,7 @@
       "LATENT"
     ],
     [
-      54,
+      56,
       48,
       0,
       49,
@@ -3147,7 +3281,7 @@
       "SIGMAS"
     ],
     [
-      55,
+      57,
       47,
       0,
       49,
@@ -3155,7 +3289,7 @@
       "SAMPLER"
     ],
     [
-      56,
+      58,
       32,
       0,
       49,
@@ -3163,7 +3297,7 @@
       "INT"
     ],
     [
-      57,
+      59,
       32,
       1,
       49,
@@ -3171,7 +3305,7 @@
       "INT"
     ],
     [
-      58,
+      60,
       4,
       0,
       49,
@@ -3179,7 +3313,7 @@
       "VAE"
     ],
     [
-      59,
+      61,
       49,
       0,
       50,
@@ -3187,7 +3321,7 @@
       "LATENT"
     ],
     [
-      60,
+      62,
       4,
       0,
       50,
@@ -3195,7 +3329,7 @@
       "VAE"
     ],
     [
-      61,
+      63,
       11,
       0,
       60,
@@ -3203,7 +3337,7 @@
       "CONDITIONING"
     ],
     [
-      62,
+      64,
       10,
       0,
       60,
@@ -3211,7 +3345,7 @@
       "CONDITIONING"
     ],
     [
-      63,
+      65,
       20,
       7,
       60,
@@ -3219,7 +3353,7 @@
       "FLOAT"
     ],
     [
-      64,
+      66,
       49,
       0,
       61,
@@ -3227,7 +3361,7 @@
       "LATENT"
     ],
     [
-      65,
+      67,
       6,
       0,
       61,
@@ -3235,7 +3369,7 @@
       "LATENT_UPSCALE_MODEL"
     ],
     [
-      66,
+      68,
       4,
       0,
       61,
@@ -3243,7 +3377,7 @@
       "VAE"
     ],
     [
-      67,
+      69,
       50,
       0,
       62,
@@ -3251,23 +3385,23 @@
       "IMAGE"
     ],
     [
-      68,
-      60,
-      0,
-      63,
-      0,
-      "CONDITIONING"
-    ],
-    [
-      69,
-      60,
-      1,
-      63,
-      1,
-      "CONDITIONING"
-    ],
-    [
       70,
+      60,
+      0,
+      63,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      71,
+      60,
+      1,
+      63,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      72,
       4,
       0,
       63,
@@ -3275,7 +3409,7 @@
       "VAE"
     ],
     [
-      71,
+      73,
       61,
       0,
       63,
@@ -3283,7 +3417,7 @@
       "LATENT"
     ],
     [
-      72,
+      74,
       62,
       0,
       63,
@@ -3291,7 +3425,7 @@
       "IMAGE"
     ],
     [
-      73,
+      75,
       3,
       1,
       63,
@@ -3299,15 +3433,15 @@
       "FLOAT"
     ],
     [
-      74,
-      3,
+      76,
+      13,
       0,
       66,
       0,
       "MODEL"
     ],
     [
-      75,
+      77,
       63,
       0,
       66,
@@ -3315,7 +3449,7 @@
       "CONDITIONING"
     ],
     [
-      76,
+      78,
       63,
       1,
       66,
@@ -3323,7 +3457,7 @@
       "CONDITIONING"
     ],
     [
-      77,
+      79,
       63,
       2,
       66,
@@ -3331,7 +3465,7 @@
       "LATENT"
     ],
     [
-      78,
+      80,
       65,
       0,
       66,
@@ -3339,7 +3473,7 @@
       "SIGMAS"
     ],
     [
-      79,
+      81,
       64,
       0,
       66,
@@ -3347,7 +3481,7 @@
       "SAMPLER"
     ],
     [
-      80,
+      82,
       4,
       0,
       66,
@@ -3355,7 +3489,7 @@
       "VAE"
     ],
     [
-      81,
+      83,
       66,
       0,
       67,
@@ -3363,7 +3497,7 @@
       "LATENT"
     ],
     [
-      82,
+      84,
       4,
       0,
       67,
@@ -3371,7 +3505,7 @@
       "VAE"
     ],
     [
-      83,
+      85,
       20,
       0,
       70,
@@ -3379,7 +3513,7 @@
       "IMAGE"
     ],
     [
-      84,
+      86,
       67,
       0,
       70,
@@ -3387,7 +3521,7 @@
       "IMAGE"
     ],
     [
-      85,
+      87,
       24,
       1,
       70,
@@ -3395,7 +3529,7 @@
       "MASK"
     ],
     [
-      86,
+      88,
       67,
       0,
       71,
@@ -3403,7 +3537,7 @@
       "IMAGE"
     ],
     [
-      87,
+      89,
       70,
       0,
       71,
@@ -3411,7 +3545,7 @@
       "IMAGE"
     ],
     [
-      88,
+      90,
       71,
       0,
       80,
@@ -3419,7 +3553,7 @@
       "IMAGE"
     ],
     [
-      89,
+      91,
       20,
       6,
       80,
@@ -3427,7 +3561,7 @@
       "INT"
     ],
     [
-      90,
+      92,
       20,
       7,
       80,
@@ -3435,7 +3569,7 @@
       "FLOAT"
     ],
     [
-      91,
+      93,
       20,
       8,
       80,
@@ -3443,7 +3577,7 @@
       "INT"
     ],
     [
-      92,
+      94,
       20,
       9,
       80,
@@ -3451,7 +3585,7 @@
       "INT"
     ],
     [
-      93,
+      95,
       71,
       0,
       81,
@@ -3459,7 +3593,7 @@
       "IMAGE"
     ],
     [
-      94,
+      96,
       20,
       0,
       81,
@@ -3467,7 +3601,7 @@
       "IMAGE"
     ],
     [
-      95,
+      97,
       20,
       7,
       81,
@@ -3478,12 +3612,12 @@
   "groups": [
     {
       "id": 1,
-      "title": "Models",
+      "title": "Models + KJ preview override",
       "bounding": [
         -20,
         -40,
         440,
-        800
+        1380
       ],
       "color": "#3f789e",
       "font_size": 24,
@@ -3507,7 +3641,7 @@
       "title": "Inputs: source plate, 3 keys, matte (local edit)",
       "bounding": [
         -20,
-        860,
+        1360,
         2100,
         1100
       ],
