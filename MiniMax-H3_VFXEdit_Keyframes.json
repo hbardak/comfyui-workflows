@@ -2,7 +2,7 @@
   "id": "3c9d7b2a-0e41-4f6b-8d15-6a2e9f4b7c03",
   "revision": 0,
   "last_node_id": 90,
-  "last_link_id": 100,
+  "last_link_id": 101,
   "nodes": [
     {
       "id": 1,
@@ -497,7 +497,7 @@
             10,
             71,
             88,
-            99
+            100
           ]
         },
         {
@@ -544,7 +544,7 @@
           "type": "FLOAT",
           "links": [
             95,
-            100
+            101
           ]
         },
         {
@@ -3108,14 +3108,14 @@
           "localized_name": "image_a",
           "name": "image_a",
           "type": "IMAGE",
-          "link": 98
+          "link": 99
         },
         {
           "localized_name": "image_ref",
           "name": "image_ref",
           "shape": 7,
           "type": "IMAGE",
-          "link": 99
+          "link": 100
         },
         {
           "localized_name": "fps",
@@ -3124,7 +3124,7 @@
           "widget": {
             "name": "fps"
           },
-          "link": 100
+          "link": 101
         }
       ],
       "outputs": [],
@@ -3144,6 +3144,49 @@
       "title": "yViewer - A: result, ref: source plate"
     },
     {
+      "id": 84,
+      "type": "ResizeImageMaskNode",
+      "pos": [
+        5200,
+        -200
+      ],
+      "size": [
+        240.9921875,
+        106
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "input",
+          "name": "input",
+          "type": "IMAGE,MASK",
+          "link": 98
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "resized",
+          "name": "resized",
+          "type": "IMAGE",
+          "links": [
+            99
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ResizeImageMaskNode",
+        "cnr_id": "comfy-core",
+        "ver": "0.16.0"
+      },
+      "widgets_values": [
+        "scale longer dimension",
+        3840,
+        "lanczos"
+      ],
+      "title": "Viewer size: longer side max 3840 (set 1920 for a lighter review; yWrite keeps full res)"
+    },
+    {
       "id": 90,
       "type": "MarkdownNote",
       "inputs": [],
@@ -3155,7 +3198,7 @@
         900
       ],
       "widgets_values": [
-        "## MiniMax H3 \u00b7 VFX-Edit FFP \u00b7 edited keyframe -> 3840x1600 plate\n\nBuilt on **Alissonerdx's `minimax_h3_vfxedit_wokflow.json`** (huggingface.co/Alissonerdx/Minimax-H3-ComfyUI),\nwith his \"use first frame reference\" option on, yRead/yWrite instead of video files, and a matte comp.\n\n**Pass 1** (1152x480, 2.4:1, 124 frames on H3's 17n+5 grid)\n- Model: H3 **ref2va** -> sigma shift 12/3 -> comfy kitchen attention -> Taomate 3-step turbo LoRA ->\n  **VFX-Edit FFP** LoRA 1.0. dpmpp_sde_gpu, sgm_uniform, 6 steps, CFG 1.\n- **KEY 1** goes in twice, as in his workflow: as `<Picture 1>` (Reference to Video) and in place of frame 0\n  of the source guide clip (Add Guide at frame 0, with a silent audio track).\n- KEY 2 / KEY 3 replace frames 40 / 122 of the guide clip: **bypassed** (his workflow only uses frame 0).\n  Ctrl+B them if 1041 / 1123 drift. Index = frame - 1001.\n\n**Pass 2** (his optional pass, on by default here): **LMS sharpness LoRA 0.7** + **LMS latent upscaler** to\n2304x960, 3 steps (0.9035, 0.6316, 0.3158, 0), guided by the full-res source plate. Then lanczos to the plate size.\n\n**Prompt** (his \"blueprint\" case, for an edited frame of this clip): `vfx_edit:` + the edit + ONE of these\nclauses, verbatim. Never describe the keyframe's colours or contents: the model then follows the words, not the image.\n- transforming the source video to match <Picture 1>, a guide frame of this clip with the edit already applied\n- propagating across the whole clip the edit already visible in <Picture 1>, one frame of this same video\n- carrying the look of <Picture 1>, an already-edited frame of this clip, through the entire sequence\n- rewriting the source video so that every frame matches the edited frame shown in <Picture 1>\n- taking <Picture 1>, an edited frame of this clip, as the target appearance for the whole video\nWhole-look changes need no \"preserving ...\" clause. A local edit (one object / person) does: name what stays.\n\n**LOCAL EDIT switch**: true = result only inside the MATTE (yRead, alpha on), original plate pixels outside.\n\n**Files** (his repo + Kijai): models/loras: minimax_h3_vfx_edit_v1.0_r128_ffp, minimax_h3_lms_v1.0_r64,\nminimax_h3_taomate_3step_lora_avg_rank_19_bf16 \u00b7 h3_upscaler_lms_v0.1 for the LBH-123-AI latent upscaler node\n(Comfyui_Minimax_h3_latent_Upscaler) \u00b7 models/vae_approx: taeh3 (temporal version).\n**Custom nodes**: KJNodes, Comfyui_Minimax_h3_latent_Upscaler.\nHis notes: FFP \"does not always work perfectly\"; weak on tiny details, text and logos, long clips.\n"
+        "## MiniMax H3 \u00b7 VFX-Edit FFP \u00b7 edited keyframe -> 3840x1600 plate\n\nBuilt on **Alissonerdx's `minimax_h3_vfxedit_wokflow.json`** (huggingface.co/Alissonerdx/Minimax-H3-ComfyUI),\nwith his \"use first frame reference\" option on, yRead/yWrite instead of video files, and a matte comp.\n\n**Pass 1** (1152x480, 2.4:1, 124 frames on H3's 17n+5 grid)\n- Model: H3 **ref2va** -> sigma shift 12/3 -> comfy kitchen attention -> Taomate 3-step turbo LoRA ->\n  **VFX-Edit FFP** LoRA 1.0. dpmpp_sde_gpu, sgm_uniform, 6 steps, CFG 1.\n- **KEY 1** goes in twice, as in his workflow: as `<Picture 1>` (Reference to Video) and in place of frame 0\n  of the source guide clip (Add Guide at frame 0, with a silent audio track).\n- KEY 2 / KEY 3 replace frames 40 / 122 of the guide clip: **bypassed** (his workflow only uses frame 0).\n  Ctrl+B them if 1041 / 1123 drift. Index = frame - 1001.\n\n**Pass 2** (his optional pass, on by default here): **LMS sharpness LoRA 0.7** + **LMS latent upscaler** to\n2304x960, 3 steps (0.9035, 0.6316, 0.3158, 0), guided by the full-res source plate. Then lanczos to the plate size.\n\n**Prompt** (his \"blueprint\" case, for an edited frame of this clip): `vfx_edit:` + the edit + ONE of these\nclauses, verbatim. Never describe the keyframe's colours or contents: the model then follows the words, not the image.\n- transforming the source video to match <Picture 1>, a guide frame of this clip with the edit already applied\n- propagating across the whole clip the edit already visible in <Picture 1>, one frame of this same video\n- carrying the look of <Picture 1>, an already-edited frame of this clip, through the entire sequence\n- rewriting the source video so that every frame matches the edited frame shown in <Picture 1>\n- taking <Picture 1>, an edited frame of this clip, as the target appearance for the whole video\nWhole-look changes need no \"preserving ...\" clause. A local edit (one object / person) does: name what stays.\n\n**Viewer**: yViewer gets the result with its longer side capped at 3840 (set 1920 for a lighter review). yWrite writes full res.\n\n**LOCAL EDIT switch**: true = result only inside the MATTE (yRead, alpha on), original plate pixels outside.\n\n**Files** (his repo + Kijai): models/loras: minimax_h3_vfx_edit_v1.0_r128_ffp, minimax_h3_lms_v1.0_r64,\nminimax_h3_taomate_3step_lora_avg_rank_19_bf16 \u00b7 h3_upscaler_lms_v0.1 for the LBH-123-AI latent upscaler node\n(Comfyui_Minimax_h3_latent_Upscaler) \u00b7 models/vae_approx: taeh3 (temporal version).\n**Custom nodes**: KJNodes, Comfyui_Minimax_h3_latent_Upscaler.\nHis notes: FFP \"does not always work perfectly\"; weak on tiny details, text and logos, long clips.\n"
       ],
       "pos": [
         5200,
@@ -3946,12 +3989,20 @@
       98,
       81,
       0,
-      83,
+      84,
       0,
       "IMAGE"
     ],
     [
       99,
+      84,
+      0,
+      83,
+      0,
+      "IMAGE"
+    ],
+    [
+      100,
       20,
       0,
       83,
@@ -3959,7 +4010,7 @@
       "IMAGE"
     ],
     [
-      100,
+      101,
       20,
       7,
       83,
