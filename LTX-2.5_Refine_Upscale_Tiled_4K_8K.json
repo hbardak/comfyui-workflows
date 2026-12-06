@@ -1,0 +1,1535 @@
+{
+  "id": "5e2b8c41-7d3a-4f90-a6c2-1b9e0d4f8a26",
+  "revision": 0,
+  "last_node_id": 90,
+  "last_link_id": 37,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "UNETLoader",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        400,
+        82
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+        "default"
+      ],
+      "title": "Load LTX-2.5 (distilled)"
+    },
+    {
+      "id": 2,
+      "type": "LTXICLoRALoaderModelOnly",
+      "pos": [
+        0,
+        140
+      ],
+      "size": [
+        400,
+        82
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "latent_downscale_factor",
+          "type": "FLOAT",
+          "links": [
+            20
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXICLoRALoaderModelOnly"
+      },
+      "widgets_values": [
+        "ltx-2.5-22b-ic-lora-refine-details-1.0.safetensors",
+        1.0
+      ],
+      "title": "IC-LoRA refine details (1.0)"
+    },
+    {
+      "id": 3,
+      "type": "VAELoader",
+      "pos": [
+        0,
+        290
+      ],
+      "size": [
+        400,
+        58
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            17,
+            27,
+            29
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "ltx-2.5-video-vae-bf16.safetensors"
+      ],
+      "title": "Load Video VAE"
+    },
+    {
+      "id": 4,
+      "type": "CLIPLoader",
+      "pos": [
+        0,
+        390
+      ],
+      "size": [
+        400,
+        106
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            3,
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": [
+        "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+        "ltxv",
+        "default"
+      ],
+      "title": "Load Gemma text encoder"
+    },
+    {
+      "id": 5,
+      "type": "ModelPreviewOverrideKJ",
+      "size": [
+        360,
+        260
+      ],
+      "inputs": [
+        {
+          "name": "model",
+          "localized_name": "model",
+          "type": "MODEL",
+          "link": 2
+        },
+        {
+          "name": "vae",
+          "localized_name": "vae",
+          "type": "VAE",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "audio_vae",
+          "localized_name": "audio_vae",
+          "type": "VAE",
+          "link": null,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "localized_name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            21
+          ]
+        }
+      ],
+      "widgets_values": [
+        1024,
+        80,
+        true,
+        8,
+        12,
+        "none"
+      ],
+      "pos": [
+        0,
+        510
+      ],
+      "mode": 0,
+      "flags": {},
+      "properties": {
+        "Node name for S&R": "ModelPreviewOverrideKJ",
+        "cnr_id": "comfyui-kjnodes"
+      },
+      "title": "Model Preview Override (KJ)"
+    },
+    {
+      "id": 6,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+        460,
+        0
+      ],
+      "size": [
+        440,
+        110
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            5
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "widgets_values": [
+        "The same scene, sharper and more detailed, fine textures, clean edges."
+      ],
+      "title": "PROMPT (look/detail only: never name objects, they repeat in every tile)",
+      "color": "#232"
+    },
+    {
+      "id": 7,
+      "type": "CLIPTextEncode",
+      "pos": [
+        460,
+        250
+      ],
+      "size": [
+        440,
+        60
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "widget": {
+            "name": "text"
+          },
+          "link": 5
+        },
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            9
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        ""
+      ],
+      "title": "Encode prompt"
+    },
+    {
+      "id": 8,
+      "type": "CLIPTextEncode",
+      "pos": [
+        460,
+        330
+      ],
+      "size": [
+        440,
+        150
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        "blurry, out of focus, overexposed, underexposed, low contrast, washed out colors, excessive noise, grainy texture, poor lighting, flickering, motion blur, distorted proportions, unnatural skin tones, deformed facial features, extra limbs, disfigured hands, artifacts, seams, tiling grid, watermark, text"
+      ],
+      "title": "Negative prompt",
+      "color": "#322"
+    },
+    {
+      "id": 20,
+      "type": "yRead",
+      "pos": [
+        0,
+        860
+      ],
+      "size": [
+        400,
+        700
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            6,
+            36
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        },
+        {
+          "localized_name": "colorspace",
+          "name": "colorspace",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "localized_name": "video_type",
+          "name": "video_type",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "localized_name": "frame_count",
+          "name": "frame_count",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "localized_name": "duration",
+          "name": "duration",
+          "type": "FLOAT",
+          "links": []
+        },
+        {
+          "localized_name": "first_frame",
+          "name": "first_frame",
+          "type": "INT",
+          "links": [
+            31
+          ]
+        },
+        {
+          "localized_name": "fps",
+          "name": "fps",
+          "type": "FLOAT",
+          "links": [
+            11,
+            32,
+            37
+          ]
+        },
+        {
+          "localized_name": "pad_frames",
+          "name": "pad_frames",
+          "type": "INT",
+          "links": [
+            33
+          ]
+        },
+        {
+          "localized_name": "time_stretch",
+          "name": "time_stretch",
+          "type": "INT",
+          "links": [
+            34
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "yRead"
+      },
+      "title": "INPUT sequence (yRead): H3 / Ripple output EXRs, or a plate",
+      "widgets_values": [
+        "",
+        "1001-1123",
+        "",
+        "raw",
+        "raw",
+        24.0,
+        true,
+        "x1",
+        "LTXV (8n+1)",
+        "pad",
+        false,
+        1.0,
+        1.0,
+        "data"
+      ]
+    },
+    {
+      "id": 30,
+      "type": "ResizeImageMaskNode",
+      "pos": [
+        460,
+        860
+      ],
+      "size": [
+        240.9921875,
+        106
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "input",
+          "name": "input",
+          "type": "IMAGE,MASK",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "resized",
+          "name": "resized",
+          "type": "IMAGE",
+          "links": [
+            7
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ResizeImageMaskNode",
+        "cnr_id": "comfy-core",
+        "ver": "0.16.0"
+      },
+      "widgets_values": [
+        "scale shorter dimension",
+        3200,
+        "lanczos"
+      ],
+      "title": "OUTPUT size: shorter side. 1600 = 3840x1600 (4K), 3200 = 7680x3200 (8K)"
+    },
+    {
+      "id": 31,
+      "type": "ResizeImageMaskNode",
+      "pos": [
+        460,
+        1000
+      ],
+      "size": [
+        218.5357427948852,
+        106
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "input",
+          "name": "input",
+          "type": "IMAGE,MASK",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "resized",
+          "name": "resized",
+          "type": "IMAGE",
+          "links": [
+            8,
+            19
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ResizeImageMaskNode",
+        "cnr_id": "comfy-core",
+        "ver": "0.16.0"
+      },
+      "widgets_values": [
+        "scale to multiple",
+        32,
+        "lanczos"
+      ],
+      "title": "Snap to multiple of 32"
+    },
+    {
+      "id": 32,
+      "type": "GetImageSize",
+      "pos": [
+        460,
+        1140
+      ],
+      "size": [
+        210,
+        136
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "links": [
+            12
+          ]
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "links": [
+            13
+          ]
+        },
+        {
+          "localized_name": "batch_size",
+          "name": "batch_size",
+          "type": "INT",
+          "links": [
+            14
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetImageSize",
+        "cnr_id": "comfy-core",
+        "ver": "0.16.0"
+      },
+      "widgets_values": [],
+      "title": "Output width / height / frames"
+    },
+    {
+      "id": 40,
+      "type": "LTXVConditioning",
+      "pos": [
+        950,
+        0
+      ],
+      "size": [
+        260,
+        78
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 9
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 10
+        },
+        {
+          "name": "frame_rate",
+          "type": "FLOAT",
+          "widget": {
+            "name": "frame_rate"
+          },
+          "link": 11
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            15
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            16
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXVConditioning"
+      },
+      "widgets_values": [
+        24.0
+      ]
+    },
+    {
+      "id": 41,
+      "type": "EmptyLTXVLatentVideo",
+      "pos": [
+        950,
+        160
+      ],
+      "size": [
+        260,
+        130
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": 12
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": 13
+        },
+        {
+          "name": "length",
+          "type": "INT",
+          "widget": {
+            "name": "length"
+          },
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            18
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "EmptyLTXVLatentVideo"
+      },
+      "widgets_values": [
+        7680,
+        3200,
+        129,
+        1
+      ]
+    },
+    {
+      "id": 42,
+      "type": "LTXAddVideoICLoRAGuide",
+      "pos": [
+        950,
+        330
+      ],
+      "size": [
+        330,
+        340
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 15
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 16
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 17
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 18
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 19
+        },
+        {
+          "name": "latent_downscale_factor",
+          "type": "FLOAT",
+          "widget": {
+            "name": "latent_downscale_factor"
+          },
+          "link": 20
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            22
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            23
+          ]
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "links": [
+            24
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXAddVideoICLoRAGuide"
+      },
+      "widgets_values": [
+        0,
+        1.0,
+        1.0,
+        "disabled",
+        false,
+        256,
+        64,
+        true,
+        97
+      ],
+      "title": "Refine guide: input at output size (streaming 97 frames)"
+    },
+    {
+      "id": 50,
+      "type": "KSamplerSelect",
+      "pos": [
+        1400,
+        0
+      ],
+      "size": [
+        330,
+        58
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            26
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSamplerSelect"
+      },
+      "widgets_values": [
+        "euler"
+      ]
+    },
+    {
+      "id": 51,
+      "type": "ManualSigmas",
+      "pos": [
+        1400,
+        110
+      ],
+      "size": [
+        330,
+        58
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            25
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ManualSigmas"
+      },
+      "widgets_values": [
+        "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0"
+      ],
+      "title": "8 distilled steps (as Lightricks' upscale example)"
+    },
+    {
+      "id": 52,
+      "type": "LTXVTiledFusionSampler",
+      "pos": [
+        1400,
+        250
+      ],
+      "size": [
+        330,
+        400
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 21
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 22
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 23
+        },
+        {
+          "name": "latents",
+          "type": "LATENT",
+          "link": 24
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 25
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 26
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 27
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            28
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXVTiledFusionSampler"
+      },
+      "widgets_values": [
+        42,
+        "fixed",
+        1.0,
+        1920,
+        1088,
+        0.5,
+        0.05,
+        1,
+        97,
+        "auto"
+      ],
+      "title": "Tiled Fusion sampler: tiles 1920x1088, overlap 0.5, 97 frames",
+      "color": "#223"
+    },
+    {
+      "id": 53,
+      "type": "VAEDecodeTiled",
+      "pos": [
+        1400,
+        600
+      ],
+      "size": [
+        280,
+        150
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 28
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 29
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            30,
+            35
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecodeTiled"
+      },
+      "widgets_values": [
+        512,
+        64,
+        128,
+        32
+      ],
+      "title": "Decode (tiled)"
+    },
+    {
+      "id": 60,
+      "type": "yWrite",
+      "pos": [
+        1850,
+        0
+      ],
+      "size": [
+        400,
+        720
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 30
+        },
+        {
+          "localized_name": "mask",
+          "name": "mask",
+          "type": "MASK",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "localized_name": "colorspace",
+          "name": "colorspace",
+          "type": "STRING",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "localized_name": "first_frame",
+          "name": "first_frame",
+          "type": "INT",
+          "link": 31,
+          "shape": 7
+        },
+        {
+          "localized_name": "source_fps",
+          "name": "source_fps",
+          "type": "FLOAT",
+          "link": 32,
+          "shape": 7
+        },
+        {
+          "localized_name": "pad_frames",
+          "name": "pad_frames",
+          "type": "INT",
+          "link": 33,
+          "shape": 7
+        },
+        {
+          "localized_name": "time_stretch",
+          "name": "time_stretch",
+          "type": "INT",
+          "link": 34,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": []
+        },
+        {
+          "localized_name": "version",
+          "name": "version",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "localized_name": "path",
+          "name": "path",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "yWrite"
+      },
+      "title": "yWrite (same colorspace as the yRead target)",
+      "widgets_values": [
+        "sequence",
+        "",
+        "{}",
+        "cmp",
+        "ltx_upres",
+        "exr",
+        "half",
+        "zip",
+        true,
+        1,
+        1001,
+        4,
+        24.0,
+        "",
+        false,
+        "raw",
+        "raw",
+        "publish",
+        ""
+      ]
+    },
+    {
+      "id": 61,
+      "type": "yViewer",
+      "pos": [
+        2300,
+        0
+      ],
+      "size": [
+        900,
+        760
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image_a",
+          "name": "image_a",
+          "type": "IMAGE",
+          "link": 35
+        },
+        {
+          "localized_name": "image_ref",
+          "name": "image_ref",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 36
+        },
+        {
+          "localized_name": "fps",
+          "name": "fps",
+          "type": "FLOAT",
+          "widget": {
+            "name": "fps"
+          },
+          "link": 37
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "yViewer"
+      },
+      "title": "yViewer - A: result, ref: input",
+      "widgets_values": [
+        "",
+        "",
+        "raw",
+        24.0,
+        "float16",
+        "<same as A>",
+        false,
+        ""
+      ]
+    },
+    {
+      "id": 90,
+      "type": "MarkdownNote",
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "flags": {},
+      "size": [
+        720,
+        700
+      ],
+      "widgets_values": [
+        "## LTX-2.5 \u00b7 Tiled refine / upscale to 4K or 8K\n\nSecond step after the H3 or Ripple workflow: reads their EXRs (or any plate) and redraws it at 4K or 8K\nwith the **refine-details IC-LoRA** on the **Tiled Fusion** sampler. Same recipe as Lightricks'\n`LTX-2.5_V2V_TiledFusion_Upscale` example, without audio, with yRead / yWrite.\n\n**How**: the input, resized to the output size, is the refine guide (streamed 97 frames at a time).\n8 distilled steps from noise on the full canvas, in 1920x1088 tiles fused every step (overlap 0.5).\n\n**Output size** (first resize node, shorter side): **1600** = 3840x1600, **3200** = 7680x3200 (default).\nGo up **x2 at a time**: from a 1152x480 or 1920x800 source, run 4K first, then feed that into this again\nfor 8K. Jumping x4+ in one go gives a blurry guide and invented detail.\n\n**Prompt**: look and detail only (sharpness, texture, film). Never name objects or people: anything named\ncan appear in every tile.\n\n**Memory / time at 8K (124 frames)**\n- RAM: one float copy at 7680x3200 is ~37 GB, and the decode, yWrite and yViewer each hold one. Plan\n  for 100+ GB, or split the shot: two runs with yRead `1001-1065` and `1065-1123` (yWrite keeps the numbers).\n- GPU: ~35 tiles x 8 steps x 2 time windows. Long. Out of memory: tiles 1536x1024.\n- Keep `use_tiled_encode` off and the sampler on euler, as Lightricks say.\n"
+      ],
+      "pos": [
+        2300,
+        820
+      ],
+      "mode": 0,
+      "title": "How to use"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "MODEL"
+    ],
+    [
+      2,
+      2,
+      0,
+      5,
+      0,
+      "MODEL"
+    ],
+    [
+      3,
+      4,
+      0,
+      7,
+      1,
+      "CLIP"
+    ],
+    [
+      4,
+      4,
+      0,
+      8,
+      0,
+      "CLIP"
+    ],
+    [
+      5,
+      6,
+      0,
+      7,
+      0,
+      "STRING"
+    ],
+    [
+      6,
+      20,
+      0,
+      30,
+      0,
+      "IMAGE"
+    ],
+    [
+      7,
+      30,
+      0,
+      31,
+      0,
+      "IMAGE"
+    ],
+    [
+      8,
+      31,
+      0,
+      32,
+      0,
+      "IMAGE"
+    ],
+    [
+      9,
+      7,
+      0,
+      40,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      10,
+      8,
+      0,
+      40,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      11,
+      20,
+      7,
+      40,
+      2,
+      "FLOAT"
+    ],
+    [
+      12,
+      32,
+      0,
+      41,
+      0,
+      "INT"
+    ],
+    [
+      13,
+      32,
+      1,
+      41,
+      1,
+      "INT"
+    ],
+    [
+      14,
+      32,
+      2,
+      41,
+      2,
+      "INT"
+    ],
+    [
+      15,
+      40,
+      0,
+      42,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      16,
+      40,
+      1,
+      42,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      17,
+      3,
+      0,
+      42,
+      2,
+      "VAE"
+    ],
+    [
+      18,
+      41,
+      0,
+      42,
+      3,
+      "LATENT"
+    ],
+    [
+      19,
+      31,
+      0,
+      42,
+      4,
+      "IMAGE"
+    ],
+    [
+      20,
+      2,
+      1,
+      42,
+      5,
+      "FLOAT"
+    ],
+    [
+      21,
+      5,
+      0,
+      52,
+      0,
+      "MODEL"
+    ],
+    [
+      22,
+      42,
+      0,
+      52,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      23,
+      42,
+      1,
+      52,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      24,
+      42,
+      2,
+      52,
+      3,
+      "LATENT"
+    ],
+    [
+      25,
+      51,
+      0,
+      52,
+      4,
+      "SIGMAS"
+    ],
+    [
+      26,
+      50,
+      0,
+      52,
+      5,
+      "SAMPLER"
+    ],
+    [
+      27,
+      3,
+      0,
+      52,
+      6,
+      "VAE"
+    ],
+    [
+      28,
+      52,
+      0,
+      53,
+      0,
+      "LATENT"
+    ],
+    [
+      29,
+      3,
+      0,
+      53,
+      1,
+      "VAE"
+    ],
+    [
+      30,
+      53,
+      0,
+      60,
+      0,
+      "IMAGE"
+    ],
+    [
+      31,
+      20,
+      6,
+      60,
+      3,
+      "INT"
+    ],
+    [
+      32,
+      20,
+      7,
+      60,
+      4,
+      "FLOAT"
+    ],
+    [
+      33,
+      20,
+      8,
+      60,
+      5,
+      "INT"
+    ],
+    [
+      34,
+      20,
+      9,
+      60,
+      6,
+      "INT"
+    ],
+    [
+      35,
+      53,
+      0,
+      61,
+      0,
+      "IMAGE"
+    ],
+    [
+      36,
+      20,
+      0,
+      61,
+      1,
+      "IMAGE"
+    ],
+    [
+      37,
+      20,
+      7,
+      61,
+      2,
+      "FLOAT"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "Models",
+      "bounding": [
+        -20,
+        -40,
+        440,
+        840
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Prompt",
+      "bounding": [
+        440,
+        -40,
+        480,
+        480
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Input + output size",
+      "bounding": [
+        -20,
+        820,
+        960,
+        800
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "Refine guide (input at output size)",
+      "bounding": [
+        930,
+        -40,
+        440,
+        700
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "Tiled Fusion sampler + decode",
+      "bounding": [
+        1380,
+        -40,
+        440,
+        900
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 6,
+      "title": "Write + view",
+      "bounding": [
+        1830,
+        -40,
+        1250,
+        1600
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.45,
+      "offset": [
+        100,
+        100
+      ]
+    }
+  },
+  "version": 0.4
+}
