@@ -164,8 +164,8 @@
       "id": 14,
       "type": "VAEComputeDtype",
       "pos": [
-        220,
-        440
+        0,
+        548
       ],
       "size": [
         300,
@@ -223,7 +223,7 @@
       "type": "CLIPLoader",
       "pos": [
         0,
-        540
+        668
       ],
       "size": [
         400,
@@ -258,7 +258,7 @@
       "type": "LatentUpscaleModelLoader",
       "pos": [
         0,
-        660
+        824
       ],
       "size": [
         400,
@@ -334,7 +334,7 @@
       ],
       "pos": [
         0,
-        780
+        932
       ],
       "mode": 0,
       "flags": {},
@@ -394,7 +394,7 @@
       ],
       "pos": [
         0,
-        1060
+        1242
       ],
       "mode": 0,
       "flags": {},
@@ -518,7 +518,7 @@
       "type": "CLIPTextEncode",
       "pos": [
         460,
-        570
+        610
       ],
       "size": [
         440,
@@ -557,7 +557,7 @@
       "type": "CLIPTextEncode",
       "pos": [
         460,
-        640
+        810
       ],
       "size": [
         440,
@@ -602,7 +602,7 @@
       "type": "yRead",
       "pos": [
         0,
-        1400
+        1794
       ],
       "size": [
         400,
@@ -720,7 +720,7 @@
       "type": "yRead",
       "pos": [
         420,
-        1400
+        1642
       ],
       "size": [
         400,
@@ -820,7 +820,7 @@
       "type": "yRead",
       "pos": [
         840,
-        1400
+        1642
       ],
       "size": [
         400,
@@ -920,7 +920,7 @@
       "type": "yRead",
       "pos": [
         1260,
-        1400
+        1642
       ],
       "size": [
         400,
@@ -1020,7 +1020,7 @@
       "type": "yRead",
       "pos": [
         1680,
-        1400
+        1642
       ],
       "size": [
         400,
@@ -1162,7 +1162,7 @@
       "type": "ResizeImageMaskNode",
       "pos": [
         2100,
-        140
+        156
       ],
       "size": [
         218.5357427948852,
@@ -1207,7 +1207,7 @@
       "type": "GetImageSize",
       "pos": [
         2100,
-        280
+        312
       ],
       "size": [
         210,
@@ -1270,7 +1270,7 @@
       "type": "ImageScale",
       "pos": [
         420,
-        2150
+        2392
       ],
       "size": [
         240,
@@ -1326,7 +1326,7 @@
       "type": "LTXVPreprocess",
       "pos": [
         420,
-        2290
+        2572
       ],
       "size": [
         240,
@@ -1363,7 +1363,7 @@
       "type": "ImageScale",
       "pos": [
         840,
-        2150
+        2392
       ],
       "size": [
         240,
@@ -1419,7 +1419,7 @@
       "type": "LTXVPreprocess",
       "pos": [
         840,
-        2290
+        2572
       ],
       "size": [
         240,
@@ -1456,7 +1456,7 @@
       "type": "ImageScale",
       "pos": [
         1260,
-        2150
+        2392
       ],
       "size": [
         240,
@@ -1512,7 +1512,7 @@
       "type": "LTXVPreprocess",
       "pos": [
         1260,
-        2290
+        2572
       ],
       "size": [
         240,
@@ -1663,7 +1663,7 @@
       "type": "LTXAddVideoICLoRAGuide",
       "pos": [
         2500,
-        330
+        340
       ],
       "size": [
         330,
@@ -1750,7 +1750,7 @@
       "type": "LTXVAddGuide",
       "pos": [
         2500,
-        640
+        730
       ],
       "size": [
         280,
@@ -1832,7 +1832,7 @@
       "type": "LTXVAddGuide",
       "pos": [
         2500,
-        800
+        970
       ],
       "size": [
         280,
@@ -1914,7 +1914,7 @@
       "type": "LTXVAddGuide",
       "pos": [
         2500,
-        960
+        1980
       ],
       "size": [
         280,
@@ -2151,7 +2151,7 @@
       "type": "VAEDecodeTiled",
       "pos": [
         2950,
-        600
+        700
       ],
       "size": [
         330,
@@ -2328,7 +2328,7 @@
       ],
       "pos": [
         3400,
-        280
+        288
       ],
       "mode": 0,
       "flags": {},
@@ -2342,7 +2342,7 @@
       "type": "LTXAddVideoICLoRAGuide",
       "pos": [
         3400,
-        420
+        438
       ],
       "size": [
         330,
@@ -2429,7 +2429,7 @@
       "type": "KSamplerSelect",
       "pos": [
         3400,
-        730
+        828
       ],
       "size": [
         330,
@@ -2459,7 +2459,7 @@
       "type": "ManualSigmas",
       "pos": [
         3400,
-        840
+        936
       ],
       "size": [
         330,
@@ -2568,7 +2568,7 @@
       "type": "VAEDecodeTiled",
       "pos": [
         3850,
-        400
+        450
       ],
       "size": [
         280,
@@ -2614,7 +2614,7 @@
       "type": "GetImageSize",
       "pos": [
         3400,
-        980
+        1044
       ],
       "size": [
         210,
@@ -2671,7 +2671,7 @@
       "type": "ImageScale",
       "pos": [
         3850,
-        600
+        650
       ],
       "size": [
         240,
@@ -2727,7 +2727,7 @@
       "type": "LTXVAddGuide",
       "pos": [
         3400,
-        1100
+        1230
       ],
       "size": [
         280,
@@ -2809,7 +2809,7 @@
       "type": "ImageScale",
       "pos": [
         3850,
-        740
+        830
       ],
       "size": [
         240,
@@ -2865,7 +2865,7 @@
       "type": "LTXVAddGuide",
       "pos": [
         3400,
-        1260
+        1470
       ],
       "size": [
         280,
@@ -2947,7 +2947,7 @@
       "type": "ImageScale",
       "pos": [
         3850,
-        880
+        1010
       ],
       "size": [
         240,
@@ -3003,7 +3003,7 @@
       "type": "LTXVAddGuide",
       "pos": [
         3400,
-        1420
+        1710
       ],
       "size": [
         280,
@@ -3085,7 +3085,7 @@
       "type": "LTXVLatentUpsampler",
       "pos": [
         3400,
-        1100
+        2090
       ],
       "size": [
         260,
@@ -3156,7 +3156,7 @@
       ],
       "pos": [
         3400,
-        1220
+        2218
       ],
       "mode": 0,
       "flags": {},
@@ -3170,7 +3170,7 @@
       "type": "LTXAddVideoICLoRAGuide",
       "pos": [
         3400,
-        1340
+        2368
       ],
       "size": [
         330,
@@ -3257,7 +3257,7 @@
       "type": "KSamplerSelect",
       "pos": [
         3400,
-        1650
+        2758
       ],
       "size": [
         330,
@@ -3287,7 +3287,7 @@
       "type": "ManualSigmas",
       "pos": [
         3400,
-        1760
+        2866
       ],
       "size": [
         330,
@@ -3311,14 +3311,14 @@
       "widgets_values": [
         "0.909375, 0.725, 0.421875, 0.0"
       ],
-      "title": "Stage 2 - 3 refine steps"
+      "title": "Stage 3 - 3 refine steps"
     },
     {
       "id": 105,
       "type": "LTXVTiledFusionSampler",
       "pos": [
         3850,
-        1100
+        2040
       ],
       "size": [
         330,
@@ -3395,7 +3395,7 @@
       "type": "VAEDecodeTiled",
       "pos": [
         3850,
-        1500
+        2490
       ],
       "size": [
         280,
@@ -3440,7 +3440,7 @@
       "type": "ComfySwitchNode",
       "pos": [
         4300,
-        -200
+        -36
       ],
       "size": [
         260,
@@ -3493,7 +3493,7 @@
       "type": "GetImageSize",
       "pos": [
         4300,
-        -60
+        114
       ],
       "size": [
         210,
@@ -3546,7 +3546,7 @@
       "type": "ImageScale",
       "pos": [
         4300,
-        80
+        300
       ],
       "size": [
         260,
@@ -3602,7 +3602,7 @@
       "type": "PrimitiveBoolean",
       "pos": [
         4300,
-        -560
+        -450
       ],
       "size": [
         270,
@@ -3645,7 +3645,7 @@
       "type": "ImageColorSpace",
       "pos": [
         4300,
-        -440
+        -342
       ],
       "size": [
         315,
@@ -3688,7 +3688,7 @@
       "type": "ComfySwitchNode",
       "pos": [
         4300,
-        -330
+        -186
       ],
       "size": [
         260,
@@ -3780,7 +3780,7 @@
       ],
       "pos": [
         4300,
-        250
+        480
       ],
       "mode": 0,
       "flags": {},
@@ -3794,7 +3794,7 @@
       "type": "ComfySwitchNode",
       "pos": [
         4300,
-        450
+        630
       ],
       "size": [
         260,
@@ -3846,7 +3846,7 @@
       "type": "yWrite",
       "pos": [
         4300,
-        650
+        780
       ],
       "size": [
         400,
@@ -4071,8 +4071,8 @@
       "id": 140,
       "type": "yWrite",
       "pos": [
-        2950,
-        820
+        2500,
+        1210
       ],
       "size": [
         400,
@@ -4180,11 +4180,11 @@
       "id": 141,
       "type": "yViewer",
       "pos": [
-        2950,
-        1350
+        2500,
+        2220
       ],
       "size": [
-        900,
+        860,
         760
       ],
       "flags": {},
@@ -4333,7 +4333,7 @@
       "id": 151,
       "pos": [
         2100,
-        1700
+        1942
       ],
       "title": "Plate ACEScg -> sRGB display (view)",
       "mode": 0
@@ -4396,7 +4396,7 @@
       "id": 152,
       "pos": [
         2100,
-        1980
+        2252
       ],
       "title": "Plate ACEScg -> ACEScct",
       "mode": 0
@@ -4406,7 +4406,7 @@
       "type": "ComfySwitchNode",
       "pos": [
         2100,
-        2140
+        2442
       ],
       "size": [
         260,
@@ -4515,7 +4515,7 @@
       "id": 154,
       "pos": [
         420,
-        2600
+        2842
       ],
       "title": "KEY 1 ACEScg -> sRGB display (view)",
       "mode": 0
@@ -4578,7 +4578,7 @@
       "id": 155,
       "pos": [
         420,
-        2880
+        3152
       ],
       "title": "KEY 1 ACEScg -> ACEScct",
       "mode": 0
@@ -4588,7 +4588,7 @@
       "type": "ComfySwitchNode",
       "pos": [
         420,
-        3040
+        3342
       ],
       "size": [
         260,
@@ -4698,7 +4698,7 @@
       "id": 157,
       "pos": [
         840,
-        2600
+        2842
       ],
       "title": "KEY 2 ACEScg -> sRGB display (view)",
       "mode": 0
@@ -4761,7 +4761,7 @@
       "id": 158,
       "pos": [
         840,
-        2880
+        3152
       ],
       "title": "KEY 2 ACEScg -> ACEScct",
       "mode": 0
@@ -4771,7 +4771,7 @@
       "type": "ComfySwitchNode",
       "pos": [
         840,
-        3040
+        3342
       ],
       "size": [
         260,
@@ -4881,7 +4881,7 @@
       "id": 160,
       "pos": [
         1260,
-        2600
+        2842
       ],
       "title": "KEY 3 ACEScg -> sRGB display (view)",
       "mode": 0
@@ -4944,7 +4944,7 @@
       "id": 161,
       "pos": [
         1260,
-        2880
+        3152
       ],
       "title": "KEY 3 ACEScg -> ACEScct",
       "mode": 0
@@ -4954,7 +4954,7 @@
       "type": "ComfySwitchNode",
       "pos": [
         1260,
-        3040
+        3342
       ],
       "size": [
         260,
@@ -5131,8 +5131,8 @@
       ],
       "id": 171,
       "pos": [
-        2950,
-        2200
+        2500,
+        3030
       ],
       "title": "Stage-1 result sRGB display -> ACEScg (inverse view)",
       "mode": 0
@@ -5141,8 +5141,8 @@
       "id": 172,
       "type": "ImageColorSpace",
       "pos": [
-        2950,
-        2480
+        2500,
+        3340
       ],
       "size": [
         315,
@@ -5184,8 +5184,8 @@
       "id": 173,
       "type": "ComfySwitchNode",
       "pos": [
-        2950,
-        2620
+        2500,
+        3496
       ],
       "size": [
         260,
@@ -6817,9 +6817,9 @@
       "title": "Models + KJ preview override",
       "bounding": [
         -20,
-        -40,
+        -80,
         440,
-        1380
+        1602
       ],
       "color": "#3f789e",
       "font_size": 24,
@@ -6830,9 +6830,9 @@
       "title": "Prompts",
       "bounding": [
         440,
-        -40,
+        -80,
         480,
-        800
+        970
       ],
       "color": "#3f789e",
       "font_size": 24,
@@ -6843,9 +6843,9 @@
       "title": "Inputs (all ACEScg) + encode for LTX (sRGB display / ACEScct)",
       "bounding": [
         -20,
-        1360,
-        2200,
-        2200
+        1562,
+        2480,
+        1900
       ],
       "color": "#3f789e",
       "font_size": 24,
@@ -6856,9 +6856,9 @@
       "title": "Stage-1 size (half the plate)",
       "bounding": [
         2080,
-        -40,
-        400,
-        560
+        -80,
+        280.9921875,
+        548
       ],
       "color": "#3f789e",
       "font_size": 24,
@@ -6869,9 +6869,9 @@
       "title": "STAGE 1 - Ripple 1920x800 (key 1 + source guide, keys 40 / 122 bypassed)",
       "bounding": [
         2480,
-        -40,
+        -80,
         900,
-        2200
+        3080
       ],
       "color": "#3f789e",
       "font_size": 24,
@@ -6879,12 +6879,12 @@
     },
     {
       "id": 6,
-      "title": "STAGE 2 - x2 + refine details 3840x1600",
+      "title": "STAGE 2 - x2 + refine details 3840x1600 (+ STAGE-2 KEY guides)",
       "bounding": [
         3380,
-        -40,
-        900,
-        1000
+        -80,
+        820,
+        2000
       ],
       "color": "#3f789e",
       "font_size": 24,
@@ -6895,9 +6895,9 @@
       "title": "STAGE 3 (8K switch) - x2 + refine details 7680x3200",
       "bounding": [
         3380,
-        1060,
-        900,
-        840
+        1960,
+        820,
+        984
       ],
       "color": "#3f789e",
       "font_size": 24,
@@ -6908,9 +6908,9 @@
       "title": "ENCODING switch, 8K switch, local edit, write + view",
       "bounding": [
         4280,
-        -600,
-        1300,
-        2260
+        -530,
+        1390,
+        2070
       ],
       "color": "#3f789e",
       "font_size": 24,
