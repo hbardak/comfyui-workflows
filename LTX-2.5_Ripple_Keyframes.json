@@ -1,8 +1,8 @@
 {
   "id": "8a4e1f02-5c7b-4d9e-b1a3-2f6d9c0e7b41",
   "revision": 0,
-  "last_node_id": 90,
-  "last_link_id": 97,
+  "last_node_id": 109,
+  "last_link_id": 122,
   "nodes": [
     {
       "id": 1,
@@ -115,7 +115,8 @@
           "name": "latent_downscale_factor",
           "type": "FLOAT",
           "links": [
-            75
+            75,
+            94
           ]
         }
       ],
@@ -156,7 +157,11 @@
             68,
             72,
             82,
-            84
+            84,
+            87,
+            91,
+            101,
+            103
           ]
         }
       ],
@@ -222,7 +227,8 @@
           "name": "LATENT_UPSCALE_MODEL",
           "type": "LATENT_UPSCALE_MODEL",
           "links": [
-            67
+            67,
+            86
           ]
         }
       ],
@@ -328,7 +334,8 @@
           "localized_name": "MODEL",
           "type": "MODEL",
           "links": [
-            76
+            76,
+            95
           ]
         }
       ],
@@ -566,8 +573,8 @@
           "type": "IMAGE",
           "links": [
             10,
-            85,
-            96
+            107,
+            121
           ]
         },
         {
@@ -605,7 +612,7 @@
           "name": "first_frame",
           "type": "INT",
           "links": [
-            91
+            116
           ]
         },
         {
@@ -615,8 +622,8 @@
           "links": [
             27,
             65,
-            92,
-            97
+            117,
+            122
           ]
         },
         {
@@ -624,7 +631,7 @@
           "name": "pad_frames",
           "type": "INT",
           "links": [
-            93
+            118
           ]
         },
         {
@@ -632,7 +639,7 @@
           "name": "time_stretch",
           "type": "INT",
           "links": [
-            94
+            119
           ]
         }
       ],
@@ -980,7 +987,7 @@
           "name": "MASK",
           "type": "MASK",
           "links": [
-            87
+            112
           ]
         },
         {
@@ -2167,14 +2174,16 @@
           "name": "positive",
           "type": "CONDITIONING",
           "links": [
-            70
+            70,
+            89
           ]
         },
         {
           "name": "negative",
           "type": "CONDITIONING",
           "links": [
-            71
+            71,
+            90
           ]
         }
       ],
@@ -2473,7 +2482,8 @@
           "name": "output",
           "type": "LATENT",
           "links": [
-            83
+            83,
+            85
           ]
         }
       ],
@@ -2525,8 +2535,8 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            86,
-            88
+            88,
+            104
           ]
         }
       ],
@@ -2542,31 +2552,63 @@
       "title": "Stage-2 decode (3840x1600)"
     },
     {
-      "id": 70,
-      "type": "ImageCompositeMasked",
+      "id": 100,
+      "type": "LTXVLatentUpsampler",
+      "pos": [
+        3400,
+        1100
+      ],
+      "size": [
+        260,
+        78
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 85
+        },
+        {
+          "name": "upscale_model",
+          "type": "LATENT_UPSCALE_MODEL",
+          "link": 86
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 87
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            92
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXVLatentUpsampler"
+      },
+      "widgets_values": [],
+      "title": "Latent upscale x2 (-> 7680x3200)"
+    },
+    {
+      "id": 101,
+      "type": "ImageScaleBy",
       "size": [
         300,
         100
       ],
       "inputs": [
         {
-          "name": "destination",
-          "localized_name": "destination",
+          "name": "image",
+          "localized_name": "image",
           "type": "IMAGE",
-          "link": 85
-        },
-        {
-          "name": "source",
-          "localized_name": "source",
-          "type": "IMAGE",
-          "link": 86
-        },
-        {
-          "name": "mask",
-          "localized_name": "mask",
-          "type": "MASK",
-          "link": 87,
-          "shape": 7
+          "link": 88
         }
       ],
       "outputs": [
@@ -2575,32 +2617,301 @@
           "localized_name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            89
+            93
           ]
         }
       ],
       "widgets_values": [
-        0,
-        0,
-        true
+        "lanczos",
+        2.0
       ],
       "pos": [
-        4300,
-        0
+        3400,
+        1220
       ],
       "mode": 0,
       "flags": {},
       "properties": {
-        "Node name for S&R": "ImageCompositeMasked"
+        "Node name for S&R": "ImageScaleBy"
       },
-      "title": "Comp: result inside the matte, original plate outside"
+      "title": "4K result x2 (stage-3 guide)"
     },
     {
-      "id": 71,
+      "id": 102,
+      "type": "LTXAddVideoICLoRAGuide",
+      "pos": [
+        3400,
+        1340
+      ],
+      "size": [
+        330,
+        340
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 89
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 90
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 91
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 92
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 93
+        },
+        {
+          "name": "latent_downscale_factor",
+          "type": "FLOAT",
+          "widget": {
+            "name": "latent_downscale_factor"
+          },
+          "link": 94
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            96
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            97
+          ]
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "links": [
+            98
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXAddVideoICLoRAGuide"
+      },
+      "widgets_values": [
+        0,
+        1.0,
+        1.0,
+        "disabled",
+        false,
+        256,
+        64,
+        true,
+        97
+      ],
+      "title": "Stage-3 guide: 4K result (streaming 97 frames)"
+    },
+    {
+      "id": 103,
+      "type": "KSamplerSelect",
+      "pos": [
+        3400,
+        1650
+      ],
+      "size": [
+        330,
+        58
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            100
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSamplerSelect"
+      },
+      "widgets_values": [
+        "euler"
+      ]
+    },
+    {
+      "id": 104,
+      "type": "ManualSigmas",
+      "pos": [
+        3400,
+        1760
+      ],
+      "size": [
+        330,
+        58
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            99
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ManualSigmas"
+      },
+      "widgets_values": [
+        "0.909375, 0.725, 0.421875, 0.0"
+      ],
+      "title": "Stage 2 - 3 refine steps"
+    },
+    {
+      "id": 105,
+      "type": "LTXVTiledFusionSampler",
+      "pos": [
+        3850,
+        1100
+      ],
+      "size": [
+        330,
+        400
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 95
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 96
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 97
+        },
+        {
+          "name": "latents",
+          "type": "LATENT",
+          "link": 98
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 99
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 100
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 101
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            102
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXVTiledFusionSampler"
+      },
+      "widgets_values": [
+        42,
+        "fixed",
+        1.0,
+        1920,
+        1088,
+        0.5,
+        0.05,
+        1,
+        97,
+        "auto"
+      ],
+      "title": "Stage 3 sampler (tiled 1920x1088, 7680x3200)",
+      "color": "#223"
+    },
+    {
+      "id": 106,
+      "type": "VAEDecodeTiled",
+      "pos": [
+        3850,
+        1500
+      ],
+      "size": [
+        280,
+        150
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 102
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 103
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            105
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecodeTiled"
+      },
+      "widgets_values": [
+        512,
+        64,
+        128,
+        32
+      ],
+      "title": "Stage-3 decode (7680x3200)"
+    },
+    {
+      "id": 107,
       "type": "ComfySwitchNode",
       "pos": [
         4300,
-        200
+        -200
       ],
       "size": [
         260,
@@ -2621,12 +2932,12 @@
         {
           "name": "on_false",
           "type": "*",
-          "link": 88
+          "link": 104
         },
         {
           "name": "on_true",
           "type": "*",
-          "link": 89
+          "link": 105
         }
       ],
       "outputs": [
@@ -2634,8 +2945,224 @@
           "name": "output",
           "type": "IMAGE",
           "links": [
-            90,
-            95
+            106,
+            111,
+            113
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode"
+      },
+      "widgets_values": [
+        false
+      ],
+      "title": "8K? false = 3840x1600 (default), true = stage 3 to 7680x3200"
+    },
+    {
+      "id": 108,
+      "type": "GetImageSize",
+      "pos": [
+        4300,
+        -60
+      ],
+      "size": [
+        210,
+        136
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "link": 106
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "links": [
+            108
+          ]
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "links": [
+            109
+          ]
+        },
+        {
+          "localized_name": "batch_size",
+          "name": "batch_size",
+          "type": "INT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetImageSize",
+        "cnr_id": "comfy-core",
+        "ver": "0.16.0"
+      },
+      "widgets_values": [],
+      "title": "Result width / height"
+    },
+    {
+      "id": 109,
+      "type": "ImageScale",
+      "pos": [
+        4300,
+        80
+      ],
+      "size": [
+        260,
+        130
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 107
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": 108
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": 109
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            110
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale"
+      },
+      "widgets_values": [
+        "lanczos",
+        3840,
+        1600,
+        "disabled"
+      ],
+      "title": "Plate to result size (no-op at 4K, lanczos up at 8K)"
+    },
+    {
+      "id": 70,
+      "type": "ImageCompositeMasked",
+      "size": [
+        300,
+        100
+      ],
+      "inputs": [
+        {
+          "name": "destination",
+          "localized_name": "destination",
+          "type": "IMAGE",
+          "link": 110
+        },
+        {
+          "name": "source",
+          "localized_name": "source",
+          "type": "IMAGE",
+          "link": 111
+        },
+        {
+          "name": "mask",
+          "localized_name": "mask",
+          "type": "MASK",
+          "link": 112,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            114
+          ]
+        }
+      ],
+      "widgets_values": [
+        0,
+        0,
+        true
+      ],
+      "pos": [
+        4300,
+        250
+      ],
+      "mode": 0,
+      "flags": {},
+      "properties": {
+        "Node name for S&R": "ImageCompositeMasked"
+      },
+      "title": "Comp: result inside the matte, original plate outside"
+    },
+    {
+      "id": 71,
+      "type": "ComfySwitchNode",
+      "pos": [
+        4300,
+        450
+      ],
+      "size": [
+        260,
+        100
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "switch",
+          "localized_name": "switch",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "switch"
+          },
+          "link": null
+        },
+        {
+          "name": "on_false",
+          "type": "*",
+          "link": 113
+        },
+        {
+          "name": "on_true",
+          "type": "*",
+          "link": 114
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "IMAGE",
+          "links": [
+            115,
+            120
           ]
         }
       ],
@@ -2652,7 +3179,7 @@
       "type": "yWrite",
       "pos": [
         4300,
-        400
+        650
       ],
       "size": [
         400,
@@ -2665,7 +3192,7 @@
           "localized_name": "images",
           "name": "images",
           "type": "IMAGE",
-          "link": 90
+          "link": 115
         },
         {
           "localized_name": "mask",
@@ -2685,28 +3212,28 @@
           "localized_name": "first_frame",
           "name": "first_frame",
           "type": "INT",
-          "link": 91,
+          "link": 116,
           "shape": 7
         },
         {
           "localized_name": "source_fps",
           "name": "source_fps",
           "type": "FLOAT",
-          "link": 92,
+          "link": 117,
           "shape": 7
         },
         {
           "localized_name": "pad_frames",
           "name": "pad_frames",
           "type": "INT",
-          "link": 93,
+          "link": 118,
           "shape": 7
         },
         {
           "localized_name": "time_stretch",
           "name": "time_stretch",
           "type": "INT",
-          "link": 94,
+          "link": 119,
           "shape": 7
         }
       ],
@@ -2774,14 +3301,14 @@
           "localized_name": "image_a",
           "name": "image_a",
           "type": "IMAGE",
-          "link": 95
+          "link": 120
         },
         {
           "localized_name": "image_ref",
           "name": "image_ref",
           "shape": 7,
           "type": "IMAGE",
-          "link": 96
+          "link": 121
         },
         {
           "localized_name": "fps",
@@ -2790,7 +3317,7 @@
           "widget": {
             "name": "fps"
           },
-          "link": 97
+          "link": 122
         }
       ],
       "outputs": [],
@@ -2821,7 +3348,7 @@
         700
       ],
       "widgets_values": [
-        "## LTX-2.5 \u00b7 LTX Ripple \u00b7 edited keyframes -> 3840x1600 plate\n\n**Stage 1** (1920x800 = exactly half the plate): **LTX Ripple** IC-LoRA, strength 1.35. The source plate is the\nguide (look + motion kept), KEY 1 (1001) is pinned at index 0. 8 distilled steps, one tile, whole clip.\n**Stage 2**: latent x2 -> 3840x1600, **refine-details** IC-LoRA guided by the stage-1 result, tiled 1920x1088,\nstreaming 97 frames, 3 steps. **No audio** anywhere.\n\n**Inputs**\n1. **SOURCE plate** (yRead): `1001-1123` = 123 frames, padded to 129 (8n+1). yWrite drops the pad.\n2. **KEY 1/2/3** (yRead): your edited frames, same colorspace settings as the plate.\n   KEY 2 / KEY 3 guides (index 40 / 122) are **bypassed**: Ripple is trained on the first frame only. Run without\n   them first, un-bypass (Ctrl+B) if 1041 / 1123 drift. Index = frame - 1001 (never -1: the clip is padded).\n3. **LOCAL EDIT switch**: false (default) = whole frame from LTX (global look; regrain in Nuke).\n   true = the result only inside the **MATTE** (yRead with alpha on, white = edit), original plate pixels\n   outside. The matte is only read when the switch is true.\n\n**Pixel quality**\n- Keys go in uncompressed (Preprocess 0). Raise to ~18 only if motion freezes around a key.\n- Stage 1 is exactly half the plate, so x2 lands on 3840x1600 with no crop or aspect change.\n- LTX redraws every pixel through its VAE: plate grain can't survive. Use LOCAL EDIT to keep plate pixels.\n\n**Settings**: Ripple strength 1.35 (raise if the edit doesn't carry, lower if unchanged areas drift).\nThe stage-1 sampler only accepts a full-resolution guide: if it errors with \"Downscaled (factor > 1)\nIC-LoRA guides are not supported\", tell me and I'll switch stage 1 to the standard sampler.\n**Preview**: Model Preview Override (KJNodes) on each stage's model, 8-frame animated preview from\nLatent2RGB. For true colours, plug the VAE into its `vae` input (much slower per step) or pick a TAEHV-LTX\nin `tiny_vae`. If the preview stays empty on the Tiled Fusion samplers, it's the sampler, not the render.\nOut of memory in stage 2: lower its tile size (1536x1024) or tile_frames (65).\n"
+        "## LTX-2.5 \u00b7 LTX Ripple \u00b7 edited keyframes -> 3840x1600 plate\n\n**Stage 1** (1920x800 = exactly half the plate): **LTX Ripple** IC-LoRA, strength 1.35. The source plate is the\nguide (look + motion kept), KEY 1 (1001) is pinned at index 0. 8 distilled steps, one tile, whole clip.\n**Stage 2**: latent x2 -> 3840x1600, **refine-details** IC-LoRA guided by the stage-1 result, tiled 1920x1088,\nstreaming 97 frames, 3 steps. **No audio** anywhere.\n\n**Inputs**\n1. **SOURCE plate** (yRead): `1001-1123` = 123 frames, padded to 129 (8n+1). yWrite drops the pad.\n2. **KEY 1/2/3** (yRead): your edited frames, same colorspace settings as the plate.\n   KEY 2 / KEY 3 guides (index 40 / 122) are **bypassed**: Ripple is trained on the first frame only. Run without\n   them first, un-bypass (Ctrl+B) if 1041 / 1123 drift. Index = frame - 1001 (never -1: the clip is padded).\n3. **LOCAL EDIT switch**: false (default) = whole frame from LTX (global look; regrain in Nuke).\n   true = the result only inside the **MATTE** (yRead with alpha on, white = edit), original plate pixels\n   outside. The matte is only read when the switch is true.\n\n**Pixel quality**\n- Keys go in uncompressed (Preprocess 0). Raise to ~18 only if motion freezes around a key.\n- Stage 1 is exactly half the plate, so x2 lands on 3840x1600 with no crop or aspect change.\n- LTX redraws every pixel through its VAE: plate grain can't survive. Use LOCAL EDIT to keep plate pixels.\n\n**Settings**: Ripple strength 1.35 (raise if the edit doesn't carry, lower if unchanged areas drift).\nThe stage-1 sampler only accepts a full-resolution guide: if it errors with \"Downscaled (factor > 1)\nIC-LoRA guides are not supported\", tell me and I'll switch stage 1 to the standard sampler.\n**Preview**: Model Preview Override (KJNodes) on each stage's model, 8-frame animated preview from\nLatent2RGB. For true colours, plug the VAE into its `vae` input (much slower per step) or pick a TAEHV-LTX\nin `tiny_vae`. If the preview stays empty on the Tiled Fusion samplers, it's the sampler, not the render.\n**8K** (switch, off by default): stage 3 = latent x2 -> 7680x3200 + refine details, tiled, guided by the 4K\nresult (one refine per x2 step). With LOCAL EDIT on, the plate is scaled up to 8K for the comp.\nRAM at 8K: one float copy of 129 frames is ~38 GB and the decode, yWrite and yViewer each hold one: plan\nfor 100+ GB or split the shot in two yRead ranges (1001-1065, 1065-1123).\nOut of memory in stage 2: lower its tile size (1536x1024) or tile_frames (65).\n"
       ],
       "pos": [
         4750,
@@ -3506,22 +4033,222 @@
     ],
     [
       85,
+      66,
+      0,
+      100,
+      0,
+      "LATENT"
+    ],
+    [
+      86,
+      6,
+      0,
+      100,
+      1,
+      "LATENT_UPSCALE_MODEL"
+    ],
+    [
+      87,
+      4,
+      0,
+      100,
+      2,
+      "VAE"
+    ],
+    [
+      88,
+      67,
+      0,
+      101,
+      0,
+      "IMAGE"
+    ],
+    [
+      89,
+      60,
+      0,
+      102,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      90,
+      60,
+      1,
+      102,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      91,
+      4,
+      0,
+      102,
+      2,
+      "VAE"
+    ],
+    [
+      92,
+      100,
+      0,
+      102,
+      3,
+      "LATENT"
+    ],
+    [
+      93,
+      101,
+      0,
+      102,
+      4,
+      "IMAGE"
+    ],
+    [
+      94,
+      3,
+      1,
+      102,
+      5,
+      "FLOAT"
+    ],
+    [
+      95,
+      13,
+      0,
+      105,
+      0,
+      "MODEL"
+    ],
+    [
+      96,
+      102,
+      0,
+      105,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      97,
+      102,
+      1,
+      105,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      98,
+      102,
+      2,
+      105,
+      3,
+      "LATENT"
+    ],
+    [
+      99,
+      104,
+      0,
+      105,
+      4,
+      "SIGMAS"
+    ],
+    [
+      100,
+      103,
+      0,
+      105,
+      5,
+      "SAMPLER"
+    ],
+    [
+      101,
+      4,
+      0,
+      105,
+      6,
+      "VAE"
+    ],
+    [
+      102,
+      105,
+      0,
+      106,
+      0,
+      "LATENT"
+    ],
+    [
+      103,
+      4,
+      0,
+      106,
+      1,
+      "VAE"
+    ],
+    [
+      104,
+      67,
+      0,
+      107,
+      1,
+      "IMAGE"
+    ],
+    [
+      105,
+      106,
+      0,
+      107,
+      2,
+      "IMAGE"
+    ],
+    [
+      106,
+      107,
+      0,
+      108,
+      0,
+      "IMAGE"
+    ],
+    [
+      107,
       20,
+      0,
+      109,
+      0,
+      "IMAGE"
+    ],
+    [
+      108,
+      108,
+      0,
+      109,
+      1,
+      "INT"
+    ],
+    [
+      109,
+      108,
+      1,
+      109,
+      2,
+      "INT"
+    ],
+    [
+      110,
+      109,
       0,
       70,
       0,
       "IMAGE"
     ],
     [
-      86,
-      67,
+      111,
+      107,
       0,
       70,
       1,
       "IMAGE"
     ],
     [
-      87,
+      112,
       24,
       1,
       70,
@@ -3529,15 +4256,15 @@
       "MASK"
     ],
     [
-      88,
-      67,
+      113,
+      107,
       0,
       71,
       1,
       "IMAGE"
     ],
     [
-      89,
+      114,
       70,
       0,
       71,
@@ -3545,7 +4272,7 @@
       "IMAGE"
     ],
     [
-      90,
+      115,
       71,
       0,
       80,
@@ -3553,7 +4280,7 @@
       "IMAGE"
     ],
     [
-      91,
+      116,
       20,
       6,
       80,
@@ -3561,7 +4288,7 @@
       "INT"
     ],
     [
-      92,
+      117,
       20,
       7,
       80,
@@ -3569,7 +4296,7 @@
       "FLOAT"
     ],
     [
-      93,
+      118,
       20,
       8,
       80,
@@ -3577,7 +4304,7 @@
       "INT"
     ],
     [
-      94,
+      119,
       20,
       9,
       80,
@@ -3585,7 +4312,7 @@
       "INT"
     ],
     [
-      95,
+      120,
       71,
       0,
       81,
@@ -3593,7 +4320,7 @@
       "IMAGE"
     ],
     [
-      96,
+      121,
       20,
       0,
       81,
@@ -3601,7 +4328,7 @@
       "IMAGE"
     ],
     [
-      97,
+      122,
       20,
       7,
       81,
@@ -3690,12 +4417,25 @@
     },
     {
       "id": 7,
-      "title": "Local edit switch + write + view",
+      "title": "STAGE 3 (8K switch) - x2 + refine details 7680x3200",
+      "bounding": [
+        3380,
+        1060,
+        900,
+        840
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 8,
+      "title": "8K switch, local edit, write + view",
       "bounding": [
         4280,
-        -40,
+        -240,
         1300,
-        1600
+        1900
       ],
       "color": "#3f789e",
       "font_size": 24,
