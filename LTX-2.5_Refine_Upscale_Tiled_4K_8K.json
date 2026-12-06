@@ -2,7 +2,7 @@
   "id": "5e2b8c41-7d3a-4f90-a6c2-1b9e0d4f8a26",
   "revision": 0,
   "last_node_id": 90,
-  "last_link_id": 37,
+  "last_link_id": 38,
   "nodes": [
     {
       "id": 1,
@@ -343,7 +343,7 @@
           "type": "IMAGE",
           "links": [
             6,
-            36
+            37
           ]
         },
         {
@@ -391,7 +391,7 @@
           "links": [
             11,
             32,
-            37
+            38
           ]
         },
         {
@@ -1086,14 +1086,14 @@
           "localized_name": "image_a",
           "name": "image_a",
           "type": "IMAGE",
-          "link": 35
+          "link": 36
         },
         {
           "localized_name": "image_ref",
           "name": "image_ref",
           "shape": 7,
           "type": "IMAGE",
-          "link": 36
+          "link": 37
         },
         {
           "localized_name": "fps",
@@ -1102,7 +1102,7 @@
           "widget": {
             "name": "fps"
           },
-          "link": 37
+          "link": 38
         }
       ],
       "outputs": [],
@@ -1122,6 +1122,49 @@
       ]
     },
     {
+      "id": 62,
+      "type": "ResizeImageMaskNode",
+      "pos": [
+        2300,
+        -200
+      ],
+      "size": [
+        240.9921875,
+        106
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "input",
+          "name": "input",
+          "type": "IMAGE,MASK",
+          "link": 35
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "resized",
+          "name": "resized",
+          "type": "IMAGE",
+          "links": [
+            36
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ResizeImageMaskNode",
+        "cnr_id": "comfy-core",
+        "ver": "0.16.0"
+      },
+      "widgets_values": [
+        "scale longer dimension",
+        3840,
+        "lanczos"
+      ],
+      "title": "Viewer size: longer side max 3840 (8K shown at half; yWrite keeps full res)"
+    },
+    {
       "id": 90,
       "type": "MarkdownNote",
       "inputs": [],
@@ -1133,7 +1176,7 @@
         700
       ],
       "widgets_values": [
-        "## LTX-2.5 \u00b7 Tiled refine / upscale to 4K or 8K\n\nSecond step after the H3 or Ripple workflow: reads their EXRs (or any plate) and redraws it at 4K or 8K\nwith the **refine-details IC-LoRA** on the **Tiled Fusion** sampler. Same recipe as Lightricks'\n`LTX-2.5_V2V_TiledFusion_Upscale` example, without audio, with yRead / yWrite.\n\n**How**: the input, resized to the output size, is the refine guide (streamed 97 frames at a time).\n8 distilled steps from noise on the full canvas, in 1920x1088 tiles fused every step (overlap 0.5).\n\n**Output size** (first resize node, shorter side): **1600** = 3840x1600, **3200** = 7680x3200 (default).\nGo up **x2 at a time**: from a 1152x480 or 1920x800 source, run 4K first, then feed that into this again\nfor 8K. Jumping x4+ in one go gives a blurry guide and invented detail.\n\n**Prompt**: look and detail only (sharpness, texture, film). Never name objects or people: anything named\ncan appear in every tile.\n\n**Memory / time at 8K (124 frames)**\n- RAM: one float copy at 7680x3200 is ~37 GB, and the decode, yWrite and yViewer each hold one. Plan\n  for 100+ GB, or split the shot: two runs with yRead `1001-1065` and `1065-1123` (yWrite keeps the numbers).\n- GPU: ~35 tiles x 8 steps x 2 time windows. Long. Out of memory: tiles 1536x1024.\n- Keep `use_tiled_encode` off and the sampler on euler, as Lightricks say.\n"
+        "## LTX-2.5 \u00b7 Tiled refine / upscale to 4K or 8K\n\nSecond step after the H3 or Ripple workflow: reads their EXRs (or any plate) and redraws it at 4K or 8K\nwith the **refine-details IC-LoRA** on the **Tiled Fusion** sampler. Same recipe as Lightricks'\n`LTX-2.5_V2V_TiledFusion_Upscale` example, without audio, with yRead / yWrite.\n\n**How**: the input, resized to the output size, is the refine guide (streamed 97 frames at a time).\n8 distilled steps from noise on the full canvas, in 1920x1088 tiles fused every step (overlap 0.5).\n\n**Output size** (first resize node, shorter side): **1600** = 3840x1600, **3200** = 7680x3200 (default).\nGo up **x2 at a time**: from a 1152x480 or 1920x800 source, run 4K first, then feed that into this again\nfor 8K. Jumping x4+ in one go gives a blurry guide and invented detail.\n\n**Prompt**: look and detail only (sharpness, texture, film). Never name objects or people: anything named\ncan appear in every tile.\n\n**Viewer**: yViewer gets the result with its longer side capped at 3840 (set 1920 for a lighter review). yWrite writes full res.\n\n**Memory / time at 8K (124 frames)**\n- RAM: one float copy at 7680x3200 is ~37 GB, and the decode, yWrite and yViewer each hold one. Plan\n  for 100+ GB, or split the shot: two runs with yRead `1001-1065` and `1065-1123` (yWrite keeps the numbers).\n- GPU: ~35 tiles x 8 steps x 2 time windows. Long. Out of memory: tiles 1536x1024.\n- Keep `use_tiled_encode` off and the sampler on euler, as Lightricks say.\n"
       ],
       "pos": [
         2300,
@@ -1420,12 +1463,20 @@
       35,
       53,
       0,
-      61,
+      62,
       0,
       "IMAGE"
     ],
     [
       36,
+      62,
+      0,
+      61,
+      0,
+      "IMAGE"
+    ],
+    [
+      37,
       20,
       0,
       61,
@@ -1433,7 +1484,7 @@
       "IMAGE"
     ],
     [
-      37,
+      38,
       20,
       7,
       61,
