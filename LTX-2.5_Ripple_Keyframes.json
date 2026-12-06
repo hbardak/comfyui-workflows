@@ -431,9 +431,9 @@
         "Node name for S&R": "PrimitiveStringMultiline"
       },
       "widgets_values": [
-        "Describe the look of your edited keyframes: materials, lighting, colour and mood."
+        "Use the reference video for motion, timing, camera movement, composition, and unchanged scene content, while consistently propagating the visual edit established in the first frame throughout the video."
       ],
-      "title": "PROMPT stage 1 (optional: Ripple works without one)",
+      "title": "PROMPT stage 1 (Ripple model card prompt; add a short note after it if needed)",
       "color": "#232"
     },
     {
