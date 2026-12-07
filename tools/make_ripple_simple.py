@@ -34,7 +34,7 @@ B_KEY3 = boolean("KEY 3", True)
 B_S2K = boolean("STAGE-2 KEYS", True)
 B_8K = boolean("8K", False)
 B_LOCAL = boolean("LOCAL EDIT", False)
-N[120]["title"] = "ACEScct"; N[230]["title"] = "FULL-RES"
+N[120]["title"] = "ACEScct"; N[230]["title"] = "FULL-RES"; N[260]["title"] = "REFINE"
 def number(title, value):
     nid[0] += 1
     n = dict(id=nid[0], type="PrimitiveFloat", title=title, pos=[0, 0], size=[480, 60], flags={}, mode=0,
@@ -121,8 +121,8 @@ SUBGRAPHS = [
      [30, 31, 32, 153, 156, 159, 162, 231, 232, 235] + M_IDX),
     ("Stage 1 - Ripple 1920x800 (keys 1/2/3)", sg_nodes(33, 34, 35, 36, 37, 38, 40, 41, 43, 44, 45, 46, 47, 48, 49, 50)),
     ("Stage 2 - x2 + refine details 3840x1600", sg_nodes(60, 61, 62, 63, 64, 65, 66, 67, 130, 131, 132, 133, 134, 135, 136) + [C_FALSE] + AND),
-    ("FULL-RES stage 1 - Ripple tiled at plate size (+ path select)",
-     sg_nodes(236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251)),
+    ("FULL-RES stage 1 - Ripple tiled at plate size (+ REFINE, path select)",
+     sg_nodes(236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251) + [261, 262, 263, 264, 265, 266, 267]),
     ("8K - stage 3 (x2 + refine details 7680x3200)", [100, 101, 102, 103, 104, 105, 106, 107]),
     ("Back to ACEScg (switch) + local edit comp + viewer size", [108, 109, 70, 71, 121, 122, 172, 173, 85]),
 ]
@@ -135,7 +135,7 @@ NAMES = {(20, 0): "plate (ACEScg)", (20, 7): "fps", (24, 1): "matte", (21, 0): "
     (151, 0): "plate in display", (152, 0): "plate in ACEScct", (154, 0): "key 1 in display", (155, 0): "key 1 in ACEScct",
     (157, 0): "key 2 in display", (158, 0): "key 2 in ACEScct", (160, 0): "key 3 in display", (161, 0): "key 3 in ACEScct",
     (233, 0): "full-res plate in display", (234, 0): "full-res plate in ACEScct", (170, 0): "result display -> ACEScg",
-    (171, 0): "stage-1 preview display -> ACEScg", (120, 0): "WORKING ENCODING", (230, 0): "FULL-RES STAGE 1", (B_KEY2, 0): "KEY 2 on",
+    (171, 0): "stage-1 preview display -> ACEScg", (120, 0): "WORKING ENCODING", (230, 0): "FULL-RES STAGE 1", (260, 0): "REFINE on", (B_KEY2, 0): "KEY 2 on",
     (B_KEY3, 0): "KEY 3 on", (B_KEY1, 0): "KEY 1 on", (F_KEY[0], 0): "KEY 1 strength",
     (F_KEY[1], 0): "KEY 2 strength", (F_KEY[2], 0): "KEY 3 strength", (F_S2K, 0): "STAGE-2 KEYS strength",
     (M_IDX[0], 1): "key 1 index", (M_IDX[1], 1): "key 2 index", (M_IDX[2], 1): "key 3 index",
@@ -246,7 +246,7 @@ for i in OCIO: N[i]["title"] = short_titles[i]; N[i]["size"] = [420, 260 if N[i]
 stack([151, 154, 157, 160, 233, 170], 0, ybottom + 200); stack([152, 155, 158, 161, 234, 171], 470, ybottom + 200)
 group("COLOUR  (yOCIO: set your OCIO config path on each node)", OCIO, "#3f789e")
 for i in (7, 8): N[i]["size"] = [480, 220]
-switches = [B_KEY1, F_KEY[0], B_KEY2, F_KEY[1], B_KEY3, F_KEY[2], B_S2K, F_S2K, 230, 120, B_8K, B_LOCAL]
+switches = [B_KEY1, F_KEY[0], B_KEY2, F_KEY[1], B_KEY3, F_KEY[2], B_S2K, F_S2K, 230, 260, 120, B_8K, B_LOCAL]
 for i in switches: N[i]["size"] = [480, 60]
 y = stack([7, 8], 980, 0); stack(switches, 980, y + 40, gap=30)
 group("2 · SETTINGS  (prompts, keys, switches)", [7, 8] + switches, "#8A5A00")
@@ -274,6 +274,8 @@ yWrite / yViewer nodes); their menus work since nothing drives the path.
 - **KEY 1 / 2 / 3** on/off + **strength** (1.0 = strongest): used in stage 1 and FULL-RES.
 - **STAGE-2 KEYS** on/off + **strength**: the full-res keys in stage 2 (only with FULL-RES off); a key also needs its KEY switch.
 - **FULL-RES**: on = Ripple tiled at the plate size, full-res keys; off = 1920x800 stage 1 + stage 2.
+- **REFINE** (off): with FULL-RES, a same-size refine-details pass guided by the full-res result itself (2 steps,
+  0.725 / 0.421875 / 0; tiles, 97-frame windows). Evens out tile patches, adds fine detail, calms shimmer; keeps the edit.
 - **ACEScct**: off = LTX works in sRGB display through your OCIO view (default, what Ripple is trained on); on = ACEScct.
 - **8K**: stage 3 to 7680x3200. **LOCAL EDIT**: result only inside the matte, original plate outside.
 
