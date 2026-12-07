@@ -28,11 +28,50 @@ def source_of(nid, iname):
 nid = [300]
 def boolean(title, value):
     nid[0] += 1; clone(120, nid[0], title, [value]); return nid[0]
-B_KEY2 = boolean("KEY 2 (frame 1041)? on = guide at index 40 in stage 1 / full-res stage 1", True)
-B_KEY3 = boolean("KEY 3 (frame 1123)? on = guide at index 122 in stage 1 / full-res stage 1", True)
-B_S2K = boolean("STAGE-2 KEYS? on = keys 1/2/3 at full res in stage 2 (1920x800 path only)", True)
-B_8K = boolean("8K? on = stage 3 to 7680x3200 (default off = 3840x1600)", False)
-B_LOCAL = boolean("LOCAL EDIT? on = result only inside the MATTE, original plate outside", False)
+B_KEY1 = boolean("KEY 1", True)
+B_KEY2 = boolean("KEY 2", True)
+B_KEY3 = boolean("KEY 3", True)
+B_S2K = boolean("STAGE-2 KEYS", True)
+B_8K = boolean("8K", False)
+B_LOCAL = boolean("LOCAL EDIT", False)
+N[120]["title"] = "ACEScct"; N[230]["title"] = "FULL-RES"; N[210]["title"] = "FINAL PASS"; N[211]["title"] = "TEMPORAL x2"
+def number(title, value):
+    nid[0] += 1
+    n = dict(id=nid[0], type="PrimitiveFloat", title=title, pos=[0, 0], size=[480, 60], flags={}, mode=0,
+             properties={"Node name for S&R": "PrimitiveFloat"}, inputs=[],
+             outputs=[dict(name="FLOAT", localized_name="FLOAT", type="FLOAT", links=[])], widgets_values=[value])
+    d["nodes"].append(n); N[nid[0]] = n; return nid[0]
+F_KEY = [number("KEY 1 strength", 1.0), number("KEY 2 strength", 1.0), number("KEY 3 strength", 1.0)]
+F_S2K = number("STAGE-2 KEYS strength", 1.0)
+def widget_input(g, name, typ):
+    if not any(i["name"] == name for i in N[g]["inputs"]):
+        N[g]["inputs"].append(dict(name=name, localized_name=name, type=typ, widget=dict(name=name), link=None))
+MATH = {"type": "ComfyMathExpression", "size": [300, 120], "flags": {}, "mode": 0, "properties": {"Node name for S&R": "ComfyMathExpression"},
+        "inputs": [dict(label="a", localized_name="values.a", name="values.a", type="FLOAT,INT,BOOLEAN", link=None),
+                   dict(label="b", localized_name="values.b", name="values.b", shape=7, type="FLOAT,INT,BOOLEAN", link=None)],
+        "outputs": [dict(localized_name="FLOAT", name="FLOAT", type="FLOAT", links=[]), dict(localized_name="INT", name="INT", type="INT", links=[]),
+                    dict(localized_name="BOOL", name="BOOL", type="BOOLEAN", links=[])], "widgets_values": ["a - b"]}
+# key frame index = frame read by the key's yRead - first frame of the plate
+M_IDX = []
+for k, y in enumerate((21, 22, 23)):
+    nid[0] += 1; m = copy.deepcopy(MATH); m.update(id=nid[0], title=f"KEY {k+1} index = key frame - plate first frame", pos=[0, 0])
+    d["nodes"].append(m); N[nid[0]] = m; M_IDX.append(nid[0])
+    link(y, 6, nid[0], "values.a"); link(20, 6, nid[0], "values.b")
+KEY_GUIDES = {0: [44, 244], 1: [45, 245], 2: [46, 246]}
+S2_GUIDES = [131, 132, 133]
+for k in range(3):
+    for g in KEY_GUIDES[k] + [S2_GUIDES[k]]:
+        widget_input(g, "frame_idx", "INT"); widget_input(g, "strength", "FLOAT")
+        link(M_IDX[k], 1, g, "frame_idx")
+        link(F_S2K if g in S2_GUIDES else F_KEY[k], 0, g, "strength")
+        N[g]["title"] = (f"STAGE-2 KEY {k+1} guide" if g in S2_GUIDES else
+                         f"{'FULL-RES ' if g >= 244 else ''}KEY {k+1} guide") + " (frame from the key's yRead)"
+# stage-2 key n is on when KEY n AND STAGE-2 KEYS: a boolean switch (KEY n ? STAGE-2 KEYS : false)
+nid[0] += 1; clone(120, nid[0], "false", [False]); C_FALSE = nid[0]
+AND = []
+for k, b in enumerate((B_KEY1, B_KEY2, B_KEY3)):
+    nid[0] += 1; n = clone(122, nid[0], f"KEY {k+1} and STAGE-2 KEYS", [False]); n["outputs"][0]["type"] = "BOOLEAN"
+    link(b, 0, nid[0], "switch"); link(C_FALSE, 0, nid[0], "on_false"); link(B_S2K, 0, nid[0], "on_true"); AND.append(nid[0])
 link(B_8K, 0, 107, "switch"); link(B_LOCAL, 0, 71, "switch")
 N[107]["title"] = "8K: 4K result or stage 3"; N[71]["title"] = "LOCAL EDIT: result or matte comp"
 
@@ -50,10 +89,9 @@ def toggle(g, b):
         for u, name in users: link(s, 0, u, name)
         yield s
 toggled = {}
-for g, b in ((45, B_KEY2), (245, B_KEY2), (46, B_KEY3), (246, B_KEY3), (131, B_S2K), (132, B_S2K), (133, B_S2K)):
+for g, b in ((44, B_KEY1), (244, B_KEY1), (45, B_KEY2), (245, B_KEY2), (46, B_KEY3), (246, B_KEY3),
+             (131, AND[0]), (132, AND[1]), (133, AND[2])):
     toggled[g] = list(toggle(g, b))
-for g in (45, 46): N[g]["title"] = N[g]["title"].split(" (bypassed")[0]
-for g in (132, 133): N[g]["title"] = N[g]["title"].split(" (bypassed")[0]
 
 FLAT = copy.deepcopy(d)  # reference for the check
 
@@ -66,9 +104,9 @@ def sg_nodes(*ids):
 SUBGRAPHS = [
     ("Text encode (prompts)", [9, 10, 11]),
     ("Encode for LTX (sRGB display or ACEScct, half + full res)",
-     [30, 31, 32, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 231, 232, 233, 234, 235]),
+     [30, 31, 32, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 231, 232, 233, 234, 235] + M_IDX),
     ("Stage 1 - Ripple 1920x800 (keys 1/2/3)", sg_nodes(33, 34, 35, 36, 37, 38, 40, 41, 43, 44, 45, 46, 47, 48, 49, 50)),
-    ("Stage 2 - x2 + refine details 3840x1600", sg_nodes(60, 61, 62, 63, 64, 65, 66, 67, 130, 131, 132, 133, 134, 135, 136)),
+    ("Stage 2 - x2 + refine details 3840x1600", sg_nodes(60, 61, 62, 63, 64, 65, 66, 67, 130, 131, 132, 133, 134, 135, 136) + [C_FALSE] + AND),
     ("FULL-RES stage 1 - Ripple tiled at plate size (+ path select)",
      sg_nodes(236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251)),
     ("Final pass - temporal x2 + 3 steps at 0.33", [213, 214, 215, 216, 217, 218, 219, 220, 221, 223, 224, 225, 226, 227, 228, 229]),
@@ -82,7 +120,10 @@ def new_lid():
     next_link[0] += 1; return next_link[0]
 NAMES = {(20, 0): "plate (ACEScg)", (20, 7): "fps", (24, 1): "matte", (21, 0): "key 1", (22, 0): "key 2", (23, 0): "key 3",
     (150, 0): "OCIO config", (120, 0): "WORKING ENCODING", (230, 0): "FULL-RES STAGE 1", (B_KEY2, 0): "KEY 2 on",
-    (B_KEY3, 0): "KEY 3 on", (B_S2K, 0): "STAGE-2 KEYS on", (210, 0): "FINAL PASS on", (211, 0): "TEMPORAL x2 on",
+    (B_KEY3, 0): "KEY 3 on", (B_KEY1, 0): "KEY 1 on", (F_KEY[0], 0): "KEY 1 strength",
+    (F_KEY[1], 0): "KEY 2 strength", (F_KEY[2], 0): "KEY 3 strength", (F_S2K, 0): "STAGE-2 KEYS strength",
+    (M_IDX[0], 1): "key 1 index", (M_IDX[1], 1): "key 2 index", (M_IDX[2], 1): "key 3 index",
+    (21, 6): "key 1 frame", (22, 6): "key 2 frame", (23, 6): "key 3 frame", (20, 6): "plate first frame", (B_S2K, 0): "STAGE-2 KEYS on", (210, 0): "FINAL PASS on", (211, 0): "TEMPORAL x2 on",
     (B_8K, 0): "8K on", (B_LOCAL, 0): "LOCAL EDIT on", (5, 0): "text encoder", (7, 0): "prompt stage 1", (8, 0): "prompt stage 2",
     (9, 0): "positive stage 1", (10, 0): "negative", (11, 0): "positive stage 2", (1, 0): "model (distilled)",
     (2, 1): "Ripple guide factor", (3, 1): "refine guide factor", (12, 0): "model stage 1 (Ripple)",
@@ -174,13 +215,17 @@ def group(title, ids, color):
     x1 = max(N[i]["pos"][0] + sz(N[i])[0] for i in ids) + 20; y1 = max(N[i]["pos"][1] + sz(N[i])[1] for i in ids) + 20
     groups.append(dict(id=len(groups) + 1, title=title, bounding=[x0, y0, x1 - x0, y1 - y0], color=color, font_size=28, flags={}))
 for i in (20, 21, 22, 23, 24): N[i]["size"] = [420, 760]
+for i, t in ((20, "PLATE (read)"), (21, "KEY 1 (read) - its frame = its position"), (22, "KEY 2 (read) - its frame = its position"),
+             (23, "KEY 3 (read) - its frame = its position"), (24, "MATTE (read, alpha) - LOCAL EDIT only"), (150, "OCIO CONFIG"),
+             (7, "PROMPT stage 1 (Ripple)"), (8, "PROMPT stage 2 (refine, look only)")):
+    N[i]["title"] = t
 stack([150, 20, 24], 0, 0); stack([21, 22, 23], 470, 0)
 group("1 · READ  (plate, keys 1/2/3, matte, OCIO config)", [150, 20, 24, 21, 22, 23], "#3f789e")
 for i in (7, 8): N[i]["size"] = [480, 220]
-switches = [120, 230, B_KEY2, B_KEY3, B_S2K, 210, 211, B_8K, B_LOCAL]
+switches = [B_KEY1, F_KEY[0], B_KEY2, F_KEY[1], B_KEY3, F_KEY[2], B_S2K, F_S2K, 230, 120, 210, 211, B_8K, B_LOCAL]
 for i in switches: N[i]["size"] = [480, 60]
 y = stack([7, 8], 980, 0); stack(switches, 980, y + 40, gap=30)
-group("2 · SETTINGS  (prompts + every switch)", [7, 8] + switches, "#8A5A00")
+group("2 · SETTINGS  (prompts, keys, switches)", [7, 8] + switches, "#8A5A00")
 models = [1, 2, 3, 6, 212, 4, 14, 5, 12, 13]
 stack(models, 1540, 0)
 group("3 · MODELS  (pick your files)", models, "#4f6f3f")
@@ -195,15 +240,17 @@ N[90]["widgets_values"] = ["""## LTX-2.5 · LTX Ripple · edited keyframes -> pl
 Same workflow as `LTX-2.5_Ripple_Keyframes.json`, reorganised. Left to right:
 
 **1 · READ** - every yRead outputs **linear ACEScg**. SOURCE plate: source = its real colourspace (`sRGB - Display`
-for the PNG plate), target ACEScg. KEY 1/2/3 (1001 / 1041 / 1123): ACEScg -> ACEScg. MATTE: only read with
+for the PNG plate), target ACEScg. KEY 1/2/3: ACEScg -> ACEScg. **The frame you read on a key's yRead is where it goes in the shot**
+(index = key frame - plate first frame): to move key 2 to 1047, just read frame 1047 there. MATTE: only read with
 LOCAL EDIT on. **OCIO CONFIG**: path to your .ocio (also set it on the yRead / yWrite / yViewer nodes).
 
-**2 · SETTINGS** - the two prompts, then every switch:
-- **WORKING ENCODING**: off = sRGB display through your OCIO view (default, what Ripple is trained on), on = ACEScct.
-- **FULL-RES STAGE 1**: on = Ripple tiled at the plate size with the full-res keys; off = 1920x800 + stage 2.
-- **KEY 2 / KEY 3**: guides at index 40 / 122 (frame - 1001). **STAGE-2 KEYS**: full-res keys in stage 2 (off path only).
-- **FINAL PASS** + **TEMPORAL x2**: light pass (3 steps, 0.33) at 2x fps, then every 2nd frame.
-- **8K**: stage 3 to 7680x3200. **LOCAL EDIT**: result only inside the matte.
+**2 · SETTINGS** - the two prompts, then:
+- **KEY 1 / 2 / 3** on/off + **strength** (1.0 = strongest): used in stage 1 and FULL-RES.
+- **STAGE-2 KEYS** on/off + **strength**: the full-res keys in stage 2 (only with FULL-RES off); a key also needs its KEY switch.
+- **FULL-RES**: on = Ripple tiled at the plate size, full-res keys; off = 1920x800 stage 1 + stage 2.
+- **ACEScct**: off = LTX works in sRGB display through your OCIO view (default, what Ripple is trained on); on = ACEScct.
+- **FINAL PASS** + **TEMPORAL x2**: light pass (3 steps, denoise 0.33) at 2x fps, then every 2nd frame.
+- **8K**: stage 3 to 7680x3200. **LOCAL EDIT**: result only inside the matte, original plate outside.
 
 **3 · MODELS** - pick your files: LTX-2.5 distilled, Ripple LoRA (strength 1.35), refine-details LoRA, spatial and
 temporal upscalers, video VAE (non-conv) with fp32 compute, Gemma, KJ preview overrides.
