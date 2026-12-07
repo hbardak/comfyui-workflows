@@ -25,7 +25,6 @@
           "links": [
             2,
             3,
-            226,
             227
           ]
         }
@@ -4079,7 +4078,7 @@
         700
       ],
       "widgets_values": [
-        "## LTX-2.5 \u00b7 LTX Ripple \u00b7 edited keyframes -> 3840x1600 plate\n\n**Stage 1** (1920x800 = exactly half the plate): **LTX Ripple** IC-LoRA, strength 1.35. The source plate is the\nguide (look + motion kept), KEY 1 (1001) is pinned at index 0. 8 distilled steps, one tile, whole clip.\n**Stage 2**: latent x2 -> 3840x1600, **refine-details** IC-LoRA guided by the stage-1 result, tiled 1920x1088,\nstreaming 97 frames, 3 steps. **No audio** anywhere.\n\n**Inputs**\n1. **SOURCE plate** (yRead): `1001-1123` = 123 frames, padded to 129 (8n+1). yWrite drops the pad.\n2. **KEY 1/2/3** (yRead): your edited frames, same colorspace settings as the plate.\n   KEY 2 / KEY 3 guides (index 40 / 122) are **bypassed**: Ripple is trained on the first frame only. Run without\n   them first, un-bypass (Ctrl+B) if 1041 / 1123 drift. Index = frame - 1001 (never -1: the clip is padded).\n3. **LOCAL EDIT switch**: false (default) = whole frame from LTX (global look; regrain in Nuke).\n   true = the result only inside the **MATTE** (yRead with alpha on, white = edit), original plate pixels\n   outside. The matte is only read when the switch is true.\n\n**Pixel quality**\n- Keys go in uncompressed (Preprocess 0). Raise to ~18 only if motion freezes around a key.\n- Stage 1 is exactly half the plate, so x2 lands on 3840x1600 with no crop or aspect change.\n- LTX redraws every pixel through its VAE: plate grain can't survive. Use LOCAL EDIT to keep plate pixels.\n\n**Settings**: Ripple strength 1.35 (raise if the edit doesn't carry, lower if unchanged areas drift).\nThe stage-1 sampler only accepts a full-resolution guide: if it errors with \"Downscaled (factor > 1)\nIC-LoRA guides are not supported\", tell me and I'll switch stage 1 to the standard sampler.\n**Preview**: Model Preview Override (KJNodes) on each stage's model, 8-frame animated preview from\nLatent2RGB. For true colours, plug the VAE into its `vae` input (much slower per step) or pick a TAEHV-LTX\nin `tiny_vae`. If the preview stays empty on the Tiled Fusion samplers, it's the sampler, not the render.\n**Viewer**: yViewer gets the result with its longer side capped at 3840 (8K shown at half; set 1920 for a lighter review). yWrite writes full res.\n**Stage-1 preview**: a ProRes MOV of the stage-1 result in **sRGB - Display** (OCIO, your config's default view\ntransform), at the reference fps, usually written before stage 2 starts (ComfyUI picks the order). ACES 1.2 configs call it `Output - sRGB`.\nTo watch it in ComfyUI: the **Stage-1 PREVIEW viewer** (yViewer, 1920x800, plate as ref for wipe/diff; set its\nOCIO config, ACES switch off: colorspace = your yRead target). Bypass either (Ctrl+B) to skip. ACES switch off: set its input colorspace to your yRead target.\n\n**Quality setup (default)**: stage 2 also gets the **full-res keys** (3840x1600, uncompressed) as guides, on top of\nthe stage-1 result, so the detail of your restyled frames reaches the 4K output. Stage 2 runs the whole clip (no\n97-frame windows, they drop keyframe guides) in 1536x1024 tiles. Decodes use 512/64/128/32 tiles (fp32 VAE doubles decode memory).\nKeys 2/3: switch on the stage-1 AND stage-2 guide of the same key together (Ctrl+B both), or the stage-2 key\nfights a stage-1 result that never saw it.\nOut of memory in stage 2: tiles 1280x768. Decode out of memory: 384/64/64/16.\n\n**FULL-RES STAGE 1** (switch, on by default): Ripple runs once at the plate's own size (3840x1600) in 1920x1088\ntiles on the whole clip, with the plate and the three keys at full res and uncompressed (KEY 1/2/3 guides on; bypass\n2/3 there if needed). It replaces stage 1 + stage 2: the half-size stages don't run, and the final pass, 8K, comp,\nyWrite and both viewers use its result. Off = 1920x800 stage 1 + stage 2 as before.\nOut of memory: tiles 1536x1024. Check the edit holds across the frame (each tile sees part of it).\n\n**FINAL PASS** (on by default, 4K output only): the stage-2 latent goes through the **LTX-2.5 temporal upscaler\nx2** (129 -> 257 frames, the originals on the even frames), then 3 steps at denoise 0.33 (euler, simple) with the\nplain distilled model, conditioned at 2x the reference fps, tiled like stage 2, then **every 2nd frame** is kept\n(core Rebatch Images / Image From Batch) so the numbering stays 1001-1123. Fixes smearing and crawling in motion; it doesn't add detail.\nTEMPORAL x2 off = the same light pass without doubling the frames. Costs: ~2x a stage-2 pass; decoding 257 frames\nat 4K holds ~19 GB of RAM. File: latent_upscale_models/ltx-2.5-latent-temporal-upscaler-x2-bf16-1.0.safetensors.\n\n**Colour / WORKING ENCODING** (all yReads output linear ACEScg: plate source = its real colourspace, keys ACEScg):\n- **false (default) = sRGB display**: plate and keys go through your OCIO display/view (yOCIO Display, empty\n  display/view = the config's defaults: use the view that made the plate PNGs), LTX works in SDR like Ripple was\n  trained, the result comes back with the **inverse** view. Highlights above the view's range are lost.\n- **true = ACEScct**: HDR log, keeps the full range, but degrades Ripple (SDR-trained).\nSet the **OCIO CONFIG** string node (feeds the yOCIO nodes) and the config on yRead / yWrite / yViewer.\nThe matte comp blends in linear ACEScg against the plate read. VAE in fp32 (core VAE Compute Dtype).\n**8K** (switch, off by default): stage 3 = latent x2 -> 7680x3200 + refine details, tiled, guided by the 4K\nresult (one refine per x2 step). With LOCAL EDIT on, the plate is scaled up to 8K for the comp.\nRAM at 8K: one float copy of 129 frames is ~38 GB and the decode, yWrite and yViewer each hold one: plan\nfor 100+ GB or split the shot in two yRead ranges (1001-1065, 1065-1123).\nOut of memory in stage 2: lower its tile size (1536x1024) or tile_frames (65).\n"
+        "## LTX-2.5 \u00b7 LTX Ripple \u00b7 edited keyframes -> 3840x1600 plate\n\n**Stage 1** (1920x800 = exactly half the plate): **LTX Ripple** IC-LoRA, strength 1.35. The source plate is the\nguide (look + motion kept), KEY 1 (1001) is pinned at index 0. 8 distilled steps, one tile, whole clip.\n**Stage 2**: latent x2 -> 3840x1600, **refine-details** IC-LoRA guided by the stage-1 result, tiled 1920x1088,\nstreaming 97 frames, 3 steps. **No audio** anywhere.\n\n**Inputs**\n1. **SOURCE plate** (yRead): `1001-1123` = 123 frames, padded to 129 (8n+1). yWrite drops the pad.\n2. **KEY 1/2/3** (yRead): your edited frames, same colorspace settings as the plate.\n   KEY 2 / KEY 3 guides (index 40 / 122) are **bypassed**: Ripple is trained on the first frame only. Run without\n   them first, un-bypass (Ctrl+B) if 1041 / 1123 drift. Index = frame - 1001 (never -1: the clip is padded).\n3. **LOCAL EDIT switch**: false (default) = whole frame from LTX (global look; regrain in Nuke).\n   true = the result only inside the **MATTE** (yRead with alpha on, white = edit), original plate pixels\n   outside. The matte is only read when the switch is true.\n\n**Pixel quality**\n- Keys go in uncompressed (Preprocess 0). Raise to ~18 only if motion freezes around a key.\n- Stage 1 is exactly half the plate, so x2 lands on 3840x1600 with no crop or aspect change.\n- LTX redraws every pixel through its VAE: plate grain can't survive. Use LOCAL EDIT to keep plate pixels.\n\n**Settings**: Ripple strength 1.35 (raise if the edit doesn't carry, lower if unchanged areas drift).\nThe stage-1 sampler only accepts a full-resolution guide: if it errors with \"Downscaled (factor > 1)\nIC-LoRA guides are not supported\", tell me and I'll switch stage 1 to the standard sampler.\n**Preview**: Model Preview Override (KJNodes) on each stage's model, 8-frame animated preview from\nLatent2RGB. For true colours, plug the VAE into its `vae` input (much slower per step) or pick a TAEHV-LTX\nin `tiny_vae`. If the preview stays empty on the Tiled Fusion samplers, it's the sampler, not the render.\n**Viewer**: yViewer gets the result with its longer side capped at 3840 (8K shown at half; set 1920 for a lighter review). yWrite writes full res.\n**Stage-1 preview**: a ProRes MOV of the stage-1 result in **sRGB - Display** (OCIO, your config's default view\ntransform), at the reference fps, usually written before stage 2 starts (ComfyUI picks the order). ACES 1.2 configs call it `Output - sRGB`.\nTo watch it in ComfyUI: the **Stage-1 PREVIEW viewer** (yViewer, 1920x800, plate as ref for wipe/diff; set its\nOCIO config, ACES switch off: colorspace = your yRead target). Bypass either (Ctrl+B) to skip. ACES switch off: set its input colorspace to your yRead target.\n\n**Quality setup (default)**: stage 2 also gets the **full-res keys** (3840x1600, uncompressed) as guides, on top of\nthe stage-1 result, so the detail of your restyled frames reaches the 4K output. Stage 2 runs the whole clip (no\n97-frame windows, they drop keyframe guides) in 1536x1024 tiles. Decodes use 512/64/128/32 tiles (fp32 VAE doubles decode memory).\nKeys 2/3: switch on the stage-1 AND stage-2 guide of the same key together (Ctrl+B both), or the stage-2 key\nfights a stage-1 result that never saw it.\nOut of memory in stage 2: tiles 1280x768. Decode out of memory: 384/64/64/16.\n\n**FULL-RES STAGE 1** (switch, on by default): Ripple runs once at the plate's own size (3840x1600) in 1920x1088\ntiles on the whole clip, with the plate and the three keys at full res and uncompressed (KEY 1/2/3 guides on; bypass\n2/3 there if needed). It replaces stage 1 + stage 2: the half-size stages don't run, and the final pass, 8K, comp,\nyWrite and both viewers use its result. Off = 1920x800 stage 1 + stage 2 as before.\nOut of memory: tiles 1536x1024. Check the edit holds across the frame (each tile sees part of it).\n\n**FINAL PASS** (off by default, 4K output only): the stage-2 latent goes through the **LTX-2.5 temporal upscaler\nx2** (129 -> 257 frames, the originals on the even frames), then 3 steps at sigmas 0.33, 0.22, 0.11, 0 (euler; ComfyUI's 'denoise 0.33' would start at 0.84 on LTX) with the\nplain distilled model, conditioned at 2x the reference fps, tiled like stage 2, then **every 2nd frame** is kept\n(core Rebatch Images / Image From Batch) so the numbering stays 1001-1123. Fixes smearing and crawling in motion; it doesn't add detail.\nTEMPORAL x2 off = the same light pass without doubling the frames. Costs: ~2x a stage-2 pass; decoding 257 frames\nat 4K holds ~19 GB of RAM. File: latent_upscale_models/ltx-2.5-latent-temporal-upscaler-x2-bf16-1.0.safetensors.\n\n**Colour / WORKING ENCODING** (all yReads output linear ACEScg: plate source = its real colourspace, keys ACEScg):\n- **false (default) = sRGB display**: plate and keys go through your OCIO display/view (yOCIO Display, empty\n  display/view = the config's defaults: use the view that made the plate PNGs), LTX works in SDR like Ripple was\n  trained, the result comes back with the **inverse** view. Highlights above the view's range are lost.\n- **true = ACEScct**: HDR log, keeps the full range, but degrades Ripple (SDR-trained).\nSet the **OCIO CONFIG** string node (feeds the yOCIO nodes) and the config on yRead / yWrite / yViewer.\nThe matte comp blends in linear ACEScg against the plate read. VAE in fp32 (core VAE Compute Dtype).\n**8K** (switch, off by default): stage 3 = latent x2 -> 7680x3200 + refine details, tiled, guided by the 4K\nresult (one refine per x2 step). With LOCAL EDIT on, the plate is scaled up to 8K for the comp.\nRAM at 8K: one float copy of 129 frames is ~38 GB and the decode, yWrite and yViewer each hold one: plan\nfor 100+ GB or split the shot in two yRead ranges (1001-1065, 1065-1123).\nOut of memory in stage 2: lower its tile size (1536x1024) or tile_frames (65).\n"
       ],
       "pos": [
         4750,
@@ -5281,7 +5280,7 @@
           ]
         }
       ],
-      "title": "FINAL PASS? true = light pass after stage 2 (3 steps, denoise 0.33), false = off",
+      "title": "FINAL PASS? (off by default) true = light pass after stage 2 (3 steps, denoise 0.33), false = off",
       "properties": {
         "cnr_id": "comfy-core",
         "ver": "0.34.6",
@@ -5293,7 +5292,7 @@
         }
       },
       "widgets_values": [
-        true
+        false
       ]
     },
     {
@@ -5624,22 +5623,15 @@
       "title": "Final-pass conditioning (stage-2 prompt)"
     },
     {
-      "type": "BasicScheduler",
+      "type": "ManualSigmas",
       "size": [
         300,
         110
       ],
       "properties": {
-        "Node name for S&R": "BasicScheduler"
+        "Node name for S&R": "ManualSigmas"
       },
-      "inputs": [
-        {
-          "name": "model",
-          "localized_name": "model",
-          "type": "MODEL",
-          "link": 226
-        }
-      ],
+      "inputs": [],
       "outputs": [
         {
           "name": "SIGMAS",
@@ -5651,16 +5643,14 @@
         }
       ],
       "widgets_values": [
-        "simple",
-        3,
-        0.33
+        "0.33, 0.22, 0.11, 0.0"
       ],
       "id": 218,
       "pos": [
         3850,
         3876
       ],
-      "title": "Final pass: simple, 3 steps, denoise 0.33",
+      "title": "Final pass sigmas: 0.33, 0.22, 0.11, 0 (a real 0.33; \"denoise 0.33\" starts at 0.84 on LTX)",
       "mode": 0,
       "flags": {}
     },
@@ -9021,14 +9011,6 @@
       217,
       2,
       "FLOAT"
-    ],
-    [
-      226,
-      1,
-      0,
-      218,
-      0,
-      "MODEL"
     ],
     [
       227,

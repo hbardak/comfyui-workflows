@@ -249,7 +249,7 @@ LOCAL EDIT on. **OCIO CONFIG**: path to your .ocio (also set it on the yRead / y
 - **STAGE-2 KEYS** on/off + **strength**: the full-res keys in stage 2 (only with FULL-RES off); a key also needs its KEY switch.
 - **FULL-RES**: on = Ripple tiled at the plate size, full-res keys; off = 1920x800 stage 1 + stage 2.
 - **ACEScct**: off = LTX works in sRGB display through your OCIO view (default, what Ripple is trained on); on = ACEScct.
-- **FINAL PASS** + **TEMPORAL x2**: light pass (3 steps, denoise 0.33) at 2x fps, then every 2nd frame.
+- **FINAL PASS** (off) + **TEMPORAL x2**: light pass, sigmas 0.33/0.22/0.11/0, at 2x fps, then every 2nd frame.
 - **8K**: stage 3 to 7680x3200. **LOCAL EDIT**: result only inside the matte, original plate outside.
 
 **3 · MODELS** - pick your files: LTX-2.5 distilled, Ripple LoRA (strength 1.35), refine-details LoRA, spatial and
