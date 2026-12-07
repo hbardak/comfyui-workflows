@@ -214,13 +214,18 @@ guide strengths. Out of memory: tiles 1536x1024 (samplers), decode 384/64/64/16.
 **5 · OUTPUT** - yWrite (linear ACEScg EXR, 1001 numbering), stage-1 preview MOV (sRGB display, reference fps),
 yViewer (result vs plate, longer side capped at 3840) and the stage-1 preview viewer.
 
-**Hide the wires**: canvas toolbar (bottom right) -> link visibility, or Settings -> Lite Graph -> Link Render Mode -> Hidden.
+**Wires are hidden** (a badge on each slot shows the connection). Show them again: right-click a slot -> Show Link(s).
 """]
 d["groups"] = groups
+# hide every wire (frontend link presentation: extra.linkPresentation, per graph); unhide from a slot's menu
+d.setdefault("extra", {})
+for sg in defs:
+    sg["extra"] = dict(sg.get("extra") or {}, linkPresentation={str(x["id"]): {"hidden": True} for x in sg["links"]})
 d["definitions"] = {"subgraphs": defs}
 d["last_node_id"] = max(max(N), max(max(x["id"] for x in s["nodes"]) for s in defs))
 d["last_link_id"] = max([l[0] for l in links] + [x["id"] for s in defs for x in s["links"]])
-d["id"] = "0b8e3f6c-4a21-4d7e-9c55-2f1a7b6d9e30"; d["extra"] = {"ds": {"scale": 0.45, "offset": [900, 120]}}
+d["id"] = "0b8e3f6c-4a21-4d7e-9c55-2f1a7b6d9e30"
+d["extra"] = {"ds": {"scale": 0.45, "offset": [900, 120]}, "linkPresentation": {str(l[0]): {"hidden": True} for l in links}}
 json.dump(d, open(dst, "w"), indent=2)
 if len(sys.argv) > 3: json.dump(FLAT, open(sys.argv[3], "w"))
 print("root nodes", len(d["nodes"]), "root links", len(links), "subgraphs", [(s["name"][:22], len(s["nodes"]), len(s["inputs"]), len(s["outputs"])) for s in defs])

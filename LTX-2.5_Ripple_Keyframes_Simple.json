@@ -1185,7 +1185,7 @@
         1500
       ],
       "widgets_values": [
-        "## LTX-2.5 \u00b7 LTX Ripple \u00b7 edited keyframes -> plate (simple layout)\n\nSame workflow as `LTX-2.5_Ripple_Keyframes.json`, reorganised. Left to right:\n\n**1 \u00b7 READ** - every yRead outputs **linear ACEScg**. SOURCE plate: source = its real colourspace (`sRGB - Display`\nfor the PNG plate), target ACEScg. KEY 1/2/3 (1001 / 1041 / 1123): ACEScg -> ACEScg. MATTE: only read with\nLOCAL EDIT on. **OCIO CONFIG**: path to your .ocio (also set it on the yRead / yWrite / yViewer nodes).\n\n**2 \u00b7 SETTINGS** - the two prompts, then every switch:\n- **WORKING ENCODING**: off = sRGB display through your OCIO view (default, what Ripple is trained on), on = ACEScct.\n- **FULL-RES STAGE 1**: on = Ripple tiled at the plate size with the full-res keys; off = 1920x800 + stage 2.\n- **KEY 2 / KEY 3**: guides at index 40 / 122 (frame - 1001). **STAGE-2 KEYS**: full-res keys in stage 2 (off path only).\n- **FINAL PASS** + **TEMPORAL x2**: light pass (3 steps, 0.33) at 2x fps, then every 2nd frame.\n- **8K**: stage 3 to 7680x3200. **LOCAL EDIT**: result only inside the matte.\n\n**3 \u00b7 MODELS** - pick your files: LTX-2.5 distilled, Ripple LoRA (strength 1.35), refine-details LoRA, spatial and\ntemporal upscalers, video VAE (non-conv) with fp32 compute, Gemma, KJ preview overrides.\n\n**4 \u00b7 PROCESS** - subgraphs, double-click to open. Settings that live inside: tile sizes, sigmas, decode tiles,\nguide strengths. Out of memory: tiles 1536x1024 (samplers), decode 384/64/64/16.\n\n**5 \u00b7 OUTPUT** - yWrite (linear ACEScg EXR, 1001 numbering), stage-1 preview MOV (sRGB display, reference fps),\nyViewer (result vs plate, longer side capped at 3840) and the stage-1 preview viewer.\n\n**Hide the wires**: canvas toolbar (bottom right) -> link visibility, or Settings -> Lite Graph -> Link Render Mode -> Hidden.\n"
+        "## LTX-2.5 \u00b7 LTX Ripple \u00b7 edited keyframes -> plate (simple layout)\n\nSame workflow as `LTX-2.5_Ripple_Keyframes.json`, reorganised. Left to right:\n\n**1 \u00b7 READ** - every yRead outputs **linear ACEScg**. SOURCE plate: source = its real colourspace (`sRGB - Display`\nfor the PNG plate), target ACEScg. KEY 1/2/3 (1001 / 1041 / 1123): ACEScg -> ACEScg. MATTE: only read with\nLOCAL EDIT on. **OCIO CONFIG**: path to your .ocio (also set it on the yRead / yWrite / yViewer nodes).\n\n**2 \u00b7 SETTINGS** - the two prompts, then every switch:\n- **WORKING ENCODING**: off = sRGB display through your OCIO view (default, what Ripple is trained on), on = ACEScct.\n- **FULL-RES STAGE 1**: on = Ripple tiled at the plate size with the full-res keys; off = 1920x800 + stage 2.\n- **KEY 2 / KEY 3**: guides at index 40 / 122 (frame - 1001). **STAGE-2 KEYS**: full-res keys in stage 2 (off path only).\n- **FINAL PASS** + **TEMPORAL x2**: light pass (3 steps, 0.33) at 2x fps, then every 2nd frame.\n- **8K**: stage 3 to 7680x3200. **LOCAL EDIT**: result only inside the matte.\n\n**3 \u00b7 MODELS** - pick your files: LTX-2.5 distilled, Ripple LoRA (strength 1.35), refine-details LoRA, spatial and\ntemporal upscalers, video VAE (non-conv) with fp32 compute, Gemma, KJ preview overrides.\n\n**4 \u00b7 PROCESS** - subgraphs, double-click to open. Settings that live inside: tile sizes, sigmas, decode tiles,\nguide strengths. Out of memory: tiles 1536x1024 (samplers), decode 384/64/64/16.\n\n**5 \u00b7 OUTPUT** - yWrite (linear ACEScg EXR, 1001 numbering), stage-1 preview MOV (sRGB display, reference fps),\nyViewer (result vs plate, longer side capped at 3840) and the stage-1 preview viewer.\n\n**Wires are hidden** (a badge on each slot shows the connection). Show them again: right-click a slot -> Show Link(s).\n"
       ],
       "pos": [
         -860,
@@ -1728,7 +1728,7 @@
     },
     {
       "id": 501,
-      "type": "25e1e5b0-cbf6-43a3-8fbd-1e63d9d7e493",
+      "type": "77e90126-76d4-4022-9225-0b0c4ff050f7",
       "title": "Text encode (prompts)",
       "pos": [
         2020,
@@ -1794,7 +1794,7 @@
     },
     {
       "id": 502,
-      "type": "ddbf38ba-e7e5-4661-8efa-94ed3d050852",
+      "type": "2151ba86-148f-4749-bb7f-4fc905b68c8b",
       "title": "Encode for LTX (sRGB display or ACEScct, half + full res)",
       "pos": [
         2020,
@@ -1945,7 +1945,7 @@
     },
     {
       "id": 503,
-      "type": "19a4e722-c06e-4bc0-b896-c085f51dddf3",
+      "type": "c864457f-a4bf-4653-92f3-2e345c70b9d0",
       "title": "Stage 1 - Ripple 1920x800 (keys 1/2/3)",
       "pos": [
         2020,
@@ -2105,7 +2105,7 @@
     },
     {
       "id": 504,
-      "type": "5651f108-31df-4cf5-8161-7c7771fd57e1",
+      "type": "10786707-bc70-4e54-ba4e-3da0df0efa28",
       "title": "Stage 2 - x2 + refine details 3840x1600",
       "pos": [
         2020,
@@ -2236,7 +2236,7 @@
     },
     {
       "id": 505,
-      "type": "3a08ec68-a2aa-420f-8824-5f41694cf234",
+      "type": "d3d50ee9-56f2-4306-b66a-393cf4359dfb",
       "title": "FULL-RES stage 1 - Ripple tiled at plate size (+ path select)",
       "pos": [
         2020,
@@ -2403,7 +2403,7 @@
     },
     {
       "id": 506,
-      "type": "1769888b-02d5-4f51-b044-c720ab6f893a",
+      "type": "5cdeb766-9ad4-4b21-8f51-8943d247fdb7",
       "title": "Final pass - temporal x2 + 3 steps at 0.33",
       "pos": [
         2020,
@@ -2492,7 +2492,7 @@
     },
     {
       "id": 507,
-      "type": "548576b5-c32b-4c98-a28c-233dd9a99d7e",
+      "type": "bcf9cb34-3c00-4fca-89cb-3292a91f47d6",
       "title": "8K - stage 3 (x2 + refine details 7680x3200)",
       "pos": [
         2020,
@@ -2581,7 +2581,7 @@
     },
     {
       "id": 508,
-      "type": "3270ec54-4493-4a5a-9b2c-0c3d2c5e0ce2",
+      "type": "f64c1555-edea-4624-835a-2af158093b75",
       "title": "Back to ACEScg + local edit comp + viewer size",
       "pos": [
         2020,
@@ -3585,13 +3585,330 @@
         900,
         120
       ]
+    },
+    "linkPresentation": {
+      "1": {
+        "hidden": true
+      },
+      "2": {
+        "hidden": true
+      },
+      "3": {
+        "hidden": true
+      },
+      "4": {
+        "hidden": true
+      },
+      "5": {
+        "hidden": true
+      },
+      "6": {
+        "hidden": true
+      },
+      "9": {
+        "hidden": true
+      },
+      "10": {
+        "hidden": true
+      },
+      "11": {
+        "hidden": true
+      },
+      "15": {
+        "hidden": true
+      },
+      "16": {
+        "hidden": true
+      },
+      "26": {
+        "hidden": true
+      },
+      "27": {
+        "hidden": true
+      },
+      "28": {
+        "hidden": true
+      },
+      "31": {
+        "hidden": true
+      },
+      "34": {
+        "hidden": true
+      },
+      "37": {
+        "hidden": true
+      },
+      "53": {
+        "hidden": true
+      },
+      "64": {
+        "hidden": true
+      },
+      "65": {
+        "hidden": true
+      },
+      "66": {
+        "hidden": true
+      },
+      "67": {
+        "hidden": true
+      },
+      "68": {
+        "hidden": true
+      },
+      "69": {
+        "hidden": true
+      },
+      "70": {
+        "hidden": true
+      },
+      "76": {
+        "hidden": true
+      },
+      "102": {
+        "hidden": true
+      },
+      "112": {
+        "hidden": true
+      },
+      "113": {
+        "hidden": true
+      },
+      "115": {
+        "hidden": true
+      },
+      "116": {
+        "hidden": true
+      },
+      "120": {
+        "hidden": true
+      },
+      "121": {
+        "hidden": true
+      },
+      "132": {
+        "hidden": true
+      },
+      "136": {
+        "hidden": true
+      },
+      "145": {
+        "hidden": true
+      },
+      "148": {
+        "hidden": true
+      },
+      "149": {
+        "hidden": true
+      },
+      "150": {
+        "hidden": true
+      },
+      "151": {
+        "hidden": true
+      },
+      "152": {
+        "hidden": true
+      },
+      "154": {
+        "hidden": true
+      },
+      "155": {
+        "hidden": true
+      },
+      "156": {
+        "hidden": true
+      },
+      "158": {
+        "hidden": true
+      },
+      "159": {
+        "hidden": true
+      },
+      "160": {
+        "hidden": true
+      },
+      "161": {
+        "hidden": true
+      },
+      "164": {
+        "hidden": true
+      },
+      "165": {
+        "hidden": true
+      },
+      "169": {
+        "hidden": true
+      },
+      "172": {
+        "hidden": true
+      },
+      "175": {
+        "hidden": true
+      },
+      "180": {
+        "hidden": true
+      },
+      "181": {
+        "hidden": true
+      },
+      "184": {
+        "hidden": true
+      },
+      "189": {
+        "hidden": true
+      },
+      "190": {
+        "hidden": true
+      },
+      "193": {
+        "hidden": true
+      },
+      "198": {
+        "hidden": true
+      },
+      "199": {
+        "hidden": true
+      },
+      "200": {
+        "hidden": true
+      },
+      "203": {
+        "hidden": true
+      },
+      "210": {
+        "hidden": true
+      },
+      "211": {
+        "hidden": true
+      },
+      "212": {
+        "hidden": true
+      },
+      "214": {
+        "hidden": true
+      },
+      "215": {
+        "hidden": true
+      },
+      "216": {
+        "hidden": true
+      },
+      "219": {
+        "hidden": true
+      },
+      "223": {
+        "hidden": true
+      },
+      "224": {
+        "hidden": true
+      },
+      "226": {
+        "hidden": true
+      },
+      "240": {
+        "hidden": true
+      },
+      "243": {
+        "hidden": true
+      },
+      "257": {
+        "hidden": true
+      },
+      "258": {
+        "hidden": true
+      },
+      "259": {
+        "hidden": true
+      },
+      "261": {
+        "hidden": true
+      },
+      "265": {
+        "hidden": true
+      },
+      "271": {
+        "hidden": true
+      },
+      "272": {
+        "hidden": true
+      },
+      "273": {
+        "hidden": true
+      },
+      "274": {
+        "hidden": true
+      },
+      "276": {
+        "hidden": true
+      },
+      "277": {
+        "hidden": true
+      },
+      "293": {
+        "hidden": true
+      },
+      "297": {
+        "hidden": true
+      },
+      "298": {
+        "hidden": true
+      },
+      "302": {
+        "hidden": true
+      },
+      "303": {
+        "hidden": true
+      },
+      "306": {
+        "hidden": true
+      },
+      "309": {
+        "hidden": true
+      },
+      "311": {
+        "hidden": true
+      },
+      "312": {
+        "hidden": true
+      },
+      "314": {
+        "hidden": true
+      },
+      "315": {
+        "hidden": true
+      },
+      "316": {
+        "hidden": true
+      },
+      "318": {
+        "hidden": true
+      },
+      "319": {
+        "hidden": true
+      },
+      "320": {
+        "hidden": true
+      },
+      "332": {
+        "hidden": true
+      },
+      "344": {
+        "hidden": true
+      },
+      "356": {
+        "hidden": true
+      },
+      "368": {
+        "hidden": true
+      }
     }
   },
   "version": 0.4,
   "definitions": {
     "subgraphs": [
       {
-        "id": "25e1e5b0-cbf6-43a3-8fbd-1e63d9d7e493",
+        "id": "77e90126-76d4-4022-9225-0b0c4ff050f7",
         "version": 1,
         "state": {
           "lastGroupId": 0,
@@ -3622,7 +3939,7 @@
         },
         "inputs": [
           {
-            "id": "25e1e5b0-in-0",
+            "id": "77e90126-in-0",
             "name": "text encoder",
             "label": "text encoder",
             "type": "CLIP",
@@ -3637,7 +3954,7 @@
             ]
           },
           {
-            "id": "25e1e5b0-in-1",
+            "id": "77e90126-in-1",
             "name": "prompt stage 1",
             "label": "prompt stage 1",
             "type": "STRING",
@@ -3650,7 +3967,7 @@
             ]
           },
           {
-            "id": "25e1e5b0-in-2",
+            "id": "77e90126-in-2",
             "name": "prompt stage 2",
             "label": "prompt stage 2",
             "type": "STRING",
@@ -3665,7 +3982,7 @@
         ],
         "outputs": [
           {
-            "id": "25e1e5b0-out-0",
+            "id": "77e90126-out-0",
             "name": "positive stage 1",
             "label": "positive stage 1",
             "type": "CONDITIONING",
@@ -3678,7 +3995,7 @@
             ]
           },
           {
-            "id": "25e1e5b0-out-1",
+            "id": "77e90126-out-1",
             "name": "negative",
             "label": "negative",
             "type": "CONDITIONING",
@@ -3691,7 +4008,7 @@
             ]
           },
           {
-            "id": "25e1e5b0-out-2",
+            "id": "77e90126-out-2",
             "name": "positive stage 2",
             "label": "positive stage 2",
             "type": "CONDITIONING",
@@ -3903,10 +4220,37 @@
           }
         ],
         "reroutes": [],
-        "extra": {}
+        "extra": {
+          "linkPresentation": {
+            "1404": {
+              "hidden": true
+            },
+            "1405": {
+              "hidden": true
+            },
+            "1406": {
+              "hidden": true
+            },
+            "1407": {
+              "hidden": true
+            },
+            "1408": {
+              "hidden": true
+            },
+            "1409": {
+              "hidden": true
+            },
+            "1410": {
+              "hidden": true
+            },
+            "1411": {
+              "hidden": true
+            }
+          }
+        }
       },
       {
-        "id": "ddbf38ba-e7e5-4661-8efa-94ed3d050852",
+        "id": "2151ba86-148f-4749-bb7f-4fc905b68c8b",
         "version": 1,
         "state": {
           "lastGroupId": 0,
@@ -3937,7 +4281,7 @@
         },
         "inputs": [
           {
-            "id": "ddbf38ba-in-0",
+            "id": "2151ba86-in-0",
             "name": "plate (ACEScg)",
             "label": "plate (ACEScg)",
             "type": "IMAGE",
@@ -3951,7 +4295,7 @@
             ]
           },
           {
-            "id": "ddbf38ba-in-1",
+            "id": "2151ba86-in-1",
             "name": "OCIO config",
             "label": "OCIO config",
             "type": "STRING",
@@ -3973,7 +4317,7 @@
             ]
           },
           {
-            "id": "ddbf38ba-in-2",
+            "id": "2151ba86-in-2",
             "name": "WORKING ENCODING",
             "label": "WORKING ENCODING",
             "type": "BOOLEAN",
@@ -3990,7 +4334,7 @@
             ]
           },
           {
-            "id": "ddbf38ba-in-3",
+            "id": "2151ba86-in-3",
             "name": "key 1",
             "label": "key 1",
             "type": "IMAGE",
@@ -4004,7 +4348,7 @@
             ]
           },
           {
-            "id": "ddbf38ba-in-4",
+            "id": "2151ba86-in-4",
             "name": "key 2",
             "label": "key 2",
             "type": "IMAGE",
@@ -4018,7 +4362,7 @@
             ]
           },
           {
-            "id": "ddbf38ba-in-5",
+            "id": "2151ba86-in-5",
             "name": "key 3",
             "label": "key 3",
             "type": "IMAGE",
@@ -4034,7 +4378,7 @@
         ],
         "outputs": [
           {
-            "id": "ddbf38ba-out-0",
+            "id": "2151ba86-out-0",
             "name": "half-res width",
             "label": "half-res width",
             "type": "INT",
@@ -4047,7 +4391,7 @@
             ]
           },
           {
-            "id": "ddbf38ba-out-1",
+            "id": "2151ba86-out-1",
             "name": "half-res height",
             "label": "half-res height",
             "type": "INT",
@@ -4060,7 +4404,7 @@
             ]
           },
           {
-            "id": "ddbf38ba-out-2",
+            "id": "2151ba86-out-2",
             "name": "frames",
             "label": "frames",
             "type": "INT",
@@ -4073,7 +4417,7 @@
             ]
           },
           {
-            "id": "ddbf38ba-out-3",
+            "id": "2151ba86-out-3",
             "name": "plate for LTX (half res)",
             "label": "plate for LTX (half res)",
             "type": "IMAGE",
@@ -4086,7 +4430,7 @@
             ]
           },
           {
-            "id": "ddbf38ba-out-4",
+            "id": "2151ba86-out-4",
             "name": "key 1 for LTX",
             "label": "key 1 for LTX",
             "type": "IMAGE",
@@ -4099,7 +4443,7 @@
             ]
           },
           {
-            "id": "ddbf38ba-out-5",
+            "id": "2151ba86-out-5",
             "name": "key 2 for LTX",
             "label": "key 2 for LTX",
             "type": "IMAGE",
@@ -4112,7 +4456,7 @@
             ]
           },
           {
-            "id": "ddbf38ba-out-6",
+            "id": "2151ba86-out-6",
             "name": "key 3 for LTX",
             "label": "key 3 for LTX",
             "type": "IMAGE",
@@ -4125,7 +4469,7 @@
             ]
           },
           {
-            "id": "ddbf38ba-out-7",
+            "id": "2151ba86-out-7",
             "name": "full-res width",
             "label": "full-res width",
             "type": "INT",
@@ -4138,7 +4482,7 @@
             ]
           },
           {
-            "id": "ddbf38ba-out-8",
+            "id": "2151ba86-out-8",
             "name": "full-res height",
             "label": "full-res height",
             "type": "INT",
@@ -4151,7 +4495,7 @@
             ]
           },
           {
-            "id": "ddbf38ba-out-9",
+            "id": "2151ba86-out-9",
             "name": "full-res frames",
             "label": "full-res frames",
             "type": "INT",
@@ -4164,7 +4508,7 @@
             ]
           },
           {
-            "id": "ddbf38ba-out-10",
+            "id": "2151ba86-out-10",
             "name": "plate for LTX (full res)",
             "label": "plate for LTX (full res)",
             "type": "IMAGE",
@@ -5745,10 +6089,166 @@
           }
         ],
         "reroutes": [],
-        "extra": {}
+        "extra": {
+          "linkPresentation": {
+            "12": {
+              "hidden": true
+            },
+            "13": {
+              "hidden": true
+            },
+            "167": {
+              "hidden": true
+            },
+            "168": {
+              "hidden": true
+            },
+            "170": {
+              "hidden": true
+            },
+            "171": {
+              "hidden": true
+            },
+            "178": {
+              "hidden": true
+            },
+            "179": {
+              "hidden": true
+            },
+            "187": {
+              "hidden": true
+            },
+            "188": {
+              "hidden": true
+            },
+            "196": {
+              "hidden": true
+            },
+            "197": {
+              "hidden": true
+            },
+            "249": {
+              "hidden": true
+            },
+            "250": {
+              "hidden": true
+            },
+            "252": {
+              "hidden": true
+            },
+            "255": {
+              "hidden": true
+            },
+            "256": {
+              "hidden": true
+            },
+            "1412": {
+              "hidden": true
+            },
+            "1413": {
+              "hidden": true
+            },
+            "1414": {
+              "hidden": true
+            },
+            "1415": {
+              "hidden": true
+            },
+            "1416": {
+              "hidden": true
+            },
+            "1417": {
+              "hidden": true
+            },
+            "1418": {
+              "hidden": true
+            },
+            "1419": {
+              "hidden": true
+            },
+            "1420": {
+              "hidden": true
+            },
+            "1421": {
+              "hidden": true
+            },
+            "1422": {
+              "hidden": true
+            },
+            "1423": {
+              "hidden": true
+            },
+            "1424": {
+              "hidden": true
+            },
+            "1425": {
+              "hidden": true
+            },
+            "1426": {
+              "hidden": true
+            },
+            "1427": {
+              "hidden": true
+            },
+            "1428": {
+              "hidden": true
+            },
+            "1429": {
+              "hidden": true
+            },
+            "1430": {
+              "hidden": true
+            },
+            "1431": {
+              "hidden": true
+            },
+            "1432": {
+              "hidden": true
+            },
+            "1433": {
+              "hidden": true
+            },
+            "1434": {
+              "hidden": true
+            },
+            "1435": {
+              "hidden": true
+            },
+            "1436": {
+              "hidden": true
+            },
+            "1437": {
+              "hidden": true
+            },
+            "1438": {
+              "hidden": true
+            },
+            "1439": {
+              "hidden": true
+            },
+            "1440": {
+              "hidden": true
+            },
+            "1441": {
+              "hidden": true
+            },
+            "1442": {
+              "hidden": true
+            },
+            "1443": {
+              "hidden": true
+            },
+            "1444": {
+              "hidden": true
+            },
+            "1445": {
+              "hidden": true
+            }
+          }
+        }
       },
       {
-        "id": "19a4e722-c06e-4bc0-b896-c085f51dddf3",
+        "id": "c864457f-a4bf-4653-92f3-2e345c70b9d0",
         "version": 1,
         "state": {
           "lastGroupId": 0,
@@ -5779,7 +6279,7 @@
         },
         "inputs": [
           {
-            "id": "19a4e722-in-0",
+            "id": "c864457f-in-0",
             "name": "half-res width",
             "label": "half-res width",
             "type": "INT",
@@ -5796,7 +6296,7 @@
             ]
           },
           {
-            "id": "19a4e722-in-1",
+            "id": "c864457f-in-1",
             "name": "half-res height",
             "label": "half-res height",
             "type": "INT",
@@ -5813,7 +6313,7 @@
             ]
           },
           {
-            "id": "19a4e722-in-2",
+            "id": "c864457f-in-2",
             "name": "positive stage 1",
             "label": "positive stage 1",
             "type": "CONDITIONING",
@@ -5826,7 +6326,7 @@
             ]
           },
           {
-            "id": "19a4e722-in-3",
+            "id": "c864457f-in-3",
             "name": "negative",
             "label": "negative",
             "type": "CONDITIONING",
@@ -5839,7 +6339,7 @@
             ]
           },
           {
-            "id": "19a4e722-in-4",
+            "id": "c864457f-in-4",
             "name": "fps",
             "label": "fps",
             "type": "FLOAT",
@@ -5852,7 +6352,7 @@
             ]
           },
           {
-            "id": "19a4e722-in-5",
+            "id": "c864457f-in-5",
             "name": "frames",
             "label": "frames",
             "type": "INT",
@@ -5865,7 +6365,7 @@
             ]
           },
           {
-            "id": "19a4e722-in-6",
+            "id": "c864457f-in-6",
             "name": "VAE (fp32)",
             "label": "VAE (fp32)",
             "type": "VAE",
@@ -5883,7 +6383,7 @@
             ]
           },
           {
-            "id": "19a4e722-in-7",
+            "id": "c864457f-in-7",
             "name": "Ripple guide factor",
             "label": "Ripple guide factor",
             "type": "FLOAT",
@@ -5896,7 +6396,7 @@
             ]
           },
           {
-            "id": "19a4e722-in-8",
+            "id": "c864457f-in-8",
             "name": "model stage 1 (Ripple)",
             "label": "model stage 1 (Ripple)",
             "type": "MODEL",
@@ -5909,7 +6409,7 @@
             ]
           },
           {
-            "id": "19a4e722-in-9",
+            "id": "c864457f-in-9",
             "name": "plate for LTX (half res)",
             "label": "plate for LTX (half res)",
             "type": "IMAGE",
@@ -5922,7 +6422,7 @@
             ]
           },
           {
-            "id": "19a4e722-in-10",
+            "id": "c864457f-in-10",
             "name": "key 1 for LTX",
             "label": "key 1 for LTX",
             "type": "IMAGE",
@@ -5935,7 +6435,7 @@
             ]
           },
           {
-            "id": "19a4e722-in-11",
+            "id": "c864457f-in-11",
             "name": "key 2 for LTX",
             "label": "key 2 for LTX",
             "type": "IMAGE",
@@ -5948,7 +6448,7 @@
             ]
           },
           {
-            "id": "19a4e722-in-12",
+            "id": "c864457f-in-12",
             "name": "key 3 for LTX",
             "label": "key 3 for LTX",
             "type": "IMAGE",
@@ -5961,7 +6461,7 @@
             ]
           },
           {
-            "id": "19a4e722-in-13",
+            "id": "c864457f-in-13",
             "name": "KEY 2 on",
             "label": "KEY 2 on",
             "type": "BOOLEAN",
@@ -5976,7 +6476,7 @@
             ]
           },
           {
-            "id": "19a4e722-in-14",
+            "id": "c864457f-in-14",
             "name": "KEY 3 on",
             "label": "KEY 3 on",
             "type": "BOOLEAN",
@@ -5993,7 +6493,7 @@
         ],
         "outputs": [
           {
-            "id": "19a4e722-out-0",
+            "id": "c864457f-out-0",
             "name": "stage-1 latent",
             "label": "stage-1 latent",
             "type": "LATENT",
@@ -6006,7 +6506,7 @@
             ]
           },
           {
-            "id": "19a4e722-out-1",
+            "id": "c864457f-out-1",
             "name": "stage-1 image",
             "label": "stage-1 image",
             "type": "IMAGE",
@@ -6019,7 +6519,7 @@
             ]
           },
           {
-            "id": "19a4e722-out-2",
+            "id": "c864457f-out-2",
             "name": "stage-1 positive",
             "label": "stage-1 positive",
             "type": "CONDITIONING",
@@ -6032,7 +6532,7 @@
             ]
           },
           {
-            "id": "19a4e722-out-3",
+            "id": "c864457f-out-3",
             "name": "stage-1 negative",
             "label": "stage-1 negative",
             "type": "CONDITIONING",
@@ -6045,7 +6545,7 @@
             ]
           },
           {
-            "id": "19a4e722-out-4",
+            "id": "c864457f-out-4",
             "name": "sigmas (8 steps)",
             "label": "sigmas (8 steps)",
             "type": "SIGMAS",
@@ -6058,7 +6558,7 @@
             ]
           },
           {
-            "id": "19a4e722-out-5",
+            "id": "c864457f-out-5",
             "name": "sampler (euler)",
             "label": "sampler (euler)",
             "type": "SAMPLER",
@@ -7912,10 +8412,235 @@
           }
         ],
         "reroutes": [],
-        "extra": {}
+        "extra": {
+          "linkPresentation": {
+            "17": {
+              "hidden": true
+            },
+            "21": {
+              "hidden": true
+            },
+            "25": {
+              "hidden": true
+            },
+            "32": {
+              "hidden": true
+            },
+            "33": {
+              "hidden": true
+            },
+            "35": {
+              "hidden": true
+            },
+            "38": {
+              "hidden": true
+            },
+            "39": {
+              "hidden": true
+            },
+            "40": {
+              "hidden": true
+            },
+            "42": {
+              "hidden": true
+            },
+            "43": {
+              "hidden": true
+            },
+            "44": {
+              "hidden": true
+            },
+            "45": {
+              "hidden": true
+            },
+            "47": {
+              "hidden": true
+            },
+            "52": {
+              "hidden": true
+            },
+            "57": {
+              "hidden": true
+            },
+            "58": {
+              "hidden": true
+            },
+            "62": {
+              "hidden": true
+            },
+            "321": {
+              "hidden": true
+            },
+            "322": {
+              "hidden": true
+            },
+            "323": {
+              "hidden": true
+            },
+            "325": {
+              "hidden": true
+            },
+            "326": {
+              "hidden": true
+            },
+            "327": {
+              "hidden": true
+            },
+            "329": {
+              "hidden": true
+            },
+            "330": {
+              "hidden": true
+            },
+            "331": {
+              "hidden": true
+            },
+            "345": {
+              "hidden": true
+            },
+            "346": {
+              "hidden": true
+            },
+            "347": {
+              "hidden": true
+            },
+            "349": {
+              "hidden": true
+            },
+            "350": {
+              "hidden": true
+            },
+            "351": {
+              "hidden": true
+            },
+            "353": {
+              "hidden": true
+            },
+            "354": {
+              "hidden": true
+            },
+            "355": {
+              "hidden": true
+            },
+            "1446": {
+              "hidden": true
+            },
+            "1447": {
+              "hidden": true
+            },
+            "1448": {
+              "hidden": true
+            },
+            "1449": {
+              "hidden": true
+            },
+            "1450": {
+              "hidden": true
+            },
+            "1451": {
+              "hidden": true
+            },
+            "1452": {
+              "hidden": true
+            },
+            "1453": {
+              "hidden": true
+            },
+            "1454": {
+              "hidden": true
+            },
+            "1455": {
+              "hidden": true
+            },
+            "1456": {
+              "hidden": true
+            },
+            "1457": {
+              "hidden": true
+            },
+            "1458": {
+              "hidden": true
+            },
+            "1459": {
+              "hidden": true
+            },
+            "1460": {
+              "hidden": true
+            },
+            "1461": {
+              "hidden": true
+            },
+            "1462": {
+              "hidden": true
+            },
+            "1463": {
+              "hidden": true
+            },
+            "1464": {
+              "hidden": true
+            },
+            "1465": {
+              "hidden": true
+            },
+            "1466": {
+              "hidden": true
+            },
+            "1467": {
+              "hidden": true
+            },
+            "1468": {
+              "hidden": true
+            },
+            "1469": {
+              "hidden": true
+            },
+            "1470": {
+              "hidden": true
+            },
+            "1471": {
+              "hidden": true
+            },
+            "1472": {
+              "hidden": true
+            },
+            "1473": {
+              "hidden": true
+            },
+            "1474": {
+              "hidden": true
+            },
+            "1475": {
+              "hidden": true
+            },
+            "1476": {
+              "hidden": true
+            },
+            "1477": {
+              "hidden": true
+            },
+            "1478": {
+              "hidden": true
+            },
+            "1479": {
+              "hidden": true
+            },
+            "1480": {
+              "hidden": true
+            },
+            "1481": {
+              "hidden": true
+            },
+            "1482": {
+              "hidden": true
+            },
+            "1483": {
+              "hidden": true
+            }
+          }
+        }
       },
       {
-        "id": "5651f108-31df-4cf5-8161-7c7771fd57e1",
+        "id": "10786707-bc70-4e54-ba4e-3da0df0efa28",
         "version": 1,
         "state": {
           "lastGroupId": 0,
@@ -7946,7 +8671,7 @@
         },
         "inputs": [
           {
-            "id": "5651f108-in-0",
+            "id": "10786707-in-0",
             "name": "positive stage 2",
             "label": "positive stage 2",
             "type": "CONDITIONING",
@@ -7959,7 +8684,7 @@
             ]
           },
           {
-            "id": "5651f108-in-1",
+            "id": "10786707-in-1",
             "name": "negative",
             "label": "negative",
             "type": "CONDITIONING",
@@ -7972,7 +8697,7 @@
             ]
           },
           {
-            "id": "5651f108-in-2",
+            "id": "10786707-in-2",
             "name": "fps",
             "label": "fps",
             "type": "FLOAT",
@@ -7985,7 +8710,7 @@
             ]
           },
           {
-            "id": "5651f108-in-3",
+            "id": "10786707-in-3",
             "name": "stage-1 latent",
             "label": "stage-1 latent",
             "type": "LATENT",
@@ -7998,7 +8723,7 @@
             ]
           },
           {
-            "id": "5651f108-in-4",
+            "id": "10786707-in-4",
             "name": "spatial upscaler x2",
             "label": "spatial upscaler x2",
             "type": "LATENT_UPSCALE_MODEL",
@@ -8011,7 +8736,7 @@
             ]
           },
           {
-            "id": "5651f108-in-5",
+            "id": "10786707-in-5",
             "name": "VAE (fp32)",
             "label": "VAE (fp32)",
             "type": "VAE",
@@ -8030,7 +8755,7 @@
             ]
           },
           {
-            "id": "5651f108-in-6",
+            "id": "10786707-in-6",
             "name": "stage-1 image",
             "label": "stage-1 image",
             "type": "IMAGE",
@@ -8043,7 +8768,7 @@
             ]
           },
           {
-            "id": "5651f108-in-7",
+            "id": "10786707-in-7",
             "name": "refine guide factor",
             "label": "refine guide factor",
             "type": "FLOAT",
@@ -8056,7 +8781,7 @@
             ]
           },
           {
-            "id": "5651f108-in-8",
+            "id": "10786707-in-8",
             "name": "model stage 2 (refine)",
             "label": "model stage 2 (refine)",
             "type": "MODEL",
@@ -8069,7 +8794,7 @@
             ]
           },
           {
-            "id": "5651f108-in-9",
+            "id": "10786707-in-9",
             "name": "key 1 for LTX",
             "label": "key 1 for LTX",
             "type": "IMAGE",
@@ -8082,7 +8807,7 @@
             ]
           },
           {
-            "id": "5651f108-in-10",
+            "id": "10786707-in-10",
             "name": "key 2 for LTX",
             "label": "key 2 for LTX",
             "type": "IMAGE",
@@ -8095,7 +8820,7 @@
             ]
           },
           {
-            "id": "5651f108-in-11",
+            "id": "10786707-in-11",
             "name": "key 3 for LTX",
             "label": "key 3 for LTX",
             "type": "IMAGE",
@@ -8108,7 +8833,7 @@
             ]
           },
           {
-            "id": "5651f108-in-12",
+            "id": "10786707-in-12",
             "name": "STAGE-2 KEYS on",
             "label": "STAGE-2 KEYS on",
             "type": "BOOLEAN",
@@ -8131,7 +8856,7 @@
         ],
         "outputs": [
           {
-            "id": "5651f108-out-0",
+            "id": "10786707-out-0",
             "name": "stage-2 positive",
             "label": "stage-2 positive",
             "type": "CONDITIONING",
@@ -8144,7 +8869,7 @@
             ]
           },
           {
-            "id": "5651f108-out-1",
+            "id": "10786707-out-1",
             "name": "stage-2 negative",
             "label": "stage-2 negative",
             "type": "CONDITIONING",
@@ -8157,7 +8882,7 @@
             ]
           },
           {
-            "id": "5651f108-out-2",
+            "id": "10786707-out-2",
             "name": "stage-2 latent",
             "label": "stage-2 latent",
             "type": "LATENT",
@@ -8170,7 +8895,7 @@
             ]
           },
           {
-            "id": "5651f108-out-3",
+            "id": "10786707-out-3",
             "name": "stage-2 image",
             "label": "stage-2 image",
             "type": "IMAGE",
@@ -10168,10 +10893,247 @@
           }
         ],
         "reroutes": [],
-        "extra": {}
+        "extra": {
+          "linkPresentation": {
+            "71": {
+              "hidden": true
+            },
+            "72": {
+              "hidden": true
+            },
+            "74": {
+              "hidden": true
+            },
+            "75": {
+              "hidden": true
+            },
+            "77": {
+              "hidden": true
+            },
+            "79": {
+              "hidden": true
+            },
+            "80": {
+              "hidden": true
+            },
+            "81": {
+              "hidden": true
+            },
+            "82": {
+              "hidden": true
+            },
+            "83": {
+              "hidden": true
+            },
+            "85": {
+              "hidden": true
+            },
+            "87": {
+              "hidden": true
+            },
+            "88": {
+              "hidden": true
+            },
+            "93": {
+              "hidden": true
+            },
+            "95": {
+              "hidden": true
+            },
+            "96": {
+              "hidden": true
+            },
+            "101": {
+              "hidden": true
+            },
+            "106": {
+              "hidden": true
+            },
+            "107": {
+              "hidden": true
+            },
+            "109": {
+              "hidden": true
+            },
+            "369": {
+              "hidden": true
+            },
+            "370": {
+              "hidden": true
+            },
+            "371": {
+              "hidden": true
+            },
+            "373": {
+              "hidden": true
+            },
+            "374": {
+              "hidden": true
+            },
+            "375": {
+              "hidden": true
+            },
+            "377": {
+              "hidden": true
+            },
+            "378": {
+              "hidden": true
+            },
+            "379": {
+              "hidden": true
+            },
+            "381": {
+              "hidden": true
+            },
+            "382": {
+              "hidden": true
+            },
+            "383": {
+              "hidden": true
+            },
+            "385": {
+              "hidden": true
+            },
+            "386": {
+              "hidden": true
+            },
+            "387": {
+              "hidden": true
+            },
+            "389": {
+              "hidden": true
+            },
+            "390": {
+              "hidden": true
+            },
+            "391": {
+              "hidden": true
+            },
+            "393": {
+              "hidden": true
+            },
+            "394": {
+              "hidden": true
+            },
+            "395": {
+              "hidden": true
+            },
+            "397": {
+              "hidden": true
+            },
+            "398": {
+              "hidden": true
+            },
+            "399": {
+              "hidden": true
+            },
+            "401": {
+              "hidden": true
+            },
+            "402": {
+              "hidden": true
+            },
+            "403": {
+              "hidden": true
+            },
+            "1484": {
+              "hidden": true
+            },
+            "1485": {
+              "hidden": true
+            },
+            "1486": {
+              "hidden": true
+            },
+            "1487": {
+              "hidden": true
+            },
+            "1488": {
+              "hidden": true
+            },
+            "1489": {
+              "hidden": true
+            },
+            "1490": {
+              "hidden": true
+            },
+            "1491": {
+              "hidden": true
+            },
+            "1492": {
+              "hidden": true
+            },
+            "1493": {
+              "hidden": true
+            },
+            "1494": {
+              "hidden": true
+            },
+            "1495": {
+              "hidden": true
+            },
+            "1496": {
+              "hidden": true
+            },
+            "1497": {
+              "hidden": true
+            },
+            "1498": {
+              "hidden": true
+            },
+            "1499": {
+              "hidden": true
+            },
+            "1500": {
+              "hidden": true
+            },
+            "1501": {
+              "hidden": true
+            },
+            "1502": {
+              "hidden": true
+            },
+            "1503": {
+              "hidden": true
+            },
+            "1504": {
+              "hidden": true
+            },
+            "1505": {
+              "hidden": true
+            },
+            "1506": {
+              "hidden": true
+            },
+            "1507": {
+              "hidden": true
+            },
+            "1508": {
+              "hidden": true
+            },
+            "1509": {
+              "hidden": true
+            },
+            "1510": {
+              "hidden": true
+            },
+            "1511": {
+              "hidden": true
+            },
+            "1512": {
+              "hidden": true
+            },
+            "1513": {
+              "hidden": true
+            },
+            "1514": {
+              "hidden": true
+            }
+          }
+        }
       },
       {
-        "id": "3a08ec68-a2aa-420f-8824-5f41694cf234",
+        "id": "d3d50ee9-56f2-4306-b66a-393cf4359dfb",
         "version": 1,
         "state": {
           "lastGroupId": 0,
@@ -10202,7 +11164,7 @@
         },
         "inputs": [
           {
-            "id": "3a08ec68-in-0",
+            "id": "d3d50ee9-in-0",
             "name": "key 1 for LTX",
             "label": "key 1 for LTX",
             "type": "IMAGE",
@@ -10215,7 +11177,7 @@
             ]
           },
           {
-            "id": "3a08ec68-in-1",
+            "id": "d3d50ee9-in-1",
             "name": "full-res width",
             "label": "full-res width",
             "type": "INT",
@@ -10231,7 +11193,7 @@
             ]
           },
           {
-            "id": "3a08ec68-in-2",
+            "id": "d3d50ee9-in-2",
             "name": "full-res height",
             "label": "full-res height",
             "type": "INT",
@@ -10247,7 +11209,7 @@
             ]
           },
           {
-            "id": "3a08ec68-in-3",
+            "id": "d3d50ee9-in-3",
             "name": "key 2 for LTX",
             "label": "key 2 for LTX",
             "type": "IMAGE",
@@ -10260,7 +11222,7 @@
             ]
           },
           {
-            "id": "3a08ec68-in-4",
+            "id": "d3d50ee9-in-4",
             "name": "key 3 for LTX",
             "label": "key 3 for LTX",
             "type": "IMAGE",
@@ -10273,7 +11235,7 @@
             ]
           },
           {
-            "id": "3a08ec68-in-5",
+            "id": "d3d50ee9-in-5",
             "name": "full-res frames",
             "label": "full-res frames",
             "type": "INT",
@@ -10286,7 +11248,7 @@
             ]
           },
           {
-            "id": "3a08ec68-in-6",
+            "id": "d3d50ee9-in-6",
             "name": "stage-1 positive",
             "label": "stage-1 positive",
             "type": "CONDITIONING",
@@ -10299,7 +11261,7 @@
             ]
           },
           {
-            "id": "3a08ec68-in-7",
+            "id": "d3d50ee9-in-7",
             "name": "stage-1 negative",
             "label": "stage-1 negative",
             "type": "CONDITIONING",
@@ -10312,7 +11274,7 @@
             ]
           },
           {
-            "id": "3a08ec68-in-8",
+            "id": "d3d50ee9-in-8",
             "name": "VAE (fp32)",
             "label": "VAE (fp32)",
             "type": "VAE",
@@ -10330,7 +11292,7 @@
             ]
           },
           {
-            "id": "3a08ec68-in-9",
+            "id": "d3d50ee9-in-9",
             "name": "plate for LTX (full res)",
             "label": "plate for LTX (full res)",
             "type": "IMAGE",
@@ -10343,7 +11305,7 @@
             ]
           },
           {
-            "id": "3a08ec68-in-10",
+            "id": "d3d50ee9-in-10",
             "name": "Ripple guide factor",
             "label": "Ripple guide factor",
             "type": "FLOAT",
@@ -10356,7 +11318,7 @@
             ]
           },
           {
-            "id": "3a08ec68-in-11",
+            "id": "d3d50ee9-in-11",
             "name": "model stage 1 (Ripple)",
             "label": "model stage 1 (Ripple)",
             "type": "MODEL",
@@ -10369,7 +11331,7 @@
             ]
           },
           {
-            "id": "3a08ec68-in-12",
+            "id": "d3d50ee9-in-12",
             "name": "sigmas (8 steps)",
             "label": "sigmas (8 steps)",
             "type": "SIGMAS",
@@ -10382,7 +11344,7 @@
             ]
           },
           {
-            "id": "3a08ec68-in-13",
+            "id": "d3d50ee9-in-13",
             "name": "sampler (euler)",
             "label": "sampler (euler)",
             "type": "SAMPLER",
@@ -10395,7 +11357,7 @@
             ]
           },
           {
-            "id": "3a08ec68-in-14",
+            "id": "d3d50ee9-in-14",
             "name": "FULL-RES STAGE 1",
             "label": "FULL-RES STAGE 1",
             "type": "BOOLEAN",
@@ -10410,7 +11372,7 @@
             ]
           },
           {
-            "id": "3a08ec68-in-15",
+            "id": "d3d50ee9-in-15",
             "name": "stage-2 latent",
             "label": "stage-2 latent",
             "type": "LATENT",
@@ -10423,7 +11385,7 @@
             ]
           },
           {
-            "id": "3a08ec68-in-16",
+            "id": "d3d50ee9-in-16",
             "name": "stage-2 image",
             "label": "stage-2 image",
             "type": "IMAGE",
@@ -10436,7 +11398,7 @@
             ]
           },
           {
-            "id": "3a08ec68-in-17",
+            "id": "d3d50ee9-in-17",
             "name": "stage-1 image",
             "label": "stage-1 image",
             "type": "IMAGE",
@@ -10449,7 +11411,7 @@
             ]
           },
           {
-            "id": "3a08ec68-in-18",
+            "id": "d3d50ee9-in-18",
             "name": "KEY 2 on",
             "label": "KEY 2 on",
             "type": "BOOLEAN",
@@ -10464,7 +11426,7 @@
             ]
           },
           {
-            "id": "3a08ec68-in-19",
+            "id": "d3d50ee9-in-19",
             "name": "KEY 3 on",
             "label": "KEY 3 on",
             "type": "BOOLEAN",
@@ -10481,7 +11443,7 @@
         ],
         "outputs": [
           {
-            "id": "3a08ec68-out-0",
+            "id": "d3d50ee9-out-0",
             "name": "latent (stage 2 or full-res)",
             "label": "latent (stage 2 or full-res)",
             "type": "LATENT",
@@ -10494,7 +11456,7 @@
             ]
           },
           {
-            "id": "3a08ec68-out-1",
+            "id": "d3d50ee9-out-1",
             "name": "image (stage 2 or full-res)",
             "label": "image (stage 2 or full-res)",
             "type": "IMAGE",
@@ -10507,7 +11469,7 @@
             ]
           },
           {
-            "id": "3a08ec68-out-2",
+            "id": "d3d50ee9-out-2",
             "name": "stage-1 preview image",
             "label": "stage-1 preview image",
             "type": "IMAGE",
@@ -12387,10 +13349,238 @@
           }
         ],
         "reroutes": [],
-        "extra": {}
+        "extra": {
+          "linkPresentation": {
+            "260": {
+              "hidden": true
+            },
+            "264": {
+              "hidden": true
+            },
+            "268": {
+              "hidden": true
+            },
+            "275": {
+              "hidden": true
+            },
+            "278": {
+              "hidden": true
+            },
+            "279": {
+              "hidden": true
+            },
+            "280": {
+              "hidden": true
+            },
+            "282": {
+              "hidden": true
+            },
+            "283": {
+              "hidden": true
+            },
+            "284": {
+              "hidden": true
+            },
+            "285": {
+              "hidden": true
+            },
+            "287": {
+              "hidden": true
+            },
+            "292": {
+              "hidden": true
+            },
+            "300": {
+              "hidden": true
+            },
+            "304": {
+              "hidden": true
+            },
+            "307": {
+              "hidden": true
+            },
+            "310": {
+              "hidden": true
+            },
+            "333": {
+              "hidden": true
+            },
+            "334": {
+              "hidden": true
+            },
+            "335": {
+              "hidden": true
+            },
+            "337": {
+              "hidden": true
+            },
+            "338": {
+              "hidden": true
+            },
+            "339": {
+              "hidden": true
+            },
+            "341": {
+              "hidden": true
+            },
+            "342": {
+              "hidden": true
+            },
+            "343": {
+              "hidden": true
+            },
+            "357": {
+              "hidden": true
+            },
+            "358": {
+              "hidden": true
+            },
+            "359": {
+              "hidden": true
+            },
+            "361": {
+              "hidden": true
+            },
+            "362": {
+              "hidden": true
+            },
+            "363": {
+              "hidden": true
+            },
+            "365": {
+              "hidden": true
+            },
+            "366": {
+              "hidden": true
+            },
+            "367": {
+              "hidden": true
+            },
+            "1515": {
+              "hidden": true
+            },
+            "1516": {
+              "hidden": true
+            },
+            "1517": {
+              "hidden": true
+            },
+            "1518": {
+              "hidden": true
+            },
+            "1519": {
+              "hidden": true
+            },
+            "1520": {
+              "hidden": true
+            },
+            "1521": {
+              "hidden": true
+            },
+            "1522": {
+              "hidden": true
+            },
+            "1523": {
+              "hidden": true
+            },
+            "1524": {
+              "hidden": true
+            },
+            "1525": {
+              "hidden": true
+            },
+            "1526": {
+              "hidden": true
+            },
+            "1527": {
+              "hidden": true
+            },
+            "1528": {
+              "hidden": true
+            },
+            "1529": {
+              "hidden": true
+            },
+            "1530": {
+              "hidden": true
+            },
+            "1531": {
+              "hidden": true
+            },
+            "1532": {
+              "hidden": true
+            },
+            "1533": {
+              "hidden": true
+            },
+            "1534": {
+              "hidden": true
+            },
+            "1535": {
+              "hidden": true
+            },
+            "1536": {
+              "hidden": true
+            },
+            "1537": {
+              "hidden": true
+            },
+            "1538": {
+              "hidden": true
+            },
+            "1539": {
+              "hidden": true
+            },
+            "1540": {
+              "hidden": true
+            },
+            "1541": {
+              "hidden": true
+            },
+            "1542": {
+              "hidden": true
+            },
+            "1543": {
+              "hidden": true
+            },
+            "1544": {
+              "hidden": true
+            },
+            "1545": {
+              "hidden": true
+            },
+            "1546": {
+              "hidden": true
+            },
+            "1547": {
+              "hidden": true
+            },
+            "1548": {
+              "hidden": true
+            },
+            "1549": {
+              "hidden": true
+            },
+            "1550": {
+              "hidden": true
+            },
+            "1551": {
+              "hidden": true
+            },
+            "1552": {
+              "hidden": true
+            },
+            "1553": {
+              "hidden": true
+            },
+            "1554": {
+              "hidden": true
+            }
+          }
+        }
       },
       {
-        "id": "1769888b-02d5-4f51-b044-c720ab6f893a",
+        "id": "5cdeb766-9ad4-4b21-8f51-8943d247fdb7",
         "version": 1,
         "state": {
           "lastGroupId": 0,
@@ -12421,7 +13611,7 @@
         },
         "inputs": [
           {
-            "id": "1769888b-in-0",
+            "id": "5cdeb766-in-0",
             "name": "temporal upscaler x2",
             "label": "temporal upscaler x2",
             "type": "LATENT_UPSCALE_MODEL",
@@ -12434,7 +13624,7 @@
             ]
           },
           {
-            "id": "1769888b-in-1",
+            "id": "5cdeb766-in-1",
             "name": "VAE (fp32)",
             "label": "VAE (fp32)",
             "type": "VAE",
@@ -12449,7 +13639,7 @@
             ]
           },
           {
-            "id": "1769888b-in-2",
+            "id": "5cdeb766-in-2",
             "name": "TEMPORAL x2 on",
             "label": "TEMPORAL x2 on",
             "type": "BOOLEAN",
@@ -12464,7 +13654,7 @@
             ]
           },
           {
-            "id": "1769888b-in-3",
+            "id": "5cdeb766-in-3",
             "name": "fps",
             "label": "fps",
             "type": "FLOAT",
@@ -12478,7 +13668,7 @@
             ]
           },
           {
-            "id": "1769888b-in-4",
+            "id": "5cdeb766-in-4",
             "name": "positive stage 2",
             "label": "positive stage 2",
             "type": "CONDITIONING",
@@ -12491,7 +13681,7 @@
             ]
           },
           {
-            "id": "1769888b-in-5",
+            "id": "5cdeb766-in-5",
             "name": "negative",
             "label": "negative",
             "type": "CONDITIONING",
@@ -12504,7 +13694,7 @@
             ]
           },
           {
-            "id": "1769888b-in-6",
+            "id": "5cdeb766-in-6",
             "name": "model (distilled)",
             "label": "model (distilled)",
             "type": "MODEL",
@@ -12518,7 +13708,7 @@
             ]
           },
           {
-            "id": "1769888b-in-7",
+            "id": "5cdeb766-in-7",
             "name": "FINAL PASS on",
             "label": "FINAL PASS on",
             "type": "BOOLEAN",
@@ -12531,7 +13721,7 @@
             ]
           },
           {
-            "id": "1769888b-in-8",
+            "id": "5cdeb766-in-8",
             "name": "latent (stage 2 or full-res)",
             "label": "latent (stage 2 or full-res)",
             "type": "LATENT",
@@ -12545,7 +13735,7 @@
             ]
           },
           {
-            "id": "1769888b-in-9",
+            "id": "5cdeb766-in-9",
             "name": "image (stage 2 or full-res)",
             "label": "image (stage 2 or full-res)",
             "type": "IMAGE",
@@ -12560,7 +13750,7 @@
         ],
         "outputs": [
           {
-            "id": "1769888b-out-0",
+            "id": "5cdeb766-out-0",
             "name": "image after final pass",
             "label": "image after final pass",
             "type": "IMAGE",
@@ -13515,10 +14705,112 @@
           }
         ],
         "reroutes": [],
-        "extra": {}
+        "extra": {
+          "linkPresentation": {
+            "218": {
+              "hidden": true
+            },
+            "222": {
+              "hidden": true
+            },
+            "225": {
+              "hidden": true
+            },
+            "228": {
+              "hidden": true
+            },
+            "229": {
+              "hidden": true
+            },
+            "230": {
+              "hidden": true
+            },
+            "231": {
+              "hidden": true
+            },
+            "232": {
+              "hidden": true
+            },
+            "234": {
+              "hidden": true
+            },
+            "238": {
+              "hidden": true
+            },
+            "242": {
+              "hidden": true
+            },
+            "244": {
+              "hidden": true
+            },
+            "245": {
+              "hidden": true
+            },
+            "246": {
+              "hidden": true
+            },
+            "247": {
+              "hidden": true
+            },
+            "1555": {
+              "hidden": true
+            },
+            "1556": {
+              "hidden": true
+            },
+            "1557": {
+              "hidden": true
+            },
+            "1558": {
+              "hidden": true
+            },
+            "1559": {
+              "hidden": true
+            },
+            "1560": {
+              "hidden": true
+            },
+            "1561": {
+              "hidden": true
+            },
+            "1562": {
+              "hidden": true
+            },
+            "1563": {
+              "hidden": true
+            },
+            "1564": {
+              "hidden": true
+            },
+            "1565": {
+              "hidden": true
+            },
+            "1566": {
+              "hidden": true
+            },
+            "1567": {
+              "hidden": true
+            },
+            "1568": {
+              "hidden": true
+            },
+            "1569": {
+              "hidden": true
+            },
+            "1570": {
+              "hidden": true
+            },
+            "1571": {
+              "hidden": true
+            },
+            "1572": {
+              "hidden": true
+            }
+          }
+        }
       },
       {
-        "id": "548576b5-c32b-4c98-a28c-233dd9a99d7e",
+        "id": "bcf9cb34-3c00-4fca-89cb-3292a91f47d6",
         "version": 1,
         "state": {
           "lastGroupId": 0,
@@ -13549,7 +14841,7 @@
         },
         "inputs": [
           {
-            "id": "548576b5-in-0",
+            "id": "bcf9cb34-in-0",
             "name": "spatial upscaler x2",
             "label": "spatial upscaler x2",
             "type": "LATENT_UPSCALE_MODEL",
@@ -13562,7 +14854,7 @@
             ]
           },
           {
-            "id": "548576b5-in-1",
+            "id": "bcf9cb34-in-1",
             "name": "VAE (fp32)",
             "label": "VAE (fp32)",
             "type": "VAE",
@@ -13578,7 +14870,7 @@
             ]
           },
           {
-            "id": "548576b5-in-2",
+            "id": "bcf9cb34-in-2",
             "name": "stage-2 positive",
             "label": "stage-2 positive",
             "type": "CONDITIONING",
@@ -13591,7 +14883,7 @@
             ]
           },
           {
-            "id": "548576b5-in-3",
+            "id": "bcf9cb34-in-3",
             "name": "stage-2 negative",
             "label": "stage-2 negative",
             "type": "CONDITIONING",
@@ -13604,7 +14896,7 @@
             ]
           },
           {
-            "id": "548576b5-in-4",
+            "id": "bcf9cb34-in-4",
             "name": "refine guide factor",
             "label": "refine guide factor",
             "type": "FLOAT",
@@ -13617,7 +14909,7 @@
             ]
           },
           {
-            "id": "548576b5-in-5",
+            "id": "bcf9cb34-in-5",
             "name": "model stage 2 (refine)",
             "label": "model stage 2 (refine)",
             "type": "MODEL",
@@ -13630,7 +14922,7 @@
             ]
           },
           {
-            "id": "548576b5-in-6",
+            "id": "bcf9cb34-in-6",
             "name": "image after final pass",
             "label": "image after final pass",
             "type": "IMAGE",
@@ -13643,7 +14935,7 @@
             ]
           },
           {
-            "id": "548576b5-in-7",
+            "id": "bcf9cb34-in-7",
             "name": "latent (stage 2 or full-res)",
             "label": "latent (stage 2 or full-res)",
             "type": "LATENT",
@@ -13656,7 +14948,7 @@
             ]
           },
           {
-            "id": "548576b5-in-8",
+            "id": "bcf9cb34-in-8",
             "name": "image (stage 2 or full-res)",
             "label": "image (stage 2 or full-res)",
             "type": "IMAGE",
@@ -13669,7 +14961,7 @@
             ]
           },
           {
-            "id": "548576b5-in-9",
+            "id": "bcf9cb34-in-9",
             "name": "8K on",
             "label": "8K on",
             "type": "BOOLEAN",
@@ -13684,7 +14976,7 @@
         ],
         "outputs": [
           {
-            "id": "548576b5-out-0",
+            "id": "bcf9cb34-out-0",
             "name": "result image (4K or 8K)",
             "label": "result image (4K or 8K)",
             "type": "IMAGE",
@@ -14294,10 +15586,82 @@
           }
         ],
         "reroutes": [],
-        "extra": {}
+        "extra": {
+          "linkPresentation": {
+            "118": {
+              "hidden": true
+            },
+            "119": {
+              "hidden": true
+            },
+            "122": {
+              "hidden": true
+            },
+            "123": {
+              "hidden": true
+            },
+            "124": {
+              "hidden": true
+            },
+            "125": {
+              "hidden": true
+            },
+            "126": {
+              "hidden": true
+            },
+            "128": {
+              "hidden": true
+            },
+            "131": {
+              "hidden": true
+            },
+            "1573": {
+              "hidden": true
+            },
+            "1574": {
+              "hidden": true
+            },
+            "1575": {
+              "hidden": true
+            },
+            "1576": {
+              "hidden": true
+            },
+            "1577": {
+              "hidden": true
+            },
+            "1578": {
+              "hidden": true
+            },
+            "1579": {
+              "hidden": true
+            },
+            "1580": {
+              "hidden": true
+            },
+            "1581": {
+              "hidden": true
+            },
+            "1582": {
+              "hidden": true
+            },
+            "1583": {
+              "hidden": true
+            },
+            "1584": {
+              "hidden": true
+            },
+            "1585": {
+              "hidden": true
+            },
+            "1586": {
+              "hidden": true
+            }
+          }
+        }
       },
       {
-        "id": "3270ec54-4493-4a5a-9b2c-0c3d2c5e0ce2",
+        "id": "f64c1555-edea-4624-835a-2af158093b75",
         "version": 1,
         "state": {
           "lastGroupId": 0,
@@ -14328,7 +15692,7 @@
         },
         "inputs": [
           {
-            "id": "3270ec54-in-0",
+            "id": "f64c1555-in-0",
             "name": "result image (4K or 8K)",
             "label": "result image (4K or 8K)",
             "type": "IMAGE",
@@ -14343,7 +15707,7 @@
             ]
           },
           {
-            "id": "3270ec54-in-1",
+            "id": "f64c1555-in-1",
             "name": "WORKING ENCODING",
             "label": "WORKING ENCODING",
             "type": "BOOLEAN",
@@ -14357,7 +15721,7 @@
             ]
           },
           {
-            "id": "3270ec54-in-2",
+            "id": "f64c1555-in-2",
             "name": "matte",
             "label": "matte",
             "type": "MASK",
@@ -14370,7 +15734,7 @@
             ]
           },
           {
-            "id": "3270ec54-in-3",
+            "id": "f64c1555-in-3",
             "name": "OCIO config",
             "label": "OCIO config",
             "type": "STRING",
@@ -14384,7 +15748,7 @@
             ]
           },
           {
-            "id": "3270ec54-in-4",
+            "id": "f64c1555-in-4",
             "name": "plate (ACEScg)",
             "label": "plate (ACEScg)",
             "type": "IMAGE",
@@ -14397,7 +15761,7 @@
             ]
           },
           {
-            "id": "3270ec54-in-5",
+            "id": "f64c1555-in-5",
             "name": "stage-1 preview image",
             "label": "stage-1 preview image",
             "type": "IMAGE",
@@ -14411,7 +15775,7 @@
             ]
           },
           {
-            "id": "3270ec54-in-6",
+            "id": "f64c1555-in-6",
             "name": "LOCAL EDIT on",
             "label": "LOCAL EDIT on",
             "type": "BOOLEAN",
@@ -14426,7 +15790,7 @@
         ],
         "outputs": [
           {
-            "id": "3270ec54-out-0",
+            "id": "f64c1555-out-0",
             "name": "final image (ACEScg)",
             "label": "final image (ACEScg)",
             "type": "IMAGE",
@@ -14439,7 +15803,7 @@
             ]
           },
           {
-            "id": "3270ec54-out-1",
+            "id": "f64c1555-out-1",
             "name": "viewer image (max 3840)",
             "label": "viewer image (max 3840)",
             "type": "IMAGE",
@@ -14452,7 +15816,7 @@
             ]
           },
           {
-            "id": "3270ec54-out-2",
+            "id": "f64c1555-out-2",
             "name": "stage-1 preview (ACEScg)",
             "label": "stage-1 preview (ACEScg)",
             "type": "IMAGE",
@@ -15263,7 +16627,88 @@
           }
         ],
         "reroutes": [],
-        "extra": {}
+        "extra": {
+          "linkPresentation": {
+            "133": {
+              "hidden": true
+            },
+            "134": {
+              "hidden": true
+            },
+            "138": {
+              "hidden": true
+            },
+            "143": {
+              "hidden": true
+            },
+            "144": {
+              "hidden": true
+            },
+            "146": {
+              "hidden": true
+            },
+            "147": {
+              "hidden": true
+            },
+            "153": {
+              "hidden": true
+            },
+            "202": {
+              "hidden": true
+            },
+            "208": {
+              "hidden": true
+            },
+            "209": {
+              "hidden": true
+            },
+            "1587": {
+              "hidden": true
+            },
+            "1588": {
+              "hidden": true
+            },
+            "1589": {
+              "hidden": true
+            },
+            "1590": {
+              "hidden": true
+            },
+            "1591": {
+              "hidden": true
+            },
+            "1592": {
+              "hidden": true
+            },
+            "1593": {
+              "hidden": true
+            },
+            "1594": {
+              "hidden": true
+            },
+            "1595": {
+              "hidden": true
+            },
+            "1596": {
+              "hidden": true
+            },
+            "1597": {
+              "hidden": true
+            },
+            "1598": {
+              "hidden": true
+            },
+            "1599": {
+              "hidden": true
+            },
+            "1600": {
+              "hidden": true
+            },
+            "1601": {
+              "hidden": true
+            }
+          }
+        }
       }
     ]
   }
