@@ -1,8 +1,8 @@
 {
   "id": "8a4e1f02-5c7b-4d9e-b1a3-2f6d9c0e7b41",
   "revision": 0,
-  "last_node_id": 227,
-  "last_link_id": 247,
+  "last_node_id": 251,
+  "last_link_id": 317,
   "nodes": [
     {
       "id": 1,
@@ -71,7 +71,8 @@
           "name": "latent_downscale_factor",
           "type": "FLOAT",
           "links": [
-            37
+            37,
+            277
           ]
         }
       ],
@@ -208,7 +209,13 @@
             129,
             215,
             233,
-            235
+            235,
+            274,
+            281,
+            286,
+            291,
+            299,
+            301
           ]
         }
       ],
@@ -325,7 +332,8 @@
           "localized_name": "MODEL",
           "type": "MODEL",
           "links": [
-            53
+            53,
+            293
           ]
         }
       ],
@@ -627,7 +635,8 @@
             11,
             155,
             203,
-            212
+            212,
+            248
           ]
         },
         {
@@ -1591,14 +1600,16 @@
           "name": "positive",
           "type": "CONDITIONING",
           "links": [
-            32
+            32,
+            272
           ]
         },
         {
           "name": "negative",
           "type": "CONDITIONING",
           "links": [
-            33
+            33,
+            273
           ]
         }
       ],
@@ -2019,7 +2030,8 @@
           "name": "SAMPLER",
           "type": "SAMPLER",
           "links": [
-            58
+            58,
+            298
           ]
         }
       ],
@@ -2049,7 +2061,8 @@
           "name": "SIGMAS",
           "type": "SIGMAS",
           "links": [
-            57
+            57,
+            297
           ]
         }
       ],
@@ -2186,8 +2199,7 @@
           "type": "IMAGE",
           "links": [
             70,
-            205,
-            206
+            309
           ]
         }
       ],
@@ -2550,9 +2562,7 @@
           "type": "LATENT",
           "links": [
             109,
-            111,
-            213,
-            217
+            303
           ]
         }
       ],
@@ -2604,8 +2614,7 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            114,
-            241
+            306
           ]
         }
       ],
@@ -3108,7 +3117,7 @@
         {
           "name": "samples",
           "type": "LATENT",
-          "link": 111
+          "link": 311
         },
         {
           "name": "upscale_model",
@@ -3148,7 +3157,7 @@
           "name": "image",
           "localized_name": "image",
           "type": "IMAGE",
-          "link": 114
+          "link": 314
         }
       ],
       "outputs": [
@@ -3632,7 +3641,8 @@
             177,
             186,
             195,
-            207
+            207,
+            254
           ]
         }
       ],
@@ -4069,7 +4079,7 @@
         700
       ],
       "widgets_values": [
-        "## LTX-2.5 \u00b7 LTX Ripple \u00b7 edited keyframes -> 3840x1600 plate\n\n**Stage 1** (1920x800 = exactly half the plate): **LTX Ripple** IC-LoRA, strength 1.35. The source plate is the\nguide (look + motion kept), KEY 1 (1001) is pinned at index 0. 8 distilled steps, one tile, whole clip.\n**Stage 2**: latent x2 -> 3840x1600, **refine-details** IC-LoRA guided by the stage-1 result, tiled 1920x1088,\nstreaming 97 frames, 3 steps. **No audio** anywhere.\n\n**Inputs**\n1. **SOURCE plate** (yRead): `1001-1123` = 123 frames, padded to 129 (8n+1). yWrite drops the pad.\n2. **KEY 1/2/3** (yRead): your edited frames, same colorspace settings as the plate.\n   KEY 2 / KEY 3 guides (index 40 / 122) are **bypassed**: Ripple is trained on the first frame only. Run without\n   them first, un-bypass (Ctrl+B) if 1041 / 1123 drift. Index = frame - 1001 (never -1: the clip is padded).\n3. **LOCAL EDIT switch**: false (default) = whole frame from LTX (global look; regrain in Nuke).\n   true = the result only inside the **MATTE** (yRead with alpha on, white = edit), original plate pixels\n   outside. The matte is only read when the switch is true.\n\n**Pixel quality**\n- Keys go in uncompressed (Preprocess 0). Raise to ~18 only if motion freezes around a key.\n- Stage 1 is exactly half the plate, so x2 lands on 3840x1600 with no crop or aspect change.\n- LTX redraws every pixel through its VAE: plate grain can't survive. Use LOCAL EDIT to keep plate pixels.\n\n**Settings**: Ripple strength 1.35 (raise if the edit doesn't carry, lower if unchanged areas drift).\nThe stage-1 sampler only accepts a full-resolution guide: if it errors with \"Downscaled (factor > 1)\nIC-LoRA guides are not supported\", tell me and I'll switch stage 1 to the standard sampler.\n**Preview**: Model Preview Override (KJNodes) on each stage's model, 8-frame animated preview from\nLatent2RGB. For true colours, plug the VAE into its `vae` input (much slower per step) or pick a TAEHV-LTX\nin `tiny_vae`. If the preview stays empty on the Tiled Fusion samplers, it's the sampler, not the render.\n**Viewer**: yViewer gets the result with its longer side capped at 3840 (8K shown at half; set 1920 for a lighter review). yWrite writes full res.\n**Stage-1 preview**: a ProRes MOV of the stage-1 result in **sRGB - Display** (OCIO, your config's default view\ntransform), at the reference fps, usually written before stage 2 starts (ComfyUI picks the order). ACES 1.2 configs call it `Output - sRGB`.\nTo watch it in ComfyUI: the **Stage-1 PREVIEW viewer** (yViewer, 1920x800, plate as ref for wipe/diff; set its\nOCIO config, ACES switch off: colorspace = your yRead target). Bypass either (Ctrl+B) to skip. ACES switch off: set its input colorspace to your yRead target.\n\n**Quality setup (default)**: stage 2 also gets the **full-res keys** (3840x1600, uncompressed) as guides, on top of\nthe stage-1 result, so the detail of your restyled frames reaches the 4K output. Stage 2 runs the whole clip (no\n97-frame windows, they drop keyframe guides) in 1536x1024 tiles. Decodes use 512/64/128/32 tiles (fp32 VAE doubles decode memory).\nKeys 2/3: switch on the stage-1 AND stage-2 guide of the same key together (Ctrl+B both), or the stage-2 key\nfights a stage-1 result that never saw it.\nOut of memory in stage 2: tiles 1280x768. Decode out of memory: 384/64/64/16.\n\n**FINAL PASS** (on by default, 4K output only): the stage-2 latent goes through the **LTX-2.5 temporal upscaler\nx2** (129 -> 257 frames, the originals on the even frames), then 3 steps at denoise 0.33 (euler, simple) with the\nplain distilled model, conditioned at 2x the reference fps, tiled like stage 2, then **every 2nd frame** is kept\n(core Rebatch Images / Image From Batch) so the numbering stays 1001-1123. Fixes smearing and crawling in motion; it doesn't add detail.\nTEMPORAL x2 off = the same light pass without doubling the frames. Costs: ~2x a stage-2 pass; decoding 257 frames\nat 4K holds ~19 GB of RAM. File: latent_upscale_models/ltx-2.5-latent-temporal-upscaler-x2-bf16-1.0.safetensors.\n\n**Colour / WORKING ENCODING** (all yReads output linear ACEScg: plate source = its real colourspace, keys ACEScg):\n- **false (default) = sRGB display**: plate and keys go through your OCIO display/view (yOCIO Display, empty\n  display/view = the config's defaults: use the view that made the plate PNGs), LTX works in SDR like Ripple was\n  trained, the result comes back with the **inverse** view. Highlights above the view's range are lost.\n- **true = ACEScct**: HDR log, keeps the full range, but degrades Ripple (SDR-trained).\nSet the **OCIO CONFIG** string node (feeds the yOCIO nodes) and the config on yRead / yWrite / yViewer.\nThe matte comp blends in linear ACEScg against the plate read. VAE in fp32 (core VAE Compute Dtype).\n**8K** (switch, off by default): stage 3 = latent x2 -> 7680x3200 + refine details, tiled, guided by the 4K\nresult (one refine per x2 step). With LOCAL EDIT on, the plate is scaled up to 8K for the comp.\nRAM at 8K: one float copy of 129 frames is ~38 GB and the decode, yWrite and yViewer each hold one: plan\nfor 100+ GB or split the shot in two yRead ranges (1001-1065, 1065-1123).\nOut of memory in stage 2: lower its tile size (1536x1024) or tile_frames (65).\n"
+        "## LTX-2.5 \u00b7 LTX Ripple \u00b7 edited keyframes -> 3840x1600 plate\n\n**Stage 1** (1920x800 = exactly half the plate): **LTX Ripple** IC-LoRA, strength 1.35. The source plate is the\nguide (look + motion kept), KEY 1 (1001) is pinned at index 0. 8 distilled steps, one tile, whole clip.\n**Stage 2**: latent x2 -> 3840x1600, **refine-details** IC-LoRA guided by the stage-1 result, tiled 1920x1088,\nstreaming 97 frames, 3 steps. **No audio** anywhere.\n\n**Inputs**\n1. **SOURCE plate** (yRead): `1001-1123` = 123 frames, padded to 129 (8n+1). yWrite drops the pad.\n2. **KEY 1/2/3** (yRead): your edited frames, same colorspace settings as the plate.\n   KEY 2 / KEY 3 guides (index 40 / 122) are **bypassed**: Ripple is trained on the first frame only. Run without\n   them first, un-bypass (Ctrl+B) if 1041 / 1123 drift. Index = frame - 1001 (never -1: the clip is padded).\n3. **LOCAL EDIT switch**: false (default) = whole frame from LTX (global look; regrain in Nuke).\n   true = the result only inside the **MATTE** (yRead with alpha on, white = edit), original plate pixels\n   outside. The matte is only read when the switch is true.\n\n**Pixel quality**\n- Keys go in uncompressed (Preprocess 0). Raise to ~18 only if motion freezes around a key.\n- Stage 1 is exactly half the plate, so x2 lands on 3840x1600 with no crop or aspect change.\n- LTX redraws every pixel through its VAE: plate grain can't survive. Use LOCAL EDIT to keep plate pixels.\n\n**Settings**: Ripple strength 1.35 (raise if the edit doesn't carry, lower if unchanged areas drift).\nThe stage-1 sampler only accepts a full-resolution guide: if it errors with \"Downscaled (factor > 1)\nIC-LoRA guides are not supported\", tell me and I'll switch stage 1 to the standard sampler.\n**Preview**: Model Preview Override (KJNodes) on each stage's model, 8-frame animated preview from\nLatent2RGB. For true colours, plug the VAE into its `vae` input (much slower per step) or pick a TAEHV-LTX\nin `tiny_vae`. If the preview stays empty on the Tiled Fusion samplers, it's the sampler, not the render.\n**Viewer**: yViewer gets the result with its longer side capped at 3840 (8K shown at half; set 1920 for a lighter review). yWrite writes full res.\n**Stage-1 preview**: a ProRes MOV of the stage-1 result in **sRGB - Display** (OCIO, your config's default view\ntransform), at the reference fps, usually written before stage 2 starts (ComfyUI picks the order). ACES 1.2 configs call it `Output - sRGB`.\nTo watch it in ComfyUI: the **Stage-1 PREVIEW viewer** (yViewer, 1920x800, plate as ref for wipe/diff; set its\nOCIO config, ACES switch off: colorspace = your yRead target). Bypass either (Ctrl+B) to skip. ACES switch off: set its input colorspace to your yRead target.\n\n**Quality setup (default)**: stage 2 also gets the **full-res keys** (3840x1600, uncompressed) as guides, on top of\nthe stage-1 result, so the detail of your restyled frames reaches the 4K output. Stage 2 runs the whole clip (no\n97-frame windows, they drop keyframe guides) in 1536x1024 tiles. Decodes use 512/64/128/32 tiles (fp32 VAE doubles decode memory).\nKeys 2/3: switch on the stage-1 AND stage-2 guide of the same key together (Ctrl+B both), or the stage-2 key\nfights a stage-1 result that never saw it.\nOut of memory in stage 2: tiles 1280x768. Decode out of memory: 384/64/64/16.\n\n**FULL-RES STAGE 1** (switch, on by default): Ripple runs once at the plate's own size (3840x1600) in 1920x1088\ntiles on the whole clip, with the plate and the three keys at full res and uncompressed (KEY 1/2/3 guides on; bypass\n2/3 there if needed). It replaces stage 1 + stage 2: the half-size stages don't run, and the final pass, 8K, comp,\nyWrite and both viewers use its result. Off = 1920x800 stage 1 + stage 2 as before.\nOut of memory: tiles 1536x1024. Check the edit holds across the frame (each tile sees part of it).\n\n**FINAL PASS** (on by default, 4K output only): the stage-2 latent goes through the **LTX-2.5 temporal upscaler\nx2** (129 -> 257 frames, the originals on the even frames), then 3 steps at denoise 0.33 (euler, simple) with the\nplain distilled model, conditioned at 2x the reference fps, tiled like stage 2, then **every 2nd frame** is kept\n(core Rebatch Images / Image From Batch) so the numbering stays 1001-1123. Fixes smearing and crawling in motion; it doesn't add detail.\nTEMPORAL x2 off = the same light pass without doubling the frames. Costs: ~2x a stage-2 pass; decoding 257 frames\nat 4K holds ~19 GB of RAM. File: latent_upscale_models/ltx-2.5-latent-temporal-upscaler-x2-bf16-1.0.safetensors.\n\n**Colour / WORKING ENCODING** (all yReads output linear ACEScg: plate source = its real colourspace, keys ACEScg):\n- **false (default) = sRGB display**: plate and keys go through your OCIO display/view (yOCIO Display, empty\n  display/view = the config's defaults: use the view that made the plate PNGs), LTX works in SDR like Ripple was\n  trained, the result comes back with the **inverse** view. Highlights above the view's range are lost.\n- **true = ACEScct**: HDR log, keeps the full range, but degrades Ripple (SDR-trained).\nSet the **OCIO CONFIG** string node (feeds the yOCIO nodes) and the config on yRead / yWrite / yViewer.\nThe matte comp blends in linear ACEScg against the plate read. VAE in fp32 (core VAE Compute Dtype).\n**8K** (switch, off by default): stage 3 = latent x2 -> 7680x3200 + refine details, tiled, guided by the 4K\nresult (one refine per x2 step). With LOCAL EDIT on, the plate is scaled up to 8K for the comp.\nRAM at 8K: one float copy of 129 frames is ~38 GB and the decode, yWrite and yViewer each hold one: plan\nfor 100+ GB or split the shot in two yRead ranges (1001-1065, 1065-1123).\nOut of memory in stage 2: lower its tile size (1536x1024) or tile_frames (65).\n"
       ],
       "pos": [
         4750,
@@ -4266,7 +4276,9 @@
             191,
             192,
             200,
-            204
+            204,
+            251,
+            253
           ]
         }
       ],
@@ -4634,7 +4646,8 @@
           "type": "IMAGE",
           "links": [
             180,
-            181
+            181,
+            257
           ]
         }
       ],
@@ -4817,7 +4830,8 @@
           "type": "IMAGE",
           "links": [
             189,
-            190
+            190,
+            261
           ]
         }
       ],
@@ -5000,7 +5014,8 @@
           "type": "IMAGE",
           "links": [
             198,
-            199
+            199,
+            265
           ]
         }
       ],
@@ -5095,7 +5110,7 @@
           "name": "image",
           "localized_name": "image",
           "type": "IMAGE",
-          "link": 205
+          "link": 316
         },
         {
           "name": "ocio_config_path",
@@ -5166,7 +5181,7 @@
           "localized_name": "image",
           "name": "image",
           "type": "IMAGE",
-          "link": 206
+          "link": 317
         }
       ],
       "outputs": [
@@ -5369,7 +5384,7 @@
         {
           "name": "samples",
           "type": "LATENT",
-          "link": 213
+          "link": 312
         },
         {
           "name": "upscale_model",
@@ -5423,7 +5438,7 @@
         {
           "name": "on_false",
           "type": "*",
-          "link": 217
+          "link": 313
         },
         {
           "name": "on_true",
@@ -5505,7 +5520,7 @@
       "type": "ComfySwitchNode",
       "pos": [
         3850,
-        3250
+        3298
       ],
       "size": [
         260,
@@ -5880,7 +5895,7 @@
         {
           "name": "on_false",
           "type": "*",
-          "link": 241
+          "link": 315
         },
         {
           "name": "on_true",
@@ -6022,6 +6037,1286 @@
       "widgets_values": [
         4096
       ]
+    },
+    {
+      "id": 230,
+      "type": "PrimitiveBoolean",
+      "pos": [
+        4300,
+        1700
+      ],
+      "size": [
+        270,
+        58
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            302,
+            305,
+            308
+          ]
+        }
+      ],
+      "title": "FULL-RES STAGE 1? true = Ripple tiled at the plate size (stage 2 skipped), false = 1920x800 + stage 2",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.34.6",
+        "Node name for S&R": "PrimitiveBoolean",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.5.1"
+        }
+      },
+      "widgets_values": [
+        true
+      ]
+    },
+    {
+      "id": 231,
+      "type": "ResizeImageMaskNode",
+      "pos": [
+        4300,
+        1810
+      ],
+      "size": [
+        218.5357427948852,
+        106
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "input",
+          "name": "input",
+          "type": "IMAGE,MASK",
+          "link": 248
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "resized",
+          "name": "resized",
+          "type": "IMAGE",
+          "links": [
+            249,
+            250,
+            252
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ResizeImageMaskNode",
+        "cnr_id": "comfy-core",
+        "ver": "0.16.0"
+      },
+      "widgets_values": [
+        "scale to multiple",
+        32,
+        "lanczos"
+      ],
+      "title": "Plate snapped to multiple of 32 (full res)"
+    },
+    {
+      "id": 232,
+      "type": "GetImageSize",
+      "pos": [
+        4300,
+        1950
+      ],
+      "size": [
+        210,
+        136
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "link": 249
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "links": [
+            258,
+            262,
+            266,
+            269
+          ]
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "links": [
+            259,
+            263,
+            267,
+            270
+          ]
+        },
+        {
+          "localized_name": "batch_size",
+          "name": "batch_size",
+          "type": "INT",
+          "links": [
+            271
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetImageSize",
+        "cnr_id": "comfy-core",
+        "ver": "0.16.0"
+      },
+      "widgets_values": [],
+      "title": "Full-res width / height / frames"
+    },
+    {
+      "type": "yOCIODisplay",
+      "size": [
+        340,
+        260
+      ],
+      "flags": {},
+      "properties": {
+        "Node name for S&R": "yOCIODisplay"
+      },
+      "inputs": [
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "IMAGE",
+          "link": 250
+        },
+        {
+          "name": "ocio_config_path",
+          "localized_name": "ocio_config_path",
+          "type": "STRING",
+          "widget": {
+            "name": "ocio_config_path"
+          },
+          "link": 251
+        },
+        {
+          "name": "colorspace",
+          "localized_name": "colorspace",
+          "type": "STRING",
+          "shape": 7,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            255
+          ]
+        },
+        {
+          "name": "colorspace",
+          "localized_name": "colorspace",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "",
+        "ACEScg",
+        "",
+        "",
+        1.0,
+        1.0,
+        false,
+        ""
+      ],
+      "id": 233,
+      "pos": [
+        4300,
+        2120
+      ],
+      "title": "Plate ACEScg -> sRGB display (view), full res",
+      "mode": 0
+    },
+    {
+      "type": "yOCIOColorSpace",
+      "size": [
+        340,
+        140
+      ],
+      "flags": {},
+      "properties": {
+        "Node name for S&R": "yOCIOColorSpace"
+      },
+      "inputs": [
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "IMAGE",
+          "link": 252
+        },
+        {
+          "name": "ocio_config_path",
+          "localized_name": "ocio_config_path",
+          "type": "STRING",
+          "widget": {
+            "name": "ocio_config_path"
+          },
+          "link": 253
+        },
+        {
+          "name": "colorspace",
+          "localized_name": "colorspace",
+          "type": "STRING",
+          "shape": 7,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            256
+          ]
+        },
+        {
+          "name": "colorspace",
+          "localized_name": "colorspace",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "",
+        "ACEScg",
+        "ACEScct"
+      ],
+      "id": 234,
+      "pos": [
+        4300,
+        2420
+      ],
+      "title": "Plate ACEScg -> ACEScct, full res",
+      "mode": 0
+    },
+    {
+      "id": 235,
+      "type": "ComfySwitchNode",
+      "pos": [
+        4300,
+        2600
+      ],
+      "size": [
+        260,
+        100
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "switch",
+          "localized_name": "switch",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "switch"
+          },
+          "link": 254
+        },
+        {
+          "name": "on_false",
+          "type": "*",
+          "link": 255
+        },
+        {
+          "name": "on_true",
+          "type": "*",
+          "link": 256
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "IMAGE",
+          "links": [
+            276
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode"
+      },
+      "widgets_values": [
+        false
+      ],
+      "title": "ENCODING: full-res plate for LTX"
+    },
+    {
+      "id": 236,
+      "type": "ImageScale",
+      "pos": [
+        4700,
+        1810
+      ],
+      "size": [
+        240,
+        130
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 257
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": 258
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": 259
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            260
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale"
+      },
+      "widgets_values": [
+        "lanczos",
+        3840,
+        1600,
+        "center"
+      ],
+      "title": "KEY 1 to full-res canvas"
+    },
+    {
+      "id": 239,
+      "type": "LTXVPreprocess",
+      "pos": [
+        4700,
+        1970
+      ],
+      "size": [
+        240,
+        58
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 260
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output_image",
+          "type": "IMAGE",
+          "links": [
+            282
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXVPreprocess"
+      },
+      "widgets_values": [
+        0
+      ],
+      "title": "LTXV Preprocess (0 = no compression)"
+    },
+    {
+      "id": 237,
+      "type": "ImageScale",
+      "pos": [
+        4700,
+        2110
+      ],
+      "size": [
+        240,
+        130
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 261
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": 262
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": 263
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            264
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale"
+      },
+      "widgets_values": [
+        "lanczos",
+        3840,
+        1600,
+        "center"
+      ],
+      "title": "KEY 2 to full-res canvas"
+    },
+    {
+      "id": 240,
+      "type": "LTXVPreprocess",
+      "pos": [
+        4700,
+        2270
+      ],
+      "size": [
+        240,
+        58
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 264
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output_image",
+          "type": "IMAGE",
+          "links": [
+            287
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXVPreprocess"
+      },
+      "widgets_values": [
+        0
+      ],
+      "title": "LTXV Preprocess (0 = no compression)"
+    },
+    {
+      "id": 238,
+      "type": "ImageScale",
+      "pos": [
+        4700,
+        2410
+      ],
+      "size": [
+        240,
+        130
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 265
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": 266
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": 267
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            268
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale"
+      },
+      "widgets_values": [
+        "lanczos",
+        3840,
+        1600,
+        "center"
+      ],
+      "title": "KEY 3 to full-res canvas"
+    },
+    {
+      "id": 241,
+      "type": "LTXVPreprocess",
+      "pos": [
+        4700,
+        2570
+      ],
+      "size": [
+        240,
+        58
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 268
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output_image",
+          "type": "IMAGE",
+          "links": [
+            292
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXVPreprocess"
+      },
+      "widgets_values": [
+        0
+      ],
+      "title": "LTXV Preprocess (0 = no compression)"
+    },
+    {
+      "id": 242,
+      "type": "EmptyLTXVLatentVideo",
+      "pos": [
+        5050,
+        1810
+      ],
+      "size": [
+        260,
+        130
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": 269
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": 270
+        },
+        {
+          "name": "length",
+          "type": "INT",
+          "widget": {
+            "name": "length"
+          },
+          "link": 271
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            275
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "EmptyLTXVLatentVideo"
+      },
+      "widgets_values": [
+        3840,
+        1600,
+        129,
+        1
+      ],
+      "title": "Empty latent at full res"
+    },
+    {
+      "id": 243,
+      "type": "LTXAddVideoICLoRAGuide",
+      "pos": [
+        5050,
+        2000
+      ],
+      "size": [
+        330,
+        340
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 272
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 273
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 274
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 275
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 276
+        },
+        {
+          "name": "latent_downscale_factor",
+          "type": "FLOAT",
+          "widget": {
+            "name": "latent_downscale_factor"
+          },
+          "link": 277
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            278
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            279
+          ]
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "links": [
+            280
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXAddVideoICLoRAGuide"
+      },
+      "widgets_values": [
+        0,
+        1.0,
+        1.0,
+        "disabled",
+        false,
+        256,
+        64,
+        false,
+        97
+      ],
+      "title": "Ripple guide: plate at full res"
+    },
+    {
+      "id": 244,
+      "type": "LTXVAddGuide",
+      "pos": [
+        5050,
+        2380
+      ],
+      "size": [
+        280,
+        190
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 278
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 279
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 281
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 280
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 282
+        },
+        {
+          "name": "attention_mask",
+          "type": "MASK",
+          "link": null
+        },
+        {
+          "name": "iclora_parameters",
+          "type": "IC_LORA_PARAMETERS",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            283
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            284
+          ]
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "links": [
+            285
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXVAddGuide"
+      },
+      "widgets_values": [
+        0,
+        1.0
+      ],
+      "title": "FULL-RES KEY 1 guide - index 0"
+    },
+    {
+      "id": 245,
+      "type": "LTXVAddGuide",
+      "pos": [
+        5050,
+        2630
+      ],
+      "size": [
+        280,
+        190
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 283
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 284
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 286
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 285
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 287
+        },
+        {
+          "name": "attention_mask",
+          "type": "MASK",
+          "link": null
+        },
+        {
+          "name": "iclora_parameters",
+          "type": "IC_LORA_PARAMETERS",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            288
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            289
+          ]
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "links": [
+            290
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXVAddGuide"
+      },
+      "widgets_values": [
+        40,
+        1.0
+      ],
+      "title": "FULL-RES KEY 2 guide - index 40"
+    },
+    {
+      "id": 246,
+      "type": "LTXVAddGuide",
+      "pos": [
+        5050,
+        2880
+      ],
+      "size": [
+        280,
+        190
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 288
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 289
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 291
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 290
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 292
+        },
+        {
+          "name": "attention_mask",
+          "type": "MASK",
+          "link": null
+        },
+        {
+          "name": "iclora_parameters",
+          "type": "IC_LORA_PARAMETERS",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            294
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            295
+          ]
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "links": [
+            296
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXVAddGuide"
+      },
+      "widgets_values": [
+        122,
+        1.0
+      ],
+      "title": "FULL-RES KEY 3 guide - index 122"
+    },
+    {
+      "id": 247,
+      "type": "LTXVTiledFusionSampler",
+      "pos": [
+        5450,
+        1810
+      ],
+      "size": [
+        330,
+        400
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 293
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 294
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 295
+        },
+        {
+          "name": "latents",
+          "type": "LATENT",
+          "link": 296
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 297
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 298
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 299
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            300,
+            304
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXVTiledFusionSampler"
+      },
+      "widgets_values": [
+        42,
+        "fixed",
+        1.0,
+        1920,
+        1088,
+        0.5,
+        0.05,
+        1,
+        0,
+        "auto"
+      ],
+      "title": "FULL-RES stage 1 sampler (Ripple, tiles 1920x1088, whole clip, 8 steps)",
+      "color": "#223"
+    },
+    {
+      "id": 248,
+      "type": "VAEDecodeTiled",
+      "pos": [
+        5450,
+        2260
+      ],
+      "size": [
+        330,
+        150
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 300
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 301
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            307,
+            310
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecodeTiled"
+      },
+      "widgets_values": [
+        512,
+        64,
+        128,
+        32
+      ],
+      "title": "FULL-RES decode (512/64/128/32)"
+    },
+    {
+      "id": 249,
+      "type": "ComfySwitchNode",
+      "pos": [
+        5450,
+        2460
+      ],
+      "size": [
+        260,
+        100
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "switch",
+          "localized_name": "switch",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "switch"
+          },
+          "link": 302
+        },
+        {
+          "name": "on_false",
+          "type": "*",
+          "link": 303
+        },
+        {
+          "name": "on_true",
+          "type": "*",
+          "link": 304
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            311,
+            312,
+            313
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode"
+      },
+      "widgets_values": [
+        false
+      ],
+      "title": "FULL-RES: latent after stage 1/2"
+    },
+    {
+      "id": 250,
+      "type": "ComfySwitchNode",
+      "pos": [
+        5450,
+        2600
+      ],
+      "size": [
+        260,
+        100
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "switch",
+          "localized_name": "switch",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "switch"
+          },
+          "link": 305
+        },
+        {
+          "name": "on_false",
+          "type": "*",
+          "link": 306
+        },
+        {
+          "name": "on_true",
+          "type": "*",
+          "link": 307
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "IMAGE",
+          "links": [
+            314,
+            315
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode"
+      },
+      "widgets_values": [
+        false
+      ],
+      "title": "FULL-RES: image after stage 1/2"
+    },
+    {
+      "id": 251,
+      "type": "ComfySwitchNode",
+      "pos": [
+        5450,
+        2740
+      ],
+      "size": [
+        260,
+        100
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "switch",
+          "localized_name": "switch",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "switch"
+          },
+          "link": 308
+        },
+        {
+          "name": "on_false",
+          "type": "*",
+          "link": 309
+        },
+        {
+          "name": "on_true",
+          "type": "*",
+          "link": 310
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "IMAGE",
+          "links": [
+            316,
+            317
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode"
+      },
+      "widgets_values": [
+        false
+      ],
+      "title": "FULL-RES: stage-1 preview source"
     }
   ],
   "links": [
@@ -6850,14 +8145,6 @@
       "VAE"
     ],
     [
-      111,
-      66,
-      0,
-      100,
-      0,
-      "LATENT"
-    ],
-    [
       112,
       6,
       0,
@@ -6872,14 +8159,6 @@
       100,
       2,
       "VAE"
-    ],
-    [
-      114,
-      67,
-      0,
-      101,
-      0,
-      "IMAGE"
     ],
     [
       115,
@@ -7530,22 +8809,6 @@
       "STRING"
     ],
     [
-      205,
-      50,
-      0,
-      171,
-      0,
-      "IMAGE"
-    ],
-    [
-      206,
-      50,
-      0,
-      172,
-      0,
-      "IMAGE"
-    ],
-    [
       207,
       120,
       0,
@@ -7594,14 +8857,6 @@
       "IMAGE"
     ],
     [
-      213,
-      66,
-      0,
-      213,
-      0,
-      "LATENT"
-    ],
-    [
       214,
       212,
       0,
@@ -7624,14 +8879,6 @@
       214,
       0,
       "BOOLEAN"
-    ],
-    [
-      217,
-      66,
-      0,
-      214,
-      1,
-      "LATENT"
     ],
     [
       218,
@@ -7802,14 +9049,6 @@
       "BOOLEAN"
     ],
     [
-      241,
-      67,
-      0,
-      224,
-      1,
-      "IMAGE"
-    ],
-    [
       242,
       223,
       0,
@@ -7855,6 +9094,566 @@
       0,
       223,
       2,
+      "IMAGE"
+    ],
+    [
+      248,
+      20,
+      0,
+      231,
+      0,
+      "IMAGE"
+    ],
+    [
+      249,
+      231,
+      0,
+      232,
+      0,
+      "IMAGE"
+    ],
+    [
+      250,
+      231,
+      0,
+      233,
+      0,
+      "IMAGE"
+    ],
+    [
+      251,
+      150,
+      0,
+      233,
+      1,
+      "STRING"
+    ],
+    [
+      252,
+      231,
+      0,
+      234,
+      0,
+      "IMAGE"
+    ],
+    [
+      253,
+      150,
+      0,
+      234,
+      1,
+      "STRING"
+    ],
+    [
+      254,
+      120,
+      0,
+      235,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      255,
+      233,
+      0,
+      235,
+      1,
+      "IMAGE"
+    ],
+    [
+      256,
+      234,
+      0,
+      235,
+      2,
+      "IMAGE"
+    ],
+    [
+      257,
+      156,
+      0,
+      236,
+      0,
+      "IMAGE"
+    ],
+    [
+      258,
+      232,
+      0,
+      236,
+      1,
+      "INT"
+    ],
+    [
+      259,
+      232,
+      1,
+      236,
+      2,
+      "INT"
+    ],
+    [
+      260,
+      236,
+      0,
+      239,
+      0,
+      "IMAGE"
+    ],
+    [
+      261,
+      159,
+      0,
+      237,
+      0,
+      "IMAGE"
+    ],
+    [
+      262,
+      232,
+      0,
+      237,
+      1,
+      "INT"
+    ],
+    [
+      263,
+      232,
+      1,
+      237,
+      2,
+      "INT"
+    ],
+    [
+      264,
+      237,
+      0,
+      240,
+      0,
+      "IMAGE"
+    ],
+    [
+      265,
+      162,
+      0,
+      238,
+      0,
+      "IMAGE"
+    ],
+    [
+      266,
+      232,
+      0,
+      238,
+      1,
+      "INT"
+    ],
+    [
+      267,
+      232,
+      1,
+      238,
+      2,
+      "INT"
+    ],
+    [
+      268,
+      238,
+      0,
+      241,
+      0,
+      "IMAGE"
+    ],
+    [
+      269,
+      232,
+      0,
+      242,
+      0,
+      "INT"
+    ],
+    [
+      270,
+      232,
+      1,
+      242,
+      1,
+      "INT"
+    ],
+    [
+      271,
+      232,
+      2,
+      242,
+      2,
+      "INT"
+    ],
+    [
+      272,
+      40,
+      0,
+      243,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      273,
+      40,
+      1,
+      243,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      274,
+      14,
+      0,
+      243,
+      2,
+      "VAE"
+    ],
+    [
+      275,
+      242,
+      0,
+      243,
+      3,
+      "LATENT"
+    ],
+    [
+      276,
+      235,
+      0,
+      243,
+      4,
+      "IMAGE"
+    ],
+    [
+      277,
+      2,
+      1,
+      243,
+      5,
+      "FLOAT"
+    ],
+    [
+      278,
+      243,
+      0,
+      244,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      279,
+      243,
+      1,
+      244,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      280,
+      243,
+      2,
+      244,
+      3,
+      "LATENT"
+    ],
+    [
+      281,
+      14,
+      0,
+      244,
+      2,
+      "VAE"
+    ],
+    [
+      282,
+      239,
+      0,
+      244,
+      4,
+      "IMAGE"
+    ],
+    [
+      283,
+      244,
+      0,
+      245,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      284,
+      244,
+      1,
+      245,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      285,
+      244,
+      2,
+      245,
+      3,
+      "LATENT"
+    ],
+    [
+      286,
+      14,
+      0,
+      245,
+      2,
+      "VAE"
+    ],
+    [
+      287,
+      240,
+      0,
+      245,
+      4,
+      "IMAGE"
+    ],
+    [
+      288,
+      245,
+      0,
+      246,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      289,
+      245,
+      1,
+      246,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      290,
+      245,
+      2,
+      246,
+      3,
+      "LATENT"
+    ],
+    [
+      291,
+      14,
+      0,
+      246,
+      2,
+      "VAE"
+    ],
+    [
+      292,
+      241,
+      0,
+      246,
+      4,
+      "IMAGE"
+    ],
+    [
+      293,
+      12,
+      0,
+      247,
+      0,
+      "MODEL"
+    ],
+    [
+      294,
+      246,
+      0,
+      247,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      295,
+      246,
+      1,
+      247,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      296,
+      246,
+      2,
+      247,
+      3,
+      "LATENT"
+    ],
+    [
+      297,
+      48,
+      0,
+      247,
+      4,
+      "SIGMAS"
+    ],
+    [
+      298,
+      47,
+      0,
+      247,
+      5,
+      "SAMPLER"
+    ],
+    [
+      299,
+      14,
+      0,
+      247,
+      6,
+      "VAE"
+    ],
+    [
+      300,
+      247,
+      0,
+      248,
+      0,
+      "LATENT"
+    ],
+    [
+      301,
+      14,
+      0,
+      248,
+      1,
+      "VAE"
+    ],
+    [
+      302,
+      230,
+      0,
+      249,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      303,
+      66,
+      0,
+      249,
+      1,
+      "LATENT"
+    ],
+    [
+      304,
+      247,
+      0,
+      249,
+      2,
+      "LATENT"
+    ],
+    [
+      305,
+      230,
+      0,
+      250,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      306,
+      67,
+      0,
+      250,
+      1,
+      "IMAGE"
+    ],
+    [
+      307,
+      248,
+      0,
+      250,
+      2,
+      "IMAGE"
+    ],
+    [
+      308,
+      230,
+      0,
+      251,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      309,
+      50,
+      0,
+      251,
+      1,
+      "IMAGE"
+    ],
+    [
+      310,
+      248,
+      0,
+      251,
+      2,
+      "IMAGE"
+    ],
+    [
+      311,
+      249,
+      0,
+      100,
+      0,
+      "LATENT"
+    ],
+    [
+      312,
+      249,
+      0,
+      213,
+      0,
+      "LATENT"
+    ],
+    [
+      313,
+      249,
+      0,
+      214,
+      1,
+      "LATENT"
+    ],
+    [
+      314,
+      250,
+      0,
+      101,
+      0,
+      "IMAGE"
+    ],
+    [
+      315,
+      250,
+      0,
+      224,
+      1,
+      "IMAGE"
+    ],
+    [
+      316,
+      251,
+      0,
+      171,
+      0,
+      "IMAGE"
+    ],
+    [
+      317,
+      251,
+      0,
+      172,
+      0,
       "IMAGE"
     ]
   ],
@@ -7970,7 +9769,20 @@
         3380,
         3020,
         1300,
-        1400
+        1420
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 10,
+      "title": "FULL-RES STAGE 1 (switch) - Ripple tiled at plate size, full-res keys 1/2/3",
+      "bounding": [
+        4280,
+        1620,
+        1520,
+        1550
       ],
       "color": "#3f789e",
       "font_size": 24,
