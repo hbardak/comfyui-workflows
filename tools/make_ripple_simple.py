@@ -103,15 +103,15 @@ def sg_nodes(*ids):
     return out
 SUBGRAPHS = [
     ("Text encode (prompts)", [9, 10, 11]),
-    ("Encode for LTX (sRGB display or ACEScct, half + full res)",
-     [30, 31, 32, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 231, 232, 233, 234, 235] + M_IDX),
+    ("Sizes + encoding switch (sRGB display or ACEScct) + key positions",
+     [30, 31, 32, 153, 156, 159, 162, 231, 232, 235] + M_IDX),
     ("Stage 1 - Ripple 1920x800 (keys 1/2/3)", sg_nodes(33, 34, 35, 36, 37, 38, 40, 41, 43, 44, 45, 46, 47, 48, 49, 50)),
     ("Stage 2 - x2 + refine details 3840x1600", sg_nodes(60, 61, 62, 63, 64, 65, 66, 67, 130, 131, 132, 133, 134, 135, 136) + [C_FALSE] + AND),
     ("FULL-RES stage 1 - Ripple tiled at plate size (+ path select)",
      sg_nodes(236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251)),
     ("Final pass - temporal x2 + 3 steps at 0.33", [213, 214, 215, 216, 217, 218, 219, 220, 221, 223, 224, 225, 226, 227, 228, 229]),
     ("8K - stage 3 (x2 + refine details 7680x3200)", [100, 101, 102, 103, 104, 105, 106, 107]),
-    ("Back to ACEScg + local edit comp + viewer size", [108, 109, 70, 71, 121, 122, 170, 171, 172, 173, 85]),
+    ("Back to ACEScg (switch) + local edit comp + viewer size", [108, 109, 70, 71, 121, 122, 172, 173, 85]),
 ]
 defs = []
 next_root = [500]
@@ -119,7 +119,10 @@ next_link = [max(L) + 1000]
 def new_lid():
     next_link[0] += 1; return next_link[0]
 NAMES = {(20, 0): "plate (ACEScg)", (20, 7): "fps", (24, 1): "matte", (21, 0): "key 1", (22, 0): "key 2", (23, 0): "key 3",
-    (150, 0): "OCIO config", (120, 0): "WORKING ENCODING", (230, 0): "FULL-RES STAGE 1", (B_KEY2, 0): "KEY 2 on",
+    (151, 0): "plate in display", (152, 0): "plate in ACEScct", (154, 0): "key 1 in display", (155, 0): "key 1 in ACEScct",
+    (157, 0): "key 2 in display", (158, 0): "key 2 in ACEScct", (160, 0): "key 3 in display", (161, 0): "key 3 in ACEScct",
+    (233, 0): "full-res plate in display", (234, 0): "full-res plate in ACEScct", (170, 0): "result display -> ACEScg",
+    (171, 0): "stage-1 preview display -> ACEScg", (120, 0): "WORKING ENCODING", (230, 0): "FULL-RES STAGE 1", (B_KEY2, 0): "KEY 2 on",
     (B_KEY3, 0): "KEY 3 on", (B_KEY1, 0): "KEY 1 on", (F_KEY[0], 0): "KEY 1 strength",
     (F_KEY[1], 0): "KEY 2 strength", (F_KEY[2], 0): "KEY 3 strength", (F_S2K, 0): "STAGE-2 KEYS strength",
     (M_IDX[0], 1): "key 1 index", (M_IDX[1], 1): "key 2 index", (M_IDX[2], 1): "key 3 index",
@@ -216,11 +219,19 @@ def group(title, ids, color):
     groups.append(dict(id=len(groups) + 1, title=title, bounding=[x0, y0, x1 - x0, y1 - y0], color=color, font_size=28, flags={}))
 for i in (20, 21, 22, 23, 24): N[i]["size"] = [420, 760]
 for i, t in ((20, "PLATE (read)"), (21, "KEY 1 (read) - its frame = its position"), (22, "KEY 2 (read) - its frame = its position"),
-             (23, "KEY 3 (read) - its frame = its position"), (24, "MATTE (read, alpha) - LOCAL EDIT only"), (150, "OCIO CONFIG"),
+             (23, "KEY 3 (read) - its frame = its position"), (24, "MATTE (read, alpha) - LOCAL EDIT only"),
              (7, "PROMPT stage 1 (Ripple)"), (8, "PROMPT stage 2 (refine, look only)")):
     N[i]["title"] = t
-stack([150, 20, 24], 0, 0); stack([21, 22, 23], 470, 0)
-group("1 · READ  (plate, keys 1/2/3, matte, OCIO config)", [150, 20, 24, 21, 22, 23], "#3f789e")
+ybottom = stack([20, 24], 0, 0); ybottom = max(ybottom, stack([21, 22, 23], 470, 0))
+group("1 · READ  (plate, keys 1/2/3, matte)", [20, 24, 21, 22, 23], "#3f789e")
+OCIO = [151, 152, 154, 155, 157, 158, 160, 161, 233, 234, 170, 171]
+short_titles = {151: "PLATE -> display", 152: "PLATE -> ACEScct", 154: "KEY 1 -> display", 155: "KEY 1 -> ACEScct",
+                157: "KEY 2 -> display", 158: "KEY 2 -> ACEScct", 160: "KEY 3 -> display", 161: "KEY 3 -> ACEScct",
+                233: "PLATE full res -> display", 234: "PLATE full res -> ACEScct", 170: "RESULT display -> ACEScg (inverse)",
+                171: "PREVIEW display -> ACEScg (inverse)"}
+for i in OCIO: N[i]["title"] = short_titles[i]; N[i]["size"] = [420, 260 if N[i]["type"] == "yOCIODisplay" else 140]
+stack([151, 154, 157, 160, 233, 170], 0, ybottom + 200); stack([152, 155, 158, 161, 234, 171], 470, ybottom + 200)
+group("COLOUR  (yOCIO: set your OCIO config path on each node)", OCIO, "#3f789e")
 for i in (7, 8): N[i]["size"] = [480, 220]
 switches = [B_KEY1, F_KEY[0], B_KEY2, F_KEY[1], B_KEY3, F_KEY[2], B_S2K, F_S2K, 230, 120, 210, 211, B_8K, B_LOCAL]
 for i in switches: N[i]["size"] = [480, 60]
@@ -242,7 +253,9 @@ Same workflow as `LTX-2.5_Ripple_Keyframes.json`, reorganised. Left to right:
 **1 · READ** - every yRead outputs **linear ACEScg**. SOURCE plate: source = its real colourspace (`sRGB - Display`
 for the PNG plate), target ACEScg. KEY 1/2/3: ACEScg -> ACEScg. **The frame you read on a key's yRead is where it goes in the shot**
 (index = key frame - plate first frame): to move key 2 to 1047, just read frame 1047 there. MATTE: only read with
-LOCAL EDIT on. **OCIO CONFIG**: path to your .ocio (also set it on the yRead / yWrite / yViewer nodes).
+LOCAL EDIT on.
+**COLOUR** (under READ): the yOCIO conversions. **Set your OCIO config path on each of them** (and on the yRead /
+yWrite / yViewer nodes); their menus work since nothing drives the path.
 
 **2 · SETTINGS** - the two prompts, then:
 - **KEY 1 / 2 / 3** on/off + **strength** (1.0 = strongest): used in stage 1 and FULL-RES.
