@@ -2,7 +2,7 @@
   "id": "8a4e1f02-5c7b-4d9e-b1a3-2f6d9c0e7b41",
   "revision": 0,
   "last_node_id": 251,
-  "last_link_id": 317,
+  "last_link_id": 320,
   "nodes": [
     {
       "id": 1,
@@ -5451,7 +5451,7 @@
           "name": "output",
           "type": "LATENT",
           "links": [
-            230
+            318
           ]
         }
       ],
@@ -5727,7 +5727,7 @@
         {
           "name": "latents",
           "type": "LATENT",
-          "link": 230
+          "link": 320
         },
         {
           "name": "sigmas",
@@ -7317,6 +7317,84 @@
         false
       ],
       "title": "FULL-RES: stage-1 preview source"
+    },
+    {
+      "id": 229,
+      "type": "SolidMask",
+      "pos": [
+        4300,
+        4810
+      ],
+      "size": [
+        300,
+        110
+      ],
+      "flags": {},
+      "mode": 0,
+      "title": "Solid mask 1.0 (denoise every frame)",
+      "properties": {
+        "Node name for S&R": "SolidMask"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MASK",
+          "localized_name": "MASK",
+          "type": "MASK",
+          "links": [
+            319
+          ]
+        }
+      ],
+      "widgets_values": [
+        1.0,
+        64,
+        64
+      ]
+    },
+    {
+      "id": 228,
+      "type": "LTXVSetVideoLatentNoiseMasks",
+      "pos": [
+        4300,
+        4980
+      ],
+      "size": [
+        320,
+        100
+      ],
+      "flags": {},
+      "mode": 0,
+      "title": "Noise mask of ones (the tiled sampler needs one; no guide frames)",
+      "properties": {
+        "Node name for S&R": "LTXVSetVideoLatentNoiseMasks",
+        "cnr_id": "comfyui-ltxvideo"
+      },
+      "inputs": [
+        {
+          "name": "samples",
+          "localized_name": "samples",
+          "type": "LATENT",
+          "link": 318
+        },
+        {
+          "name": "masks",
+          "localized_name": "masks",
+          "type": "MASK",
+          "link": 319
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "localized_name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            320
+          ]
+        }
+      ],
+      "widgets_values": []
     }
   ],
   "links": [
@@ -8977,14 +9055,6 @@
       "CONDITIONING"
     ],
     [
-      230,
-      214,
-      0,
-      220,
-      3,
-      "LATENT"
-    ],
-    [
       231,
       218,
       0,
@@ -9655,6 +9725,30 @@
       172,
       0,
       "IMAGE"
+    ],
+    [
+      318,
+      214,
+      0,
+      228,
+      0,
+      "LATENT"
+    ],
+    [
+      319,
+      229,
+      0,
+      228,
+      1,
+      "MASK"
+    ],
+    [
+      320,
+      228,
+      0,
+      220,
+      3,
+      "LATENT"
     ]
   ],
   "groups": [
@@ -9769,7 +9863,7 @@
         3380,
         3320,
         1300,
-        1460
+        1790
       ],
       "color": "#3f789e",
       "font_size": 24,

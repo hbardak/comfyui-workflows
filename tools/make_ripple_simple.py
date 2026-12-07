@@ -71,7 +71,7 @@ SUBGRAPHS = [
     ("Stage 2 - x2 + refine details 3840x1600", sg_nodes(60, 61, 62, 63, 64, 65, 66, 67, 130, 131, 132, 133, 134, 135, 136)),
     ("FULL-RES stage 1 - Ripple tiled at plate size (+ path select)",
      sg_nodes(236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251)),
-    ("Final pass - temporal x2 + 3 steps at 0.33", [213, 214, 215, 216, 217, 218, 219, 220, 221, 223, 224, 225, 226, 227]),
+    ("Final pass - temporal x2 + 3 steps at 0.33", [213, 214, 215, 216, 217, 218, 219, 220, 221, 223, 224, 225, 226, 227, 228, 229]),
     ("8K - stage 3 (x2 + refine details 7680x3200)", [100, 101, 102, 103, 104, 105, 106, 107]),
     ("Back to ACEScg + local edit comp + viewer size", [108, 109, 70, 71, 121, 122, 170, 171, 172, 173, 85]),
 ]
