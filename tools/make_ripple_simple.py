@@ -27,14 +27,14 @@ def source_of(nid, iname):
 # ---------- 1. new top-level switches
 nid = [300]
 def boolean(title, value):
-    nid[0] += 1; clone(120, nid[0], title, [value]); return nid[0]
+    nid[0] += 1; clone(230, nid[0], title, [value]); return nid[0]
 B_KEY1 = boolean("KEY 1", True)
 B_KEY2 = boolean("KEY 2", True)
 B_KEY3 = boolean("KEY 3", True)
 B_S2K = boolean("STAGE-2 KEYS", True)
 B_8K = boolean("8K", False)
 B_LOCAL = boolean("LOCAL EDIT", False)
-N[120]["title"] = "ACEScct"; N[230]["title"] = "FULL-RES"; N[210]["title"] = "FINAL PASS"; N[211]["title"] = "TEMPORAL x2"
+N[230]["title"] = "FULL-RES"; N[210]["title"] = "FINAL PASS"; N[211]["title"] = "TEMPORAL x2"
 def number(title, value):
     nid[0] += 1
     n = dict(id=nid[0], type="PrimitiveFloat", title=title, pos=[0, 0], size=[480, 60], flags={}, mode=0,
@@ -67,10 +67,10 @@ for k in range(3):
         N[g]["title"] = (f"STAGE-2 KEY {k+1} guide" if g in S2_GUIDES else
                          f"{'FULL-RES ' if g >= 244 else ''}KEY {k+1} guide") + " (frame from the key's yRead)"
 # stage-2 key n is on when KEY n AND STAGE-2 KEYS: a boolean switch (KEY n ? STAGE-2 KEYS : false)
-nid[0] += 1; clone(120, nid[0], "false", [False]); C_FALSE = nid[0]
+nid[0] += 1; clone(230, nid[0], "false", [False]); C_FALSE = nid[0]
 AND = []
 for k, b in enumerate((B_KEY1, B_KEY2, B_KEY3)):
-    nid[0] += 1; n = clone(122, nid[0], f"KEY {k+1} and STAGE-2 KEYS", [False]); n["outputs"][0]["type"] = "BOOLEAN"
+    nid[0] += 1; n = clone(249, nid[0], f"KEY {k+1} and STAGE-2 KEYS", [False]); n["outputs"][0]["type"] = "BOOLEAN"
     link(b, 0, nid[0], "switch"); link(C_FALSE, 0, nid[0], "on_false"); link(B_S2K, 0, nid[0], "on_true"); AND.append(nid[0])
 link(B_8K, 0, 107, "switch"); link(B_LOCAL, 0, 71, "switch")
 N[107]["title"] = "8K: 4K result or stage 3"; N[71]["title"] = "LOCAL EDIT: result or matte comp"
@@ -83,7 +83,7 @@ def toggle(g, b):
     for slot, typ in enumerate(("CONDITIONING", "CONDITIONING", "LATENT")):
         users = [(L[x][3], N[L[x][3]]["inputs"][L[x][4]]["name"]) for x in list(N[g]["outputs"][slot]["links"])]
         sw_id[0] += 1; s = sw_id[0]
-        n = clone(122, s, f"{N[g]['title'][:24]}: on/off ({'positive' if slot == 0 else 'negative' if slot == 1 else 'latent'})", [False])
+        n = clone(249, s, f"{N[g]['title'][:24]}: on/off ({'positive' if slot == 0 else 'negative' if slot == 1 else 'latent'})", [False])
         n["outputs"][0]["type"] = typ
         link(b, 0, s, "switch"); link(srcs[slot][0], srcs[slot][1], s, "on_false"); link(g, slot, s, "on_true")
         for u, name in users: link(s, 0, u, name)
@@ -103,23 +103,22 @@ def sg_nodes(*ids):
     return out
 SUBGRAPHS = [
     ("Text encode (prompts)", [9, 10, 11]),
-    ("Encode for LTX (sRGB display or ACEScct, half + full res)",
-     [30, 31, 32, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 231, 232, 233, 234, 235] + M_IDX),
+    ("Sizes (half + full res) + key positions", [30, 31, 32, 231, 232] + M_IDX),
     ("Stage 1 - Ripple 1920x800 (keys 1/2/3)", sg_nodes(33, 34, 35, 36, 37, 38, 40, 41, 43, 44, 45, 46, 47, 48, 49, 50)),
     ("Stage 2 - x2 + refine details 3840x1600", sg_nodes(60, 61, 62, 63, 64, 65, 66, 67, 130, 131, 132, 133, 134, 135, 136) + [C_FALSE] + AND),
     ("FULL-RES stage 1 - Ripple tiled at plate size (+ path select)",
      sg_nodes(236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251)),
     ("Final pass - temporal x2 + 3 steps at 0.33", [213, 214, 215, 216, 217, 218, 219, 220, 221, 223, 224, 225, 226, 227, 228, 229]),
     ("8K - stage 3 (x2 + refine details 7680x3200)", [100, 101, 102, 103, 104, 105, 106, 107]),
-    ("Back to ACEScg + local edit comp + viewer size", [108, 109, 70, 71, 121, 122, 170, 171, 172, 173, 85]),
+    ("Local edit comp + viewer size", [108, 109, 70, 71, 85]),
 ]
 defs = []
 next_root = [500]
 next_link = [max(L) + 1000]
 def new_lid():
     next_link[0] += 1; return next_link[0]
-NAMES = {(20, 0): "plate (ACEScg)", (20, 7): "fps", (24, 1): "matte", (21, 0): "key 1", (22, 0): "key 2", (23, 0): "key 3",
-    (150, 0): "OCIO config", (120, 0): "WORKING ENCODING", (230, 0): "FULL-RES STAGE 1", (B_KEY2, 0): "KEY 2 on",
+NAMES = {(20, 0): "plate", (20, 7): "fps", (24, 1): "matte", (21, 0): "key 1", (22, 0): "key 2", (23, 0): "key 3",
+    (230, 0): "FULL-RES STAGE 1", (B_KEY2, 0): "KEY 2 on",
     (B_KEY3, 0): "KEY 3 on", (B_KEY1, 0): "KEY 1 on", (F_KEY[0], 0): "KEY 1 strength",
     (F_KEY[1], 0): "KEY 2 strength", (F_KEY[2], 0): "KEY 3 strength", (F_S2K, 0): "STAGE-2 KEYS strength",
     (M_IDX[0], 1): "key 1 index", (M_IDX[1], 1): "key 2 index", (M_IDX[2], 1): "key 3 index",
@@ -129,14 +128,14 @@ NAMES = {(20, 0): "plate (ACEScg)", (20, 7): "fps", (24, 1): "matte", (21, 0): "
     (2, 1): "Ripple guide factor", (3, 1): "refine guide factor", (12, 0): "model stage 1 (Ripple)",
     (13, 0): "model stage 2 (refine)", (14, 0): "VAE (fp32)", (6, 0): "spatial upscaler x2", (212, 0): "temporal upscaler x2",
     (32, 0): "half-res width", (32, 1): "half-res height", (32, 2): "frames", (232, 0): "full-res width",
-    (232, 1): "full-res height", (232, 2): "full-res frames", (153, 0): "plate for LTX (half res)", (156, 0): "key 1 for LTX",
-    (159, 0): "key 2 for LTX", (162, 0): "key 3 for LTX", (235, 0): "plate for LTX (full res)",
+    (232, 1): "full-res height", (232, 2): "full-res frames", (31, 0): "plate for LTX (half res)", (21, 0): "key 1", 
+    (231, 0): "plate for LTX (full res)",
     (40, 0): "stage-1 positive", (40, 1): "stage-1 negative", (47, 0): "sampler (euler)", (48, 0): "sigmas (8 steps)",
     (49, 0): "stage-1 latent", (50, 0): "stage-1 image", (60, 0): "stage-2 positive", (60, 1): "stage-2 negative",
     (66, 0): "stage-2 latent", (67, 0): "stage-2 image", (249, 0): "latent (stage 2 or full-res)",
     (250, 0): "image (stage 2 or full-res)", (251, 0): "stage-1 preview image", (224, 0): "image after final pass",
-    (107, 0): "result image (4K or 8K)", (71, 0): "final image (ACEScg)", (85, 0): "viewer image (max 3840)",
-    (173, 0): "stage-1 preview (ACEScg)"}
+    (107, 0): "result image (4K or 8K)", (71, 0): "final image", (85, 0): "viewer image (max 3840)",
+    (251, 0): "stage-1 preview image"}
 def short(n, slot):
     if n["type"] in {s["id"] for s in defs}:
         return n["outputs"][slot]["name"]
@@ -216,13 +215,13 @@ def group(title, ids, color):
     groups.append(dict(id=len(groups) + 1, title=title, bounding=[x0, y0, x1 - x0, y1 - y0], color=color, font_size=28, flags={}))
 for i in (20, 21, 22, 23, 24): N[i]["size"] = [420, 760]
 for i, t in ((20, "PLATE (read)"), (21, "KEY 1 (read) - its frame = its position"), (22, "KEY 2 (read) - its frame = its position"),
-             (23, "KEY 3 (read) - its frame = its position"), (24, "MATTE (read, alpha) - LOCAL EDIT only"), (150, "OCIO CONFIG"),
+             (23, "KEY 3 (read) - its frame = its position"), (24, "MATTE (read, alpha) - LOCAL EDIT only"),
              (7, "PROMPT stage 1 (Ripple)"), (8, "PROMPT stage 2 (refine, look only)")):
     N[i]["title"] = t
-stack([150, 20, 24], 0, 0); stack([21, 22, 23], 470, 0)
-group("1 · READ  (plate, keys 1/2/3, matte, OCIO config)", [150, 20, 24, 21, 22, 23], "#3f789e")
+stack([20, 24], 0, 0); stack([21, 22, 23], 470, 0)
+group("1 · READ  (plate, keys 1/2/3, matte)", [20, 24, 21, 22, 23], "#3f789e")
 for i in (7, 8): N[i]["size"] = [480, 220]
-switches = [B_KEY1, F_KEY[0], B_KEY2, F_KEY[1], B_KEY3, F_KEY[2], B_S2K, F_S2K, 230, 120, 210, 211, B_8K, B_LOCAL]
+switches = [B_KEY1, F_KEY[0], B_KEY2, F_KEY[1], B_KEY3, F_KEY[2], B_S2K, F_S2K, 230, 210, 211, B_8K, B_LOCAL]
 for i in switches: N[i]["size"] = [480, 60]
 y = stack([7, 8], 980, 0); stack(switches, 980, y + 40, gap=30)
 group("2 · SETTINGS  (prompts, keys, switches)", [7, 8] + switches, "#8A5A00")
@@ -239,16 +238,17 @@ N[90]["widgets_values"] = ["""## LTX-2.5 · LTX Ripple · edited keyframes -> pl
 
 Same workflow as `LTX-2.5_Ripple_Keyframes.json`, reorganised. Left to right:
 
-**1 · READ** - every yRead outputs **linear ACEScg**. SOURCE plate: source = its real colourspace (`sRGB - Display`
-for the PNG plate), target ACEScg. KEY 1/2/3: ACEScg -> ACEScg. **The frame you read on a key's yRead is where it goes in the shot**
-(index = key frame - plate first frame): to move key 2 to 1047, just read frame 1047 there. MATTE: only read with
-LOCAL EDIT on. **OCIO CONFIG**: path to your .ocio (also set it on the yRead / yWrite / yViewer nodes).
+**1 · READ** - **the yRead target is what LTX sees**: `sRGB - Display` by default (what Ripple is trained on).
+PLATE: sRGB - Display -> sRGB - Display (the PNG plate already is). KEY 1/2/3: ACEScg -> sRGB - Display.
+For ACEScct, set every yRead target to ACEScct and the yWrite / yViewer input to ACEScct.
+**The frame you read on a key's yRead is where it goes in the shot** (index = key frame - plate first frame): to move
+key 2 to 1047, just read frame 1047 there. MATTE: only read with LOCAL EDIT on.
+Set your OCIO config on every yRead, yWrite and yViewer (their own menus).
 
 **2 · SETTINGS** - the two prompts, then:
 - **KEY 1 / 2 / 3** on/off + **strength** (1.0 = strongest): used in stage 1 and FULL-RES.
 - **STAGE-2 KEYS** on/off + **strength**: the full-res keys in stage 2 (only with FULL-RES off); a key also needs its KEY switch.
 - **FULL-RES**: on = Ripple tiled at the plate size, full-res keys; off = 1920x800 stage 1 + stage 2.
-- **ACEScct**: off = LTX works in sRGB display through your OCIO view (default, what Ripple is trained on); on = ACEScct.
 - **FINAL PASS** (off) + **TEMPORAL x2**: light pass, sigmas 0.33/0.22/0.11/0, at 2x fps, then every 2nd frame.
 - **8K**: stage 3 to 7680x3200. **LOCAL EDIT**: result only inside the matte, original plate outside.
 
@@ -258,8 +258,9 @@ temporal upscalers, video VAE (non-conv) with fp32 compute, Gemma, KJ preview ov
 **4 · PROCESS** - subgraphs, double-click to open. Settings that live inside: tile sizes, sigmas, decode tiles,
 guide strengths. Out of memory: tiles 1536x1024 (samplers), decode 384/64/64/16.
 
-**5 · OUTPUT** - yWrite (linear ACEScg EXR, 1001 numbering), stage-1 preview MOV (sRGB display, reference fps),
-yViewer (result vs plate, longer side capped at 3840) and the stage-1 preview viewer.
+**5 · OUTPUT** - yWrite: input sRGB - Display -> output **ACEScg** EXR (inverse view; 1001 numbering). Stage-1 preview
+MOV (sRGB - Display, reference fps). yViewers in sRGB - Display (result vs plate, longer side capped at 3840).
+LOCAL EDIT comps in the working encoding (plate and result alike).
 
 **Wires are hidden** (a badge on each slot shows the connection). Show them again: right-click a slot -> Show Link(s).
 """]
