@@ -34,7 +34,7 @@ B_KEY3 = boolean("KEY 3", True)
 B_S2K = boolean("STAGE-2 KEYS", True)
 B_8K = boolean("8K", False)
 B_LOCAL = boolean("LOCAL EDIT", False)
-N[120]["title"] = "ACEScct"; N[230]["title"] = "FULL-RES"; N[210]["title"] = "FINAL PASS"; N[211]["title"] = "TEMPORAL x2"
+N[120]["title"] = "ACEScct"; N[230]["title"] = "FULL-RES"
 def number(title, value):
     nid[0] += 1
     n = dict(id=nid[0], type="PrimitiveFloat", title=title, pos=[0, 0], size=[480, 60], flags={}, mode=0,
@@ -93,6 +93,20 @@ for g, b in ((44, B_KEY1), (244, B_KEY1), (45, B_KEY2), (245, B_KEY2), (46, B_KE
              (131, AND[0]), (132, AND[1]), (133, AND[2])):
     toggled[g] = list(toggle(g, b))
 
+# the final pass (temporal upscaler + light pass) is left out of the simple file: it made the result worse.
+# Its output fed the 8K switch; that now takes the stage-2 / full-res image directly.
+def remove(nid):
+    n = N[nid]
+    for i in n.get("inputs", []):
+        if i["link"] is not None: unlink(i["link"])
+    for o in n.get("outputs", []):
+        for lid in list(o["links"]): unlink(lid)
+    d["nodes"].remove(n); del N[nid]
+for lid in list(N[224]["outputs"][0]["links"]):
+    b, name = L[lid][3], N[L[lid][3]]["inputs"][L[lid][4]]["name"]; link(250, 0, b, name)
+for i in (210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 223, 224, 225, 226, 227, 228, 229):
+    remove(i)
+
 FLAT = copy.deepcopy(d)  # reference for the check
 
 # ---------- 3. subgraphs
@@ -109,7 +123,6 @@ SUBGRAPHS = [
     ("Stage 2 - x2 + refine details 3840x1600", sg_nodes(60, 61, 62, 63, 64, 65, 66, 67, 130, 131, 132, 133, 134, 135, 136) + [C_FALSE] + AND),
     ("FULL-RES stage 1 - Ripple tiled at plate size (+ path select)",
      sg_nodes(236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251)),
-    ("Final pass - temporal x2 + 3 steps at 0.33", [213, 214, 215, 216, 217, 218, 219, 220, 221, 223, 224, 225, 226, 227, 228, 229]),
     ("8K - stage 3 (x2 + refine details 7680x3200)", [100, 101, 102, 103, 104, 105, 106, 107]),
     ("Back to ACEScg (switch) + local edit comp + viewer size", [108, 109, 70, 71, 121, 122, 172, 173, 85]),
 ]
@@ -233,11 +246,11 @@ for i in OCIO: N[i]["title"] = short_titles[i]; N[i]["size"] = [420, 260 if N[i]
 stack([151, 154, 157, 160, 233, 170], 0, ybottom + 200); stack([152, 155, 158, 161, 234, 171], 470, ybottom + 200)
 group("COLOUR  (yOCIO: set your OCIO config path on each node)", OCIO, "#3f789e")
 for i in (7, 8): N[i]["size"] = [480, 220]
-switches = [B_KEY1, F_KEY[0], B_KEY2, F_KEY[1], B_KEY3, F_KEY[2], B_S2K, F_S2K, 230, 120, 210, 211, B_8K, B_LOCAL]
+switches = [B_KEY1, F_KEY[0], B_KEY2, F_KEY[1], B_KEY3, F_KEY[2], B_S2K, F_S2K, 230, 120, B_8K, B_LOCAL]
 for i in switches: N[i]["size"] = [480, 60]
 y = stack([7, 8], 980, 0); stack(switches, 980, y + 40, gap=30)
 group("2 · SETTINGS  (prompts, keys, switches)", [7, 8] + switches, "#8A5A00")
-models = [1, 2, 3, 6, 212, 4, 14, 5, 12, 13]
+models = [1, 2, 3, 6, 4, 14, 5, 12, 13]
 stack(models, 1540, 0)
 group("3 · MODELS  (pick your files)", models, "#4f6f3f")
 stack(inst_ids, 2020, 0, gap=60)
@@ -262,11 +275,10 @@ yWrite / yViewer nodes); their menus work since nothing drives the path.
 - **STAGE-2 KEYS** on/off + **strength**: the full-res keys in stage 2 (only with FULL-RES off); a key also needs its KEY switch.
 - **FULL-RES**: on = Ripple tiled at the plate size, full-res keys; off = 1920x800 stage 1 + stage 2.
 - **ACEScct**: off = LTX works in sRGB display through your OCIO view (default, what Ripple is trained on); on = ACEScct.
-- **FINAL PASS** (off) + **TEMPORAL x2**: light pass, sigmas 0.33/0.22/0.11/0, at 2x fps, then every 2nd frame.
 - **8K**: stage 3 to 7680x3200. **LOCAL EDIT**: result only inside the matte, original plate outside.
 
-**3 · MODELS** - pick your files: LTX-2.5 distilled, Ripple LoRA (strength 1.35), refine-details LoRA, spatial and
-temporal upscalers, video VAE (non-conv) with fp32 compute, Gemma, KJ preview overrides.
+**3 · MODELS** - pick your files: LTX-2.5 distilled, Ripple LoRA (strength 1.35), refine-details LoRA, spatial
+upscaler x2, video VAE (non-conv) with fp32 compute, Gemma, KJ preview overrides.
 
 **4 · PROCESS** - subgraphs, double-click to open. Settings that live inside: tile sizes, sigmas, decode tiles,
 guide strengths. Out of memory: tiles 1536x1024 (samplers), decode 384/64/64/16.
