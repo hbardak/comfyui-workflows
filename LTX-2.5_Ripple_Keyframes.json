@@ -5263,7 +5263,7 @@
       "type": "PrimitiveBoolean",
       "pos": [
         3400,
-        3100
+        3400
       ],
       "size": [
         270,
@@ -5301,7 +5301,7 @@
       "type": "PrimitiveBoolean",
       "pos": [
         3400,
-        3210
+        3510
       ],
       "size": [
         270,
@@ -5341,7 +5341,7 @@
       "type": "LatentUpscaleModelLoader",
       "pos": [
         3400,
-        3320
+        3620
       ],
       "size": [
         400,
@@ -5372,7 +5372,7 @@
       "type": "LTXVLatentUpsampler",
       "pos": [
         3400,
-        3440
+        3740
       ],
       "size": [
         260,
@@ -5417,7 +5417,7 @@
       "type": "ComfySwitchNode",
       "pos": [
         3400,
-        3570
+        3870
       ],
       "size": [
         260,
@@ -5468,7 +5468,7 @@
       "type": "ComfyMathExpression",
       "pos": [
         3850,
-        3100
+        3400
       ],
       "size": [
         374.163671875,
@@ -5520,7 +5520,7 @@
       "type": "ComfySwitchNode",
       "pos": [
         3850,
-        3298
+        3598
       ],
       "size": [
         260,
@@ -5571,7 +5571,7 @@
       "type": "LTXVConditioning",
       "pos": [
         3850,
-        3400
+        3748
       ],
       "size": [
         260,
@@ -5658,7 +5658,7 @@
       "id": 218,
       "pos": [
         3850,
-        3570
+        3876
       ],
       "title": "Final pass: simple, 3 steps, denoise 0.33",
       "mode": 0,
@@ -5669,7 +5669,7 @@
       "type": "KSamplerSelect",
       "pos": [
         3850,
-        3720
+        4036
       ],
       "size": [
         330,
@@ -5700,7 +5700,7 @@
       "type": "LTXVTiledFusionSampler",
       "pos": [
         4300,
-        3100
+        3400
       ],
       "size": [
         330,
@@ -5777,7 +5777,7 @@
       "type": "VAEDecodeTiled",
       "pos": [
         4300,
-        3550
+        3850
       ],
       "size": [
         280,
@@ -5823,7 +5823,7 @@
       "type": "ComfySwitchNode",
       "pos": [
         4300,
-        4170
+        4500
       ],
       "size": [
         260,
@@ -5874,7 +5874,7 @@
       "type": "ComfySwitchNode",
       "pos": [
         4300,
-        4310
+        4650
       ],
       "size": [
         260,
@@ -5925,7 +5925,7 @@
       "type": "RebatchImages",
       "pos": [
         4300,
-        3750
+        4050
       ],
       "size": [
         300,
@@ -5964,7 +5964,7 @@
       "type": "ImageFromBatch",
       "pos": [
         4300,
-        3890
+        4200
       ],
       "size": [
         300,
@@ -6004,7 +6004,7 @@
       "type": "RebatchImages",
       "pos": [
         4300,
-        4030
+        4350
       ],
       "size": [
         300,
@@ -9767,9 +9767,9 @@
       "title": "FINAL PASS (4K) - temporal x2 + 3 steps at 0.33 + every 2nd frame",
       "bounding": [
         3380,
-        3020,
+        3320,
         1300,
-        1420
+        1460
       ],
       "color": "#3f789e",
       "font_size": 24,
