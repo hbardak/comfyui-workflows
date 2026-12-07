@@ -1,0 +1,226 @@
+"""Build LTX-2.5_Ripple_Keyframes_Simple.json from the advanced Ripple workflow: switches, subgraphs, tidy layout.
+
+Usage: python tools/make_ripple_simple.py LTX-2.5_Ripple_Keyframes.json LTX-2.5_Ripple_Keyframes_Simple.json [flat_ref.json]
+The optional third path receives the flat graph (with the new switches) that the simple file must match:
+python tools/verify_subgraphs.py LTX-2.5_Ripple_Keyframes_Simple.json flat_ref.json
+"""
+import copy, json, sys, uuid
+src, dst = sys.argv[1], sys.argv[2]
+d = json.load(open(src)); N = {n["id"]: n for n in d["nodes"]}; links = d["links"]; L = {l[0]: l for l in links}
+def unlink(lid):
+    l = L.pop(lid); links.remove(l)
+    N[l[1]]["outputs"][l[2]]["links"].remove(lid); N[l[3]]["inputs"][l[4]]["link"] = None
+def link(a, aslot, b, bname):
+    A, B = N[a], N[b]; inp = next(x for x in B["inputs"] if x["name"] == bname)
+    if inp["link"] is not None: unlink(inp["link"])
+    lid = max(L) + 1; l = [lid, a, aslot, b, B["inputs"].index(inp), A["outputs"][aslot]["type"]]
+    links.append(l); L[lid] = l; A["outputs"][aslot]["links"].append(lid); inp["link"] = lid
+def clone(srcid, nid, title, widgets=None):
+    n = copy.deepcopy(N[srcid]); n["id"] = nid; n["title"] = title; n["mode"] = 0; n["flags"] = {}
+    for i in n.get("inputs", []): i["link"] = None
+    for o in n.get("outputs", []): o["links"] = []
+    if widgets is not None: n["widgets_values"] = widgets
+    d["nodes"].append(n); N[nid] = n; return n
+def source_of(nid, iname):
+    i = next(x for x in N[nid]["inputs"] if x["name"] == iname); l = L[i["link"]]; return l[1], l[2]
+
+# ---------- 1. new top-level switches
+nid = [300]
+def boolean(title, value):
+    nid[0] += 1; clone(120, nid[0], title, [value]); return nid[0]
+B_KEY2 = boolean("KEY 2 (frame 1041)? on = guide at index 40 in stage 1 / full-res stage 1", True)
+B_KEY3 = boolean("KEY 3 (frame 1123)? on = guide at index 122 in stage 1 / full-res stage 1", True)
+B_S2K = boolean("STAGE-2 KEYS? on = keys 1/2/3 at full res in stage 2 (1920x800 path only)", True)
+B_8K = boolean("8K? on = stage 3 to 7680x3200 (default off = 3840x1600)", False)
+B_LOCAL = boolean("LOCAL EDIT? on = result only inside the MATTE, original plate outside", False)
+link(B_8K, 0, 107, "switch"); link(B_LOCAL, 0, 71, "switch")
+N[107]["title"] = "8K: 4K result or stage 3"; N[71]["title"] = "LOCAL EDIT: result or matte comp"
+
+# ---------- 2. guide toggles: a guide becomes on/off with three lazy switches (positive, negative, latent)
+sw_id = [400]
+def toggle(g, b):
+    N[g]["mode"] = 0
+    srcs = [source_of(g, "positive"), source_of(g, "negative"), source_of(g, "latent")]
+    for slot, typ in enumerate(("CONDITIONING", "CONDITIONING", "LATENT")):
+        users = [(L[x][3], N[L[x][3]]["inputs"][L[x][4]]["name"]) for x in list(N[g]["outputs"][slot]["links"])]
+        sw_id[0] += 1; s = sw_id[0]
+        n = clone(122, s, f"{N[g]['title'][:24]}: on/off ({'positive' if slot == 0 else 'negative' if slot == 1 else 'latent'})", [False])
+        n["outputs"][0]["type"] = typ
+        link(b, 0, s, "switch"); link(srcs[slot][0], srcs[slot][1], s, "on_false"); link(g, slot, s, "on_true")
+        for u, name in users: link(s, 0, u, name)
+        yield s
+toggled = {}
+for g, b in ((45, B_KEY2), (245, B_KEY2), (46, B_KEY3), (246, B_KEY3), (131, B_S2K), (132, B_S2K), (133, B_S2K)):
+    toggled[g] = list(toggle(g, b))
+for g in (45, 46): N[g]["title"] = N[g]["title"].split(" (bypassed")[0]
+for g in (132, 133): N[g]["title"] = N[g]["title"].split(" (bypassed")[0]
+
+FLAT = copy.deepcopy(d)  # reference for the check
+
+# ---------- 3. subgraphs
+def sg_nodes(*ids):
+    out = []
+    for i in ids:
+        out.append(i); out += toggled.get(i, [])
+    return out
+SUBGRAPHS = [
+    ("Text encode (prompts)", [9, 10, 11]),
+    ("Encode for LTX (sRGB display or ACEScct, half + full res)",
+     [30, 31, 32, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 231, 232, 233, 234, 235]),
+    ("Stage 1 - Ripple 1920x800 (keys 1/2/3)", sg_nodes(33, 34, 35, 36, 37, 38, 40, 41, 43, 44, 45, 46, 47, 48, 49, 50)),
+    ("Stage 2 - x2 + refine details 3840x1600", sg_nodes(60, 61, 62, 63, 64, 65, 66, 67, 130, 131, 132, 133, 134, 135, 136)),
+    ("FULL-RES stage 1 - Ripple tiled at plate size (+ path select)",
+     sg_nodes(236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251)),
+    ("Final pass - temporal x2 + 3 steps at 0.33", [213, 214, 215, 216, 217, 218, 219, 220, 221, 223, 224, 225, 226, 227]),
+    ("8K - stage 3 (x2 + refine details 7680x3200)", [100, 101, 102, 103, 104, 105, 106, 107]),
+    ("Back to ACEScg + local edit comp + viewer size", [108, 109, 70, 71, 121, 122, 170, 171, 172, 173, 85]),
+]
+defs = []
+next_root = [500]
+next_link = [max(L) + 1000]
+def new_lid():
+    next_link[0] += 1; return next_link[0]
+NAMES = {(20, 0): "plate (ACEScg)", (20, 7): "fps", (24, 1): "matte", (21, 0): "key 1", (22, 0): "key 2", (23, 0): "key 3",
+    (150, 0): "OCIO config", (120, 0): "WORKING ENCODING", (230, 0): "FULL-RES STAGE 1", (B_KEY2, 0): "KEY 2 on",
+    (B_KEY3, 0): "KEY 3 on", (B_S2K, 0): "STAGE-2 KEYS on", (210, 0): "FINAL PASS on", (211, 0): "TEMPORAL x2 on",
+    (B_8K, 0): "8K on", (B_LOCAL, 0): "LOCAL EDIT on", (5, 0): "text encoder", (7, 0): "prompt stage 1", (8, 0): "prompt stage 2",
+    (9, 0): "positive stage 1", (10, 0): "negative", (11, 0): "positive stage 2", (1, 0): "model (distilled)",
+    (2, 1): "Ripple guide factor", (3, 1): "refine guide factor", (12, 0): "model stage 1 (Ripple)",
+    (13, 0): "model stage 2 (refine)", (14, 0): "VAE (fp32)", (6, 0): "spatial upscaler x2", (212, 0): "temporal upscaler x2",
+    (32, 0): "half-res width", (32, 1): "half-res height", (32, 2): "frames", (232, 0): "full-res width",
+    (232, 1): "full-res height", (232, 2): "full-res frames", (153, 0): "plate for LTX (half res)", (156, 0): "key 1 for LTX",
+    (159, 0): "key 2 for LTX", (162, 0): "key 3 for LTX", (235, 0): "plate for LTX (full res)",
+    (40, 0): "stage-1 positive", (40, 1): "stage-1 negative", (47, 0): "sampler (euler)", (48, 0): "sigmas (8 steps)",
+    (49, 0): "stage-1 latent", (50, 0): "stage-1 image", (60, 0): "stage-2 positive", (60, 1): "stage-2 negative",
+    (66, 0): "stage-2 latent", (67, 0): "stage-2 image", (249, 0): "latent (stage 2 or full-res)",
+    (250, 0): "image (stage 2 or full-res)", (251, 0): "stage-1 preview image", (224, 0): "image after final pass",
+    (107, 0): "result image (4K or 8K)", (71, 0): "final image (ACEScg)", (85, 0): "viewer image (max 3840)",
+    (173, 0): "stage-1 preview (ACEScg)"}
+def short(n, slot):
+    if n["type"] in {s["id"] for s in defs}:
+        return n["outputs"][slot]["name"]
+    if (n["id"], slot) in NAMES: return NAMES[(n["id"], slot)]
+    t = (n.get("title") or n["type"]).split(" - ")[0].split(" (")[0].split("? ")[0][:34]
+    return t + (f" · {n['outputs'][slot]['name']}" if len(n["outputs"]) > 1 else "")
+def collapse(name, ids):
+    ids = set(ids); u = str(uuid.uuid4())
+    inner = [copy.deepcopy(N[i]) for i in sorted(ids)]; I = {n["id"]: n for n in inner}
+    internal = [l for l in links if l[1] in ids and l[3] in ids]
+    incoming = [l for l in links if l[1] not in ids and l[3] in ids]
+    outgoing = [l for l in links if l[1] in ids and l[3] not in ids]
+    sg_links = [dict(id=l[0], origin_id=l[1], origin_slot=l[2], target_id=l[3], target_slot=l[4], type=l[5]) for l in internal]
+    ins, in_keys, names = [], {}, set()
+    def uniq(s):
+        b, k = s, 2
+        while s in names: s = f"{b} {k}"; k += 1
+        names.add(s); return s
+    for l in incoming:
+        key = (l[1], l[2])
+        if key not in in_keys:
+            in_keys[key] = len(ins)
+            nm = uniq(short(N[l[1]], l[2]))
+            ins.append(dict(id=f"{u[:8]}-in-{len(ins)}", name=nm, label=nm, type=l[5], linkIds=[], pos=[260, 60 + 24 * len(ins)]))
+        k = in_keys[key]; nl = new_lid()
+        sg_links.append(dict(id=nl, origin_id=-10, origin_slot=k, target_id=l[3], target_slot=l[4], type=l[5]))
+        ins[k]["linkIds"].append(nl); I[l[3]]["inputs"][l[4]]["link"] = nl
+    names = set(); outs, out_keys = [], {}
+    for l in outgoing:
+        key = (l[1], l[2])
+        if key not in out_keys:
+            out_keys[key] = len(outs); nm = uniq(short(N[l[1]], l[2])); nl = new_lid()
+            outs.append(dict(id=f"{u[:8]}-out-{len(outs)}", name=nm, label=nm, type=l[5], linkIds=[nl], pos=[0, 0]))
+            sg_links.append(dict(id=nl, origin_id=l[1], origin_slot=l[2], target_id=-20, target_slot=out_keys[key], type=l[5]))
+            I[l[1]]["outputs"][l[2]]["links"].append(nl)
+        I[l[1]]["outputs"][l[2]]["links"].remove(l[0])
+    # tidy positions inside the subgraph
+    mx = min(n["pos"][0] for n in inner); my = min(n["pos"][1] for n in inner)
+    for n in inner: n["pos"] = [n["pos"][0] - mx + 420, n["pos"][1] - my + 40]
+    right = max(n["pos"][0] + (n.get("size") or [300])[0] for n in inner) + 120
+    for k, o in enumerate(outs): o["pos"] = [right + 20, 60 + 24 * k]
+    defs.append(dict(id=u, version=1, state=dict(lastGroupId=0, lastNodeId=max(ids), lastLinkId=max(x["id"] for x in sg_links), lastRerouteId=0),
+                     revision=0, config={}, name=name,
+                     inputNode=dict(id=-10, bounding=[40, 40, 220, 40 + 24 * max(1, len(ins))]),
+                     outputNode=dict(id=-20, bounding=[right, 40, 220, 40 + 24 * max(1, len(outs))]),
+                     inputs=ins, outputs=outs, widgets=[], nodes=inner, groups=[], links=sg_links, reroutes=[], extra={}))
+    # root: replace the nodes by one instance node
+    next_root[0] += 1; r = next_root[0]
+    inst = dict(id=r, type=u, title=name, pos=[0, 0], size=[400, 46 + 22 * max(len(ins), len(outs))], flags={}, mode=0,
+                properties={}, widgets_values=[],
+                inputs=[dict(name=i["name"], label=i["label"], type=i["type"], link=None) for i in ins],
+                outputs=[dict(name=o["name"], label=o["label"], type=o["type"], links=[]) for o in outs])
+    for l in internal: links.remove(l); del L[l[0]]
+    for i in ids: d["nodes"].remove(N[i]); del N[i]
+    d["nodes"].append(inst); N[r] = inst
+    done = set()
+    for l in incoming:
+        key = (l[1], l[2]); k = in_keys[key]
+        if key in done:
+            links.remove(l); del L[l[0]]; N[l[1]]["outputs"][l[2]]["links"].remove(l[0]); continue
+        done.add(key); l[3] = r; l[4] = k; inst["inputs"][k]["link"] = l[0]
+    for l in outgoing:
+        k = out_keys[(l[1], l[2])]; l[1] = r; l[2] = k; inst["outputs"][k]["links"].append(l[0])
+    return r
+inst_ids = [collapse(nm, ids) for nm, ids in SUBGRAPHS]
+
+# ---------- 4. root layout
+def sz(n): s = n.get("size"); return s if isinstance(s, list) and len(s) >= 2 else [300, 100]
+def stack(ids, x, y, gap=40):
+    for i in ids:
+        N[i]["pos"] = [x, y]; y += sz(N[i])[1] + gap
+    return y
+groups = []
+def group(title, ids, color):
+    x0 = min(N[i]["pos"][0] for i in ids) - 20; y0 = min(N[i]["pos"][1] for i in ids) - 80
+    x1 = max(N[i]["pos"][0] + sz(N[i])[0] for i in ids) + 20; y1 = max(N[i]["pos"][1] + sz(N[i])[1] for i in ids) + 20
+    groups.append(dict(id=len(groups) + 1, title=title, bounding=[x0, y0, x1 - x0, y1 - y0], color=color, font_size=28, flags={}))
+for i in (20, 21, 22, 23, 24): N[i]["size"] = [420, 760]
+stack([150, 20, 24], 0, 0); stack([21, 22, 23], 470, 0)
+group("1 · READ  (plate, keys 1/2/3, matte, OCIO config)", [150, 20, 24, 21, 22, 23], "#3f789e")
+for i in (7, 8): N[i]["size"] = [480, 220]
+switches = [120, 230, B_KEY2, B_KEY3, B_S2K, 210, 211, B_8K, B_LOCAL]
+for i in switches: N[i]["size"] = [480, 60]
+y = stack([7, 8], 980, 0); stack(switches, 980, y + 40, gap=30)
+group("2 · SETTINGS  (prompts + every switch)", [7, 8] + switches, "#8A5A00")
+models = [1, 2, 3, 6, 212, 4, 14, 5, 12, 13]
+stack(models, 1540, 0)
+group("3 · MODELS  (pick your files)", models, "#4f6f3f")
+stack(inst_ids, 2020, 0, gap=60)
+group("4 · PROCESS  (subgraphs: double-click to open)", inst_ids, "#555555")
+for i in (81, 141): N[i]["size"] = [900, 760]
+stack([80, 140], 2520, 0); stack([81, 141], 2980, 0)
+group("5 · OUTPUT  (yWrite + yViewer)", [80, 140, 81, 141], "#7a3f5f")
+N[90]["pos"] = [-860, 0]; N[90]["size"] = [820, 1500]
+N[90]["widgets_values"] = ["""## LTX-2.5 · LTX Ripple · edited keyframes -> plate (simple layout)
+
+Same workflow as `LTX-2.5_Ripple_Keyframes.json`, reorganised. Left to right:
+
+**1 · READ** - every yRead outputs **linear ACEScg**. SOURCE plate: source = its real colourspace (`sRGB - Display`
+for the PNG plate), target ACEScg. KEY 1/2/3 (1001 / 1041 / 1123): ACEScg -> ACEScg. MATTE: only read with
+LOCAL EDIT on. **OCIO CONFIG**: path to your .ocio (also set it on the yRead / yWrite / yViewer nodes).
+
+**2 · SETTINGS** - the two prompts, then every switch:
+- **WORKING ENCODING**: off = sRGB display through your OCIO view (default, what Ripple is trained on), on = ACEScct.
+- **FULL-RES STAGE 1**: on = Ripple tiled at the plate size with the full-res keys; off = 1920x800 + stage 2.
+- **KEY 2 / KEY 3**: guides at index 40 / 122 (frame - 1001). **STAGE-2 KEYS**: full-res keys in stage 2 (off path only).
+- **FINAL PASS** + **TEMPORAL x2**: light pass (3 steps, 0.33) at 2x fps, then every 2nd frame.
+- **8K**: stage 3 to 7680x3200. **LOCAL EDIT**: result only inside the matte.
+
+**3 · MODELS** - pick your files: LTX-2.5 distilled, Ripple LoRA (strength 1.35), refine-details LoRA, spatial and
+temporal upscalers, video VAE (non-conv) with fp32 compute, Gemma, KJ preview overrides.
+
+**4 · PROCESS** - subgraphs, double-click to open. Settings that live inside: tile sizes, sigmas, decode tiles,
+guide strengths. Out of memory: tiles 1536x1024 (samplers), decode 384/64/64/16.
+
+**5 · OUTPUT** - yWrite (linear ACEScg EXR, 1001 numbering), stage-1 preview MOV (sRGB display, reference fps),
+yViewer (result vs plate, longer side capped at 3840) and the stage-1 preview viewer.
+
+**Hide the wires**: canvas toolbar (bottom right) -> link visibility, or Settings -> Lite Graph -> Link Render Mode -> Hidden.
+"""]
+d["groups"] = groups
+d["definitions"] = {"subgraphs": defs}
+d["last_node_id"] = max(max(N), max(max(x["id"] for x in s["nodes"]) for s in defs))
+d["last_link_id"] = max([l[0] for l in links] + [x["id"] for s in defs for x in s["links"]])
+d["id"] = "0b8e3f6c-4a21-4d7e-9c55-2f1a7b6d9e30"; d["extra"] = {"ds": {"scale": 0.45, "offset": [900, 120]}}
+json.dump(d, open(dst, "w"), indent=2)
+if len(sys.argv) > 3: json.dump(FLAT, open(sys.argv[3], "w"))
+print("root nodes", len(d["nodes"]), "root links", len(links), "subgraphs", [(s["name"][:22], len(s["nodes"]), len(s["inputs"]), len(s["outputs"])) for s in defs])
