@@ -714,6 +714,12 @@
             152,
             161
           ]
+        },
+        {
+          "localized_name": "crop_info",
+          "name": "crop_info",
+          "type": "NK_CROP_INFO",
+          "links": []
         }
       ],
       "properties": {
@@ -734,7 +740,8 @@
         false,
         1.0,
         1.0,
-        "data"
+        "data",
+        ""
       ]
     },
     {
@@ -814,6 +821,12 @@
           "name": "time_stretch",
           "type": "INT",
           "links": []
+        },
+        {
+          "localized_name": "crop_info",
+          "name": "crop_info",
+          "type": "NK_CROP_INFO",
+          "links": []
         }
       ],
       "properties": {
@@ -834,7 +847,8 @@
         false,
         1.0,
         1.0,
-        "data"
+        "data",
+        ""
       ]
     },
     {
@@ -914,6 +928,12 @@
           "name": "time_stretch",
           "type": "INT",
           "links": []
+        },
+        {
+          "localized_name": "crop_info",
+          "name": "crop_info",
+          "type": "NK_CROP_INFO",
+          "links": []
         }
       ],
       "properties": {
@@ -934,7 +954,8 @@
         false,
         1.0,
         1.0,
-        "data"
+        "data",
+        ""
       ]
     },
     {
@@ -1014,6 +1035,12 @@
           "name": "time_stretch",
           "type": "INT",
           "links": []
+        },
+        {
+          "localized_name": "crop_info",
+          "name": "crop_info",
+          "type": "NK_CROP_INFO",
+          "links": []
         }
       ],
       "properties": {
@@ -1034,7 +1061,8 @@
         false,
         1.0,
         1.0,
-        "data"
+        "data",
+        ""
       ]
     },
     {
@@ -1113,6 +1141,12 @@
           "name": "time_stretch",
           "type": "INT",
           "links": []
+        },
+        {
+          "localized_name": "crop_info",
+          "name": "crop_info",
+          "type": "NK_CROP_INFO",
+          "links": []
         }
       ],
       "properties": {
@@ -1133,7 +1167,8 @@
         true,
         1.0,
         1.0,
-        "data"
+        "data",
+        ""
       ]
     },
     {

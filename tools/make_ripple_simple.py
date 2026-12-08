@@ -1,10 +1,15 @@
 """Build LTX-2.5_Ripple_Keyframes_Simple.json from the advanced Ripple workflow: switches, subgraphs, tidy layout.
 
 Usage: python tools/make_ripple_simple.py LTX-2.5_Ripple_Keyframes.json LTX-2.5_Ripple_Keyframes_Simple.json [flat_ref.json]
+       python tools/make_ripple_simple.py LTX-2.5_Ripple_Keyframes.json LTX-2.5_Ripple_Keyframes_Kandinsky_Simple.json [flat_ref.json] --kandinsky
+--kandinsky: Ripple stage 1 at 1920x800, then yKandinsky VSR (vfx_utility) writes the EXRs; no LTX stage 2 / refine / 8K,
+no full-res stage 1, no local edit.
 The optional third path receives the flat graph (with the new switches) that the simple file must match:
 python tools/verify_subgraphs.py LTX-2.5_Ripple_Keyframes_Simple.json flat_ref.json
 """
 import copy, json, sys, uuid
+KSR = "--kandinsky" in sys.argv
+sys.argv = [a for a in sys.argv if a != "--kandinsky"]
 src, dst = sys.argv[1], sys.argv[2]
 d = json.load(open(src)); N = {n["id"]: n for n in d["nodes"]}; links = d["links"]; L = {l[0]: l for l in links}
 def unlink(lid):
@@ -106,6 +111,44 @@ for lid in list(N[224]["outputs"][0]["links"]):
     b, name = L[lid][3], N[L[lid][3]]["inputs"][L[lid][4]]["name"]; link(250, 0, b, name)
 for i in (210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 223, 224, 225, 226, 227, 228, 229):
     remove(i)
+
+if KSR:
+    def raw(nid, typ, title, inputs, outputs, widgets, size, props=None):
+        n = dict(id=nid, type=typ, title=title, pos=[0, 0], size=size, flags={}, mode=0,
+                 properties=props or {"Node name for S&R": typ},
+                 inputs=[dict(name=a, localized_name=a, type=t, link=None) for a, t in inputs],
+                 outputs=[dict(name=a, localized_name=a, type=t, links=[]) for a, t in outputs], widgets_values=widgets)
+        d["nodes"].append(n); N[nid] = n; return n
+    raw(600, "yKandinskyVSRLoader", "yKandinsky VSR Loader", [], [("models", "YKSR_VIDEO")],
+        ["kandinsky-sr/kandinsky6_vsr_2.0_distilled2steps_bf16.safetensors", "kandinsky-sr/kandinsky_kvae_3d_2.0_t4s16_bf16.safetensors",
+         "kandinsky-sr/kandinsky6_sr_latent_upscaler_x2_bf16.safetensors", "kandinsky-sr/kandinsky6_sr_latent_upscaler_x4_bf16.safetensors", "none"],
+        [420, 190], {"Node name for S&R": "yKandinskyVSRLoader", "aux_id": "hbardak/vfx_utility"})
+    raw(601, "yKandinskyVSR", "yKandinsky VSR - scale 2x = 3840x1600, 4x = 7680x3200; writes the EXRs",
+        [("models", "YKSR_VIDEO"), ("images", "IMAGE")], [("path", "STRING"), ("preview", "IMAGE"), ("info", "STRING")],
+        ["2x", 42, "fixed", "ACEScg", "detail transfer", "filmic", 16.0, 1.0, "luma", 0.9, "bicubic",
+         "vfx_utility/ksr/ripple.####.exr", 1001, True, "zip", 0.2, "fast", "pixels", 361],
+        [440, 660], {"Node name for S&R": "yKandinskyVSR", "aux_id": "hbardak/vfx_utility"})
+    raw(602, "PreviewImage", "Kandinsky preview (first frame, display proxy)", [("images", "IMAGE")], [], [], [460, 380])
+    raw(603, "PreviewAny", "Kandinsky info (frames, timings, low-frequency error, detail added)", [("source", "*")], [], [], [460, 220])
+    nid[0] += 1; m = copy.deepcopy(MATH); m.update(id=604, title="frames without padding = frame count - pad frames", pos=[0, 0])
+    d["nodes"].append(m); N[604] = m
+    raw(605, "ImageFromBatch", "Cut the padding (LTX needs 8n+1 frames, Kandinsky writes every frame it gets)",
+        [("image", "IMAGE")], [("IMAGE", "IMAGE")], [0, 4096], [320, 100])
+    widget_input(605, "length", "INT"); widget_input(601, "start_frame", "INT")
+    # no full-res path here: the stage-1 preview / result is the 1920x800 stage 1
+    for lid in list(N[251]["outputs"][0]["links"]):
+        b, name = L[lid][3], N[L[lid][3]]["inputs"][L[lid][4]]["name"]; link(50, 0, b, name)
+    link(20, 4, 604, "values.a"); link(20, 8, 604, "values.b"); link(604, 1, 605, "length")
+    link(173, 0, 605, "image"); link(600, 0, 601, "models"); link(605, 0, 601, "images"); link(20, 6, 601, "start_frame")
+    link(601, 1, 602, "images"); link(601, 2, 603, "source")
+    keep, todo = set(), [140, 141, 601, 602, 603]
+    while todo:
+        i = todo.pop()
+        if i in keep: continue
+        keep.add(i)
+        todo += [L[x["link"]][1] for x in N[i].get("inputs", []) if x.get("link") is not None]
+    keep.add(90)
+    for i in [n["id"] for n in d["nodes"] if n["id"] not in keep]: remove(i)
 
 FLAT = copy.deepcopy(d)  # reference for the check
 
@@ -217,6 +260,14 @@ def collapse(name, ids):
     for l in outgoing:
         k = out_keys[(l[1], l[2])]; l[1] = r; l[2] = k; inst["outputs"][k]["links"].append(l[0])
     return r
+if KSR:
+    SUBGRAPHS = [(nm, ids) for nm, ids in SUBGRAPHS if not nm.startswith("Back to ACEScg")] + [
+        ("Stage-1 result back to ACEScg (switch) + cut the padding", [172, 173, 604, 605])]
+    SUBGRAPHS = [(nm.replace(" (sRGB display or ACEScct) + key positions", " + key positions"), [i for i in ids if i in N])
+                 for nm, ids in SUBGRAPHS]
+    SUBGRAPHS = [(nm, ids) for nm, ids in SUBGRAPHS if ids]
+    NAMES.update({(173, 0): "stage-1 result (ACEScg)", (605, 0): "result without padding", (20, 4): "frame count",
+                  (20, 8): "pad frames", (50, 0): "stage-1 image", (31, 0): "plate half res (ACEScg)", (172, 0): "stage-1 ACEScct -> ACEScg"})
 inst_ids = [collapse(nm, ids) for nm, ids in SUBGRAPHS]
 
 # ---------- 4. root layout
@@ -230,34 +281,44 @@ def group(title, ids, color):
     x0 = min(N[i]["pos"][0] for i in ids) - 20; y0 = min(N[i]["pos"][1] for i in ids) - 80
     x1 = max(N[i]["pos"][0] + sz(N[i])[0] for i in ids) + 20; y1 = max(N[i]["pos"][1] + sz(N[i])[1] for i in ids) + 20
     groups.append(dict(id=len(groups) + 1, title=title, bounding=[x0, y0, x1 - x0, y1 - y0], color=color, font_size=28, flags={}))
-for i in (20, 21, 22, 23, 24): N[i]["size"] = [420, 760]
+for i in (20, 21, 22, 23, 24):
+    if i in N: N[i]["size"] = [420, 760]
 for i, t in ((20, "PLATE (read)"), (21, "KEY 1 (read) - its frame = its position"), (22, "KEY 2 (read) - its frame = its position"),
              (23, "KEY 3 (read) - its frame = its position"), (24, "MATTE (read, alpha) - LOCAL EDIT only"),
              (7, "PROMPT stage 1 (Ripple)"), (8, "PROMPT stage 2 (refine, look only)")):
-    N[i]["title"] = t
-ybottom = stack([20, 24], 0, 0); ybottom = max(ybottom, stack([21, 22, 23], 470, 0))
-group("1 · READ  (plate, keys 1/2/3, matte)", [20, 24, 21, 22, 23], "#3f789e")
-OCIO = [151, 152, 154, 155, 157, 158, 160, 161, 233, 234, 170, 171]
+    if i in N: N[i]["title"] = t
+def present(ids): return [i for i in ids if i in N]
+ybottom = stack(present([20, 24]), 0, 0); ybottom = max(ybottom, stack([21, 22, 23], 470, 0))
+group("1 · READ  (plate, keys 1/2/3" + (")" if KSR else ", matte)"), present([20, 24, 21, 22, 23]), "#3f789e")
+OCIO = present([151, 152, 154, 155, 157, 158, 160, 161, 233, 234, 170, 171])
 short_titles = {151: "PLATE -> display", 152: "PLATE -> ACEScct", 154: "KEY 1 -> display", 155: "KEY 1 -> ACEScct",
                 157: "KEY 2 -> display", 158: "KEY 2 -> ACEScct", 160: "KEY 3 -> display", 161: "KEY 3 -> ACEScct",
                 233: "PLATE full res -> display", 234: "PLATE full res -> ACEScct", 170: "RESULT display -> ACEScg (inverse)",
                 171: "PREVIEW display -> ACEScg (inverse)"}
 for i in OCIO: N[i]["title"] = short_titles[i]; N[i]["size"] = [420, 260 if N[i]["type"] == "yOCIODisplay" else 140]
-stack([151, 154, 157, 160, 233, 170], 0, ybottom + 200); stack([152, 155, 158, 161, 234, 171], 470, ybottom + 200)
+stack(present([151, 154, 157, 160, 233, 170]), 0, ybottom + 200); stack(present([152, 155, 158, 161, 234, 171]), 470, ybottom + 200)
 group("COLOUR  (yOCIO: set your OCIO config path on each node)", OCIO, "#3f789e")
-for i in (7, 8): N[i]["size"] = [480, 220]
-switches = [B_KEY1, F_KEY[0], B_KEY2, F_KEY[1], B_KEY3, F_KEY[2], B_S2K, F_S2K, 230, 260, 120, B_8K, B_LOCAL]
+for i in present([7, 8]): N[i]["size"] = [480, 220]
+switches = present([B_KEY1, F_KEY[0], B_KEY2, F_KEY[1], B_KEY3, F_KEY[2], B_S2K, F_S2K, 230, 260, 120, B_8K, B_LOCAL])
 for i in switches: N[i]["size"] = [480, 60]
-y = stack([7, 8], 980, 0); stack(switches, 980, y + 40, gap=30)
-group("2 · SETTINGS  (prompts, keys, switches)", [7, 8] + switches, "#8A5A00")
-models = [1, 2, 3, 6, 4, 14, 5, 12, 13]
+y = stack(present([7, 8]), 980, 0); stack(switches, 980, y + 40, gap=30)
+group("2 · SETTINGS  (prompts, keys, switches)", present([7, 8]) + switches, "#8A5A00")
+models = present([1, 2, 3, 6, 4, 14, 5, 12, 13])
 stack(models, 1540, 0)
 group("3 · MODELS  (pick your files)", models, "#4f6f3f")
 stack(inst_ids, 2020, 0, gap=60)
 group("4 · PROCESS  (subgraphs: double-click to open)", inst_ids, "#555555")
-for i in (81, 141): N[i]["size"] = [900, 760]
-stack([80, 140], 2520, 0); stack([81, 141], 2980, 0)
-group("5 · OUTPUT  (yWrite + yViewer)", [80, 140, 81, 141], "#7a3f5f")
+if KSR:
+    N[141]["size"] = [900, 760]; N[140]["title"] = "STAGE-1 PREVIEW MOV (sRGB - Display, reference fps)"
+    N[141]["title"] = "STAGE-1 PREVIEW viewer (1920x800, before Kandinsky)"
+    stack([600, 601], 2520, 0); stack([602, 603], 3000, 0)
+    group("5 · UPSCALE  (yKandinsky VSR: writes the final EXRs)", [600, 601, 602, 603], "#7a3f5f")
+    stack([140], 3520, 0); stack([141], 3980, 0)
+    group("6 · STAGE-1 PREVIEW  (MOV + viewer)", [140, 141], "#7a3f5f")
+else:
+    for i in (81, 141): N[i]["size"] = [900, 760]
+    stack([80, 140], 2520, 0); stack([81, 141], 2980, 0)
+    group("5 · OUTPUT  (yWrite + yViewer)", [80, 140, 81, 141], "#7a3f5f")
 N[90]["pos"] = [-860, 0]; N[90]["size"] = [820, 1500]
 N[90]["widgets_values"] = ["""## LTX-2.5 · LTX Ripple · edited keyframes -> plate (simple layout)
 
@@ -290,6 +351,42 @@ yViewer (result vs plate, longer side capped at 3840) and the stage-1 preview vi
 
 **Wires are hidden** (a badge on each slot shows the connection). Show them again: right-click a slot -> Show Link(s).
 """]
+if KSR:
+    N[90]["widgets_values"] = ["""## LTX-2.5 · LTX Ripple · edited keyframes -> plate, upscaled by Kandinsky (simple layout)
+
+Ripple (LTX-2.5) at 1920x800 with your keys, then **yKandinsky VSR** (vfx_utility) upscales to 3840x1600 (2x) or
+7680x3200 (4x) and **writes the EXR sequence itself**, float, in ACEScg. Left to right:
+
+**1 · READ** - PLATE and KEY 1/2/3, all to **linear ACEScg** (plate source = its real colourspace, e.g.
+`sRGB - Display` for the PNG plate). **The frame you read on a key's yRead is where it goes in the shot**
+(index = key frame - plate first frame): to move key 2 to 1047, read frame 1047 there.
+**COLOUR** (under READ): the yOCIO conversions. **Set your OCIO config path on each of them** (and on the yRead /
+yWrite / yViewer nodes).
+
+**2 · SETTINGS** - the Ripple prompt, then:
+- **KEY 1 / 2 / 3** on/off + **strength** (1.0 = strongest).
+- **ACEScct**: off = LTX works in sRGB display through your OCIO view (default, what Ripple is trained on); on = ACEScct.
+
+**3 · MODELS** - LTX-2.5 distilled, Ripple LoRA (strength 1.35), video VAE (non-conv) with fp32 compute, Gemma,
+KJ preview override.
+
+**4 · PROCESS** - subgraphs, double-click to open: prompt encode, sizes + key positions, stage 1 (tile size, sigmas,
+decode tiles), back to ACEScg + **cut the padding** (LTX needs 8n+1 frames: 123 -> 129; Kandinsky gets 123 again).
+
+**5 · UPSCALE** - **yKandinsky VSR**: `scale` 2x / 4x, `output_path` (EXR sequence, `####` = frame; relative = under
+ComfyUI's output folder), `start_frame` comes from the plate's first frame (1001). `input_colorspace` ACEScg,
+`mode` detail transfer (keeps the colour and highlights of the Ripple result, takes the fine detail from the model).
+Preview = first frame through the display proxy; info = timings, low-frequency error, detail added.
+Read the result back with a yRead on the same path. A matte comp (local edit) goes in Nuke.
+
+**6 · STAGE-1 PREVIEW** - the 1920x800 Ripple result before Kandinsky: MOV (sRGB - Display) and viewer.
+
+**Wires are hidden** (a badge on each slot shows the connection). Show them again: right-click a slot -> Show Link(s).
+
+**Models** - LTX-2.5 (huggingface.co/Lightricks/LTX-2.5), Ripple LoRA (huggingface.co/WepeNerd/LTX-Ripple),
+Kandinsky VSR (huggingface.co/PedroMarinhoDev/Kandinsky-SR-ComfyUI): diffusion_models/kandinsky-sr, vae/kandinsky-sr,
+latent_upscale_models/kandinsky-sr. Custom nodes: vfx_io, vfx_viewer, vfx_utility, ComfyUI-LTXVideo, KJNodes.
+"""]
 d["groups"] = groups
 # hide every wire (frontend link presentation: extra.linkPresentation, per graph); unhide from a slot's menu
 d.setdefault("extra", {})
@@ -298,7 +395,7 @@ for sg in defs:
 d["definitions"] = {"subgraphs": defs}
 d["last_node_id"] = max(max(N), max(max(x["id"] for x in s["nodes"]) for s in defs))
 d["last_link_id"] = max([l[0] for l in links] + [x["id"] for s in defs for x in s["links"]])
-d["id"] = "0b8e3f6c-4a21-4d7e-9c55-2f1a7b6d9e30"
+d["id"] = "5d2a9c71-8e34-4b60-a1f9-3c7e2b8d4f15" if KSR else "0b8e3f6c-4a21-4d7e-9c55-2f1a7b6d9e30"
 d["extra"] = {"ds": {"scale": 0.45, "offset": [900, 120]}, "linkPresentation": {str(l[0]): {"hidden": True} for l in links}}
 json.dump(d, open(dst, "w"), indent=2)
 if len(sys.argv) > 3: json.dump(FLAT, open(sys.argv[3], "w"))
